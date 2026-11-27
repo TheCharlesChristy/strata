@@ -23,7 +23,7 @@ Monorepo foundation: pnpm workspace, Electron shell, typed IPC, renderer shell, 
 - CSP is injected into index.html only for production builds (dev needs inline HMR scripts): `default-src 'self'`, no remote origins, no inline scripts.
 - Window: contextIsolation, sandbox, no nodeIntegration; navigation blocked, `window.open` denied (http(s) goes to the OS browser). Application menu removed on Linux/Windows so Ctrl+Z reaches the app.
 - Dependencies: react, react-dom, @fontsource/inter, @fontsource/space-grotesk (offline fonts); dev: electron-vite, vite, vitest, eslint/prettier. No state, router or UI library; a 20-line store and a route list suffice.
-- pnpm 11 needs `allowBuilds` in pnpm-workspace.yaml for electron/esbuild postinstalls.
+- pnpm 11 needs `allowBuilds` for esbuild in pnpm-workspace.yaml. Electron 45 has no postinstall; it downloads its binary on first launch.
 
 ## Verification
 `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass. `pnpm --filter @strata/desktop smoke` (or `xvfb-run -a electron apps/desktop --smoke`) prints `SMOKE OK`; Chromium sandbox starts fine on this Linux, no flags needed.

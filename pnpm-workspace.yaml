@@ -2,5 +2,5 @@ packages:
   - apps/*
   - packages/*
 allowBuilds:
-  electron: true
+  electron: set this to true or false
   esbuild: true
