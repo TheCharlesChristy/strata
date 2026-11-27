@@ -1,0 +1,40 @@
+{
+  "name": "@strata/desktop",
+  "private": true,
+  "version": "0.0.0",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "gen-vault": "node scripts/gen-vault.mjs",
+    "sample-vault": "node scripts/sample-vault.mjs",
+    "smoke": "electron-vite build && electron . --smoke",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "test": "vitest run --passWithNoTests",
+    "e2e": "electron-vite build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "@strata/core": "workspace:*",
+    "@strata/ui": "workspace:*",
+    "d3-force": "^3.0.1",
+    "graphology": "^0.26.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sigma": "^3.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/d3-force": "^3.0.10",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "electron": "latest",
+    "electron-vite": "latest",
+    "vite": "^6.0.0"
+  }
+}

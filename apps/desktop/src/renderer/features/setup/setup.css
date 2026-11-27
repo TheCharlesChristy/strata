@@ -1,0 +1,249 @@
+.setup {
+  gap: 32px;
+  overflow: auto;
+  align-items: flex-start;
+}
+.setup-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.setup h1 {
+  margin: 0;
+}
+.setup h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.setup-projects,
+.setup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-hint {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.setup-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.setup-grow {
+  flex: 1;
+  min-width: 0;
+}
+.setup-code {
+  width: 64px;
+}
+.setup input,
+.setup select,
+.setup textarea {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.setup input[type='color'] {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  flex: none;
+}
+.setup input[type='checkbox'] {
+  padding: 0;
+}
+.setup .btn {
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+.setup-option details {
+  margin: 4px 0 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.setup-option summary {
+  cursor: pointer;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.setup-option textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.setup-preview {
+  width: 280px;
+  flex: none;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.setup-preview h2 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pv-project {
+  align-self: flex-start;
+  background: var(--text);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+.pv-rqs,
+.pv-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pv-rq {
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+.pv-thin {
+  border: 1.5px dashed var(--warn-fg);
+  color: var(--warn-fg);
+}
+.pv-dim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pv-dim small {
+  color: var(--muted);
+}
+.pv-diamond {
+  width: 10px;
+  height: 10px;
+  background: var(--text);
+  transform: rotate(45deg);
+}
+.pv-options {
+  flex-basis: 100%;
+  padding-left: 16px;
+}
+.pv-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pv-option i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Page header: title and hint on the left, project switching and creation on the right. */
+.setup-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.setup-head-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Labelled fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.field-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.setup-input {
+  display: flex;
+  min-width: 0;
+}
+.setup-input > input,
+.setup-input > textarea,
+.field > input,
+.field > textarea {
+  flex: 1;
+  min-width: 0;
+}
+.setup-add {
+  align-items: flex-end;
+}
+.setup-sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* Column headings above repeated rows */
+.setup-cols {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.setup-col-kind {
+  width: 120px;
+  flex: none;
+}
+.setup-col-colour {
+  width: 32px;
+  flex: none;
+}
+.setup-col-actions {
+  width: 180px;
+  flex: none;
+  text-align: right;
+}

@@ -1,0 +1,250 @@
+.reader {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.spacer {
+  flex: 1;
+}
+.reader-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.reader-tabs .btn {
+  margin-bottom: 8px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.reader-tab {
+  display: flex;
+  align-items: center;
+  max-width: 220px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--muted);
+}
+.reader-tab[aria-selected='true'] {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+.reader-tab button,
+.pdf-bar button,
+.find-bar button,
+.sel-bar button,
+.picker-list button,
+.hl-popover button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.reader-tab-title {
+  padding: 8px 4px 8px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader-tab-close {
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.reader-tab-close:hover,
+.pdf-bar button:hover,
+.find-bar button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.reader button:focus-visible,
+.reader input:focus-visible,
+.sel-toolbar :focus-visible,
+.hl-popover :focus-visible,
+.pdf-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.reader-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.reader-status,
+.reader-error {
+  margin: auto;
+  color: var(--muted);
+}
+.reader-error {
+  color: var(--warn-fg);
+}
+
+/* PDF viewer */
+.pdf-viewer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.pdf-bar,
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.pdf-bar button,
+.find-bar button {
+  min-width: 32px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
+.page-input {
+  width: 52px;
+  padding: 2px 6px;
+  text-align: center;
+}
+.find-bar input {
+  width: 260px;
+  padding: 4px 8px;
+}
+.pdf-scroll {
+  flex: 1;
+  overflow: auto;
+  background: #e9e9e4;
+}
+.pdf-pages {
+  position: relative;
+  width: 100%;
+}
+.pdf-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+.pdf-page {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(26 28 31 / 18%);
+}
+.pdf-highlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.pdf-highlights span {
+  position: absolute;
+  opacity: 0.4;
+}
+.pdf-page .textLayer {
+  z-index: 1;
+}
+.textLayer .find-hit {
+  background: rgb(217 182 60 / 55%);
+  color: transparent;
+}
+.textLayer .find-active {
+  background: rgb(217 72 15 / 45%);
+}
+
+/* Selection toolbar, picker and highlight popover */
+.sel-toolbar,
+.hl-popover {
+  position: fixed;
+  z-index: 20;
+  width: 380px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.sel-toolbar {
+  width: auto;
+  min-width: 260px;
+}
+.sel-bar {
+  display: flex;
+  gap: 2px;
+}
+.sel-bar button,
+.hl-popover button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.sel-bar button:hover:not(:disabled),
+.picker-list button:hover,
+.hl-popover button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.sel-bar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+kbd {
+  margin-left: 4px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.sel-toolbar > input,
+.picker > input {
+  width: 100%;
+  min-width: 340px;
+}
+.picker-list {
+  max-height: 240px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+.picker-list button {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 8px;
+  text-align: left;
+  border-radius: 6px;
+}
+.picker-list button small {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+}
+.picker-empty,
+.sel-hint {
+  margin: 6px 8px 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hl-popover p {
+  margin: 6px 8px;
+  max-height: 120px;
+  overflow-y: auto;
+  line-height: 1.4;
+}
+.hl-popover strong {
+  margin: 0 8px;
+  font-size: 12px;
+}

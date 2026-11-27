@@ -1,0 +1,169 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { BrowserWindow, session, shell, WebContentsView } from 'electron'
+import type { SavePdfResult, WebBounds, WebState } from '../../../shared/api/readerWeb'
+import { storePdf } from './attachments'
+import { httpUrl, looksLikePdf } from './urls'
+
+/** Own persistent partition: sign-ins survive restarts and never mix with the app's session. */
+const PARTITION = 'persist:reader'
+const DOWNLOAD_WAIT_MS = 30_000
+const EMPTY: WebState = {
+  url: '',
+  title: '',
+  loading: false,
+  canGoBack: false,
+  canGoForward: false,
+  hasPdf: false,
+  popup: null,
+}
+
+let view: WebContentsView | null = null
+let requested = ''
+let popup: string | null = null
+/** Resolves to the path of the latest PDF the page downloaded. */
+let captured: Promise<string> | null = null
+let capturedReady = false
+
+/** Forgets the captured download and deletes its temp folder. */
+function discardCapture(): void {
+  const old = captured
+  captured = null
+  capturedReady = false
+  old?.then((p) => rm(dirname(p), { recursive: true, force: true })).catch(() => undefined)
+}
+
+/** Registers partition-wide rules once: no permission grants, PDF-only downloads kept in a temp dir. */
+function lockDownSession(): void {
+  const ses = session.fromPartition(PARTITION)
+  ses.setPermissionRequestHandler((_wc, _perm, done) => done(false))
+  ses.setPermissionCheckHandler(() => false)
+  ses.setDevicePermissionHandler(() => false)
+  ses.on('will-download', (_e, item, wc) => {
+    if (wc !== view?.webContents) return item.cancel() // only the reader page, not other contents
+    if (item.getMimeType() !== 'application/pdf' && !looksLikePdf(item.getURL()))
+      return item.cancel()
+    discardCapture()
+    const done = mkdtemp(join(tmpdir(), 'strata-dl-')).then(
+      (dir) =>
+        new Promise<string>((resolve, reject) => {
+          const path = join(dir, 'download.pdf')
+          item.setSavePath(path)
+          item.once('done', (_ev, state) =>
+            state === 'completed' ? resolve(path) : reject(new Error(`Download ${state}`)),
+          )
+        }),
+    )
+    captured = done
+    done.then(() => captured === done && (capturedReady = true)).catch(() => undefined)
+  })
+}
+
+function create(win: BrowserWindow): WebContentsView {
+  lockDownSession()
+  const v = new WebContentsView({
+    webPreferences: {
+      partition: PARTITION,
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  })
+  const wc = v.webContents
+  // Publishers often reject Electron's default user agent.
+  wc.setUserAgent(wc.getUserAgent().replace(/ (Electron|strata)\/\S+/gi, ''))
+  const guard = (e: { preventDefault(): void }, url: string) => httpUrl(url) || e.preventDefault()
+  wc.on('will-navigate', guard)
+  wc.on('will-redirect', guard)
+  wc.on('will-frame-navigate', (e) => httpUrl(e.url) || e.preventDefault()) // iframes too
+  wc.setWindowOpenHandler(({ url }) => {
+    popup = httpUrl(url)
+    return { action: 'deny' }
+  })
+  wc.on('did-start-navigation', (e) => {
+    if (e.isMainFrame && !e.isSameDocument) {
+      popup = null
+      discardCapture() // a download belongs to the page that started it
+    }
+  })
+  win.contentView.addChildView(v)
+  win.once('closed', () => (view = null))
+  return v
+}
+
+const rect = (b: WebBounds): Electron.Rectangle => ({
+  x: Math.round(b.x),
+  y: Math.round(b.y),
+  width: Math.max(0, Math.round(b.width)),
+  height: Math.max(0, Math.round(b.height)),
+})
+
+export async function show(url: string, bounds: WebBounds): Promise<void> {
+  const target = httpUrl(url)
+  if (!target) throw new Error('Only http(s) pages can be opened')
+  const win = BrowserWindow.getAllWindows()[0]
+  if (!win) return
+  view ??= create(win)
+  view.setBounds(rect(bounds))
+  view.setVisible(true)
+  if (requested !== target) {
+    requested = target
+    discardCapture()
+    view.webContents.loadURL(target).catch(() => undefined) // failures show as a stopped load
+  }
+}
+
+export const setBounds = async (b: WebBounds): Promise<void> => void view?.setBounds(rect(b))
+export const hide = async (): Promise<void> => void view?.setVisible(false)
+
+export async function state(): Promise<WebState> {
+  const wc = view?.webContents
+  if (!wc) return EMPTY
+  const url = wc.getURL()
+  return {
+    url,
+    title: wc.getTitle(),
+    loading: wc.isLoading(),
+    canGoBack: wc.navigationHistory.canGoBack(),
+    canGoForward: wc.navigationHistory.canGoForward(),
+    hasPdf: capturedReady || looksLikePdf(url),
+    popup,
+  }
+}
+
+export async function control(action: 'back' | 'forward' | 'reload' | 'stop'): Promise<void> {
+  const wc = view?.webContents
+  if (!wc) return
+  if (action === 'back') wc.navigationHistory.goBack()
+  else if (action === 'forward') wc.navigationHistory.goForward()
+  else if (action === 'reload') wc.reload()
+  else wc.stop()
+}
+
+export async function openExternal(url: string): Promise<void> {
+  const target = httpUrl(url)
+  if (target) await shell.openExternal(target)
+}
+
+const timeout = (ms: number) =>
+  new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error('Timed out waiting for the PDF')), ms),
+  )
+
+/** Stores the page's PDF in the vault: a finished download, else the current URL if it is a PDF. */
+export async function savePdf(paperId: string, vaultPath: string | null): Promise<SavePdfResult> {
+  const wc = view?.webContents
+  if (!wc || !vaultPath) return { ok: false, reason: 'Open a paper and a library first' }
+  try {
+    if (!capturedReady && looksLikePdf(wc.getURL())) wc.downloadURL(wc.getURL())
+    if (!captured)
+      return { ok: false, reason: 'Download the PDF from this page first, then save it' }
+    const source = await Promise.race([captured, timeout(DOWNLOAD_WAIT_MS)])
+    const path = await storePdf(vaultPath, paperId, source)
+    discardCapture()
+    return { ok: true, path }
+  } catch (e) {
+    return { ok: false, reason: e instanceof Error ? e.message : String(e) }
+  }
+}

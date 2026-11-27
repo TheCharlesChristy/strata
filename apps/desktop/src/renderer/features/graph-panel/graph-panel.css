@@ -1,0 +1,201 @@
+.gp-header {
+  padding: 20px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.gp-header small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.gp-header h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.gp-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gp-section {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.gp-section h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+}
+.gp-empty {
+  margin: 0;
+  padding: 12px 20px;
+  color: var(--muted);
+}
+.gp-section .gp-empty {
+  padding: 0;
+}
+.gp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gp-row {
+  display: flex;
+  align-items: center;
+}
+.gp-row .gp-item {
+  flex: 1;
+}
+.gp-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gp-item:hover {
+  background: var(--accent-soft);
+}
+.gp-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gp-x {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.gp-x:hover {
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+}
+.gp-quote {
+  margin: 2px 8px 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+.gp-quote cite {
+  font-style: normal;
+}
+.gp-notes,
+.gp-note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gp-notes {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gp-note {
+  padding: 10px 12px;
+  background: var(--concept-bg);
+  border: 1px solid var(--concept-border);
+  border-radius: var(--radius);
+}
+.gp-segmented {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.gp-segmented button {
+  flex: 1;
+  padding: 6px 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.gp-segmented button + button {
+  border-left: 1px solid var(--border);
+}
+.gp-segmented button:hover {
+  background: var(--accent-soft);
+}
+.gp-segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.gp-bar {
+  display: flex;
+  height: 10px;
+  gap: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gp-legend {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.gp-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+.gp-legend b {
+  color: var(--text);
+}
+.gp-warn,
+.gp-ai {
+  margin: 12px 20px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+}
+.gp-warn {
+  background: var(--warn-bg);
+  color: #a83a0a;
+}
+.gp-ai {
+  background: var(--ai-bg);
+  color: var(--ai-fg);
+}
+.gp-badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--toread-bg);
+  color: var(--toread-fg);
+}
+.gp-badge[data-status='contested'],
+.gp-badge[data-status='thin'] {
+  background: var(--warn-bg);
+  color: #a83a0a;
+}

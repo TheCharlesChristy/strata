@@ -34,3 +34,5 @@ Thumbs.db
 # Local test vaults
 /test-vaults/
 **/.strata/index.sqlite*
+.claude/
+test-results
