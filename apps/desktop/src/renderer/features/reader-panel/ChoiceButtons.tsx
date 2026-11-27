@@ -3,7 +3,7 @@ import { toggleChoice } from './actions'
 import { selectedKeys, type Coding } from './coding'
 
 /** Click-to-connect buttons for the colour-by choices; keys 1-9 do the same while focus is inside. */
-export function CodingPalette({
+export function ChoiceButtons({
   paper,
   projectId,
   coding,

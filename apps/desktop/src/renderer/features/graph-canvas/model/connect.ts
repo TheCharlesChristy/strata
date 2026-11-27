@@ -1,4 +1,4 @@
-import type { EvidenceType, GraphNode } from '@strata/core'
+import type { Edge, EvidenceType, GraphNode } from '@strata/core'
 
 export type Connection =
   | { kind: 'rq'; paperId: string; rqId: string }
@@ -26,3 +26,14 @@ export function connectionFor(paper: GraphNode, target: GraphNode): Connection |
 }
 
 export const EVIDENCE_TYPES: readonly EvidenceType[] = ['supports', 'opposes', 'qualifies']
+
+/** Ids of the nodes already connected to `id` by a confirmed edge. */
+export function linkedTo(id: string, edges: readonly Edge[]): Set<string> {
+  const out = new Set<string>()
+  for (const e of edges) {
+    if (e.status !== 'confirmed') continue
+    if (e.source === id) out.add(e.target)
+    else if (e.target === id) out.add(e.source)
+  }
+  return out
+}

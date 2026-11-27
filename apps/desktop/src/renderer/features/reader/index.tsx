@@ -12,7 +12,7 @@ import { PdfViewer } from './pdf/PdfViewer'
 import { addTab, closeTab, neighbour, useTabs } from './tabs'
 import './reader.css'
 
-type Body = { pdf: Uint8Array } | { url: string } | 'none' | null
+type Body = { pdf: Uint8Array } | { url: string } | 'none' | 'failed' | null
 
 /** What a paper opens as: its attached PDF, else its web page, else nothing to show. */
 function PaperBody({ paperId }: { paperId: string }) {
@@ -20,16 +20,30 @@ function PaperBody({ paperId }: { paperId: string }) {
   const [saved, setSaved] = useState(0)
   useEffect(() => {
     let stale = false
+    setBody(null)
     void (async () => {
-      const pdf = await window.strata.reader.pdf(paperId)
-      const paper = pdf ? null : await window.strata.papers.get(paperId)
-      const url = paper?.url ?? (paper?.doi ? `https://doi.org/${paper.doi}` : undefined)
-      if (!stale) setBody(pdf ? { pdf } : url ? { url } : 'none')
+      try {
+        const pdf = await window.strata.reader.pdf(paperId)
+        const paper = pdf ? null : await window.strata.papers.get(paperId)
+        const url = paper?.url ?? (paper?.doi ? `https://doi.org/${paper.doi}` : undefined)
+        if (!stale) setBody(pdf ? { pdf } : url ? { url } : 'none')
+      } catch {
+        if (!stale) setBody('failed')
+      }
     })()
     return () => void (stale = true)
   }, [paperId, saved])
 
   if (body === null) return <p className="reader-status">Opening…</p>
+  if (body === 'failed')
+    return (
+      <EmptyState
+        title="Could not open this paper"
+        action={<Button onClick={() => setSaved((n) => n + 1)}>Retry</Button>}
+      >
+        The file may be missing or unreadable. Check the attachment, then try again.
+      </EmptyState>
+    )
   if (body === 'none')
     return (
       <EmptyState title="No PDF or link for this paper">
@@ -97,10 +111,13 @@ function ReaderRoute() {
     },
   ])
 
-  // Esc first clears a text selection, then returns to the graph. Overlays handle Esc themselves.
+  // Esc first clears a text selection, then returns to the graph. Fields and dialogs keep their own Esc.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      const target = e.target instanceof Element ? e.target : null
+      if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]'))
+        return
       const sel = window.getSelection()
       if (sel && !sel.isCollapsed) sel.removeAllRanges()
       else navigate('graph')

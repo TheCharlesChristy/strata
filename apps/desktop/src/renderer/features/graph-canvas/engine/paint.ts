@@ -38,6 +38,8 @@ export interface PaintView {
   drag: Drag | null
   /** Valid drop targets while dragging a paper. */
   targets: ReadonlySet<string>
+  /** Drop targets the dragged paper is already connected to. */
+  linked: ReadonlySet<string>
   /** Set by paint: whether neighbourhoods are currently collapsed into bubbles. */
   collapsed: boolean
 }
@@ -301,10 +303,12 @@ function paintDrag(
   ctx.strokeStyle = ACCENT
   for (const b of boxes) {
     if (!view.targets.has(b.id)) continue
+    ctx.strokeStyle = view.linked.has(b.id) ? MUTED : ACCENT
     ctx.setLineDash(d.over === b.id ? [] : [4, 3])
     ctx.lineWidth = d.over === b.id ? 3 : 1.5
     ctx.strokeRect(b.x - b.w / 2 - 4, b.y - b.h / 2 - 4, b.w + 8, b.h + 8)
   }
+  ctx.strokeStyle = ACCENT
   ctx.setLineDash([5, 4])
   if (from) {
     ctx.beginPath()

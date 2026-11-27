@@ -4,10 +4,11 @@ import { navigate } from '../../shell/router'
 import { registerLens, useActiveLens, useLenses } from '../../registries/lenses'
 import { NodePanelHost } from '../../registries/nodePanels'
 import { registerNodeAction } from '../../registries/nodeActions'
-import { Slot } from '../../registries/slots'
-import { openPaper } from '../../stores/selection'
+import { Slot, registerSlot } from '../../registries/slots'
+import { getSelection, openPaper } from '../../stores/selection'
 import { GraphCanvas } from './GraphCanvas'
 import { controller } from './state'
+import { ConnectPicker, openConnectPicker } from './ui/ConnectPicker'
 import { TopBar } from './ui/TopBar'
 import './graph.css'
 
@@ -35,6 +36,15 @@ registerNodeAction({
   },
 })
 
+registerNodeAction({
+  id: 'graph.connect',
+  title: 'Connect to…',
+  kinds: ['paper'],
+  when: (n) => !n.ghost,
+  run: openConnectPicker,
+})
+registerSlot('app.overlay', 'connect-picker', ConnectPicker)
+
 register({
   id: 'graph.jump',
   title: 'Jump to node',
@@ -42,6 +52,16 @@ register({
   run: () => {
     navigate('graph')
     setTimeout(() => document.getElementById('graph-jump')?.focus())
+  },
+})
+
+register({
+  id: 'graph.show-selection',
+  title: 'Show selection in graph',
+  run: () => {
+    navigate('graph')
+    const id = getSelection().nodeIds[0]
+    if (id) setTimeout(() => controller()?.focus(id), 500) // after the canvas mounts and lays out
   },
 })
 
