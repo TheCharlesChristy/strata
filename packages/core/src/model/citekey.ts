@@ -1,7 +1,7 @@
 import type { Author } from './types'
 import { ascii, uniqueId } from './slug'
 
-const STOPWORDS = new Set([
+export const STOPWORDS = new Set([
   'a',
   'an',
   'the',
