@@ -11,4 +11,10 @@ function SetupRoute() {
   )
 }
 
-export const route: RouteDef = { id: 'setup', label: 'Setup', icon: 'setup', component: SetupRoute }
+export const route: RouteDef = {
+  id: 'setup',
+  label: 'Setup',
+  icon: 'setup',
+  component: SetupRoute,
+  order: 40,
+}

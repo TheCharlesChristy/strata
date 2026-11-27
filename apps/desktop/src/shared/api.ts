@@ -1,94 +1,60 @@
 /**
- * The single contract between renderer and main. One namespace per feature.
- * Main implements each namespace in src/main/features/<name>/; preload exposes
- * the result as window.strata. Add methods here first; the compiler then
- * points at everything that must follow.
+ * The single contract between renderer and main. One file per namespace under ./api; this file
+ * only composes them. Main implements each namespace in src/main/features/<name>/ and preload
+ * exposes the result as window.strata. Fill your namespace file first; the compiler then points
+ * at everything that must follow.
  */
-import type {
+import { claimsMethods, type ClaimsApi } from './api/claims'
+import { conceptsMethods, type ConceptsApi } from './api/concepts'
+import { ghostsMethods, type GhostsApi } from './api/ghosts'
+import { graphMethods, type GraphApi } from './api/graph'
+import { highlightsMethods, type HighlightsApi } from './api/highlights'
+import { historyMethods, type HistoryApi } from './api/history'
+import { importFilesMethods, type ImportFilesApi } from './api/importFiles'
+import { importNetMethods, type ImportNetApi } from './api/importNet'
+import { papersMethods, type PapersApi } from './api/papers'
+import { readerMethods, type ReaderApi } from './api/reader'
+import { readerWebMethods, type ReaderWebApi } from './api/readerWeb'
+import { searchMethods, type SearchApi } from './api/search'
+import { settingsMethods, type SettingsApi } from './api/settings'
+import { triageMethods, type TriageApi } from './api/triage'
+import type { Methods } from './api/util'
+import { vaultMethods, type VaultApi } from './api/vault'
+import { viewsMethods, type ViewsApi } from './api/views'
+import type { VaultChange } from '@strata/core'
+
+export type {
   Claim,
-  Commands,
   Concept,
   GraphData,
   Paper,
-  PaperStatus,
   SearchHit,
   VaultChange,
   VaultManifest,
 } from '@strata/core'
-
-export type { Claim, Concept, GraphData, Paper, SearchHit, VaultChange, VaultManifest }
-
-export interface VaultInfo {
-  path: string
-  name: string
-}
-
-export interface Settings {
-  /** Sent to OpenAlex/Unpaywall "polite pool" requests. Never hardcoded. */
-  contactEmail: string
-}
-
-export interface PaperSummary {
-  id: string
-  title: string
-  year: number | null
-  status: PaperStatus
-}
-
-/** Undoable vault mutations, forwarded to the open vault's commands (main keeps one history). */
-export const PAPER_COMMANDS = [
-  'addPaper',
-  'setStatus',
-  'linkRq',
-  'unlinkRq',
-  'setValue',
-  'clearValue',
-  'setTriage',
-  'archivePaper',
-] as const
-export const CLAIM_COMMANDS = [
-  'addClaim',
-  'editClaim',
-  'archiveClaim',
-  'linkEvidence',
-  'unlinkEvidence',
-] as const
-export const CONCEPT_COMMANDS = ['addConcept'] as const
-
-type CommandsOf<T extends readonly (keyof Commands)[]> = Pick<Commands, T[number]>
+export * from './api/papers'
+export * from './api/claims'
+export * from './api/concepts'
+export * from './api/settings'
+export * from './api/vault'
 
 export interface StrataApi {
-  vault: {
-    /** Creates `<parent>/<name>` as a new vault and opens it. */
-    create(input: { parent: string; name: string }): Promise<VaultInfo>
-    open(path: string): Promise<VaultInfo>
-    /** Native folder picker; null when cancelled. */
-    choose(): Promise<string | null>
-    recent(): Promise<VaultInfo[]>
-    /** strata.json of the open vault: projects, research questions, dimensions, settings. */
-    manifest(): Promise<VaultManifest>
-    saveManifest(manifest: VaultManifest): Promise<void>
-  }
-  settings: {
-    get(): Promise<Settings>
-    set(patch: Partial<Settings>): Promise<Settings>
-  }
-  papers: CommandsOf<typeof PAPER_COMMANDS> & {
-    /** Papers of a project that are not archived. */
-    list(projectId: string): Promise<PaperSummary[]>
-    get(id: string): Promise<Paper | null>
-  }
-  claims: CommandsOf<typeof CLAIM_COMMANDS> & { list(projectId: string): Promise<Claim[]> }
-  concepts: CommandsOf<typeof CONCEPT_COMMANDS> & { list(projectId: string): Promise<Concept[]> }
-  /** Undo/redo of the mutations above; each returns the label of the step, or null when empty. */
-  history: { undo(): Promise<string | null>; redo(): Promise<string | null> }
-  graph: {
-    /** `colourBy`: a dimension id or `rq`; defaults to the project's colour-by dimension. */
-    get(projectId: string, colourBy?: string): Promise<GraphData>
-  }
-  search: { query(text: string, limit?: number): Promise<SearchHit[]> }
-  import: { doi(doi: string): Promise<PaperSummary> }
-  reader: { open(paperId: string): Promise<void> }
+  vault: VaultApi
+  settings: SettingsApi
+  papers: PapersApi
+  claims: ClaimsApi
+  concepts: ConceptsApi
+  history: HistoryApi
+  graph: GraphApi
+  search: SearchApi
+  importNet: ImportNetApi
+  importFiles: ImportFilesApi
+  reader: ReaderApi
+  readerWeb: ReaderWebApi
+  highlights: HighlightsApi
+  ghosts: GhostsApi
+  triage: TriageApi
+  views: ViewsApi
 }
 
 /** Push notifications from main (not request/response), exposed next to the API on window.strata. */
@@ -99,28 +65,24 @@ export interface StrataEvents {
 
 export type Namespace = keyof StrataApi
 
-const flag = <T extends readonly string[]>(names: T) =>
-  Object.fromEntries(names.map((n) => [n, true])) as { [K in T[number]]: true }
-
-/** Runtime list of every method; the type forces it to match StrataApi exactly. */
-export const API_METHODS: { [N in Namespace]: { [M in keyof StrataApi[N]]: true } } = {
-  vault: {
-    create: true,
-    open: true,
-    choose: true,
-    recent: true,
-    manifest: true,
-    saveManifest: true,
-  },
-  settings: { get: true, set: true },
-  papers: { ...flag(PAPER_COMMANDS), list: true, get: true },
-  claims: { ...flag(CLAIM_COMMANDS), list: true },
-  concepts: { ...flag(CONCEPT_COMMANDS), list: true },
-  history: { undo: true, redo: true },
-  graph: { get: true },
-  search: { query: true },
-  import: { doi: true },
-  reader: { open: true },
+/** Runtime list of every method of every namespace; preload builds window.strata from it. */
+export const API_METHODS: { [N in Namespace]: Methods<StrataApi[N]> } = {
+  vault: vaultMethods,
+  settings: settingsMethods,
+  papers: papersMethods,
+  claims: claimsMethods,
+  concepts: conceptsMethods,
+  history: historyMethods,
+  graph: graphMethods,
+  search: searchMethods,
+  importNet: importNetMethods,
+  importFiles: importFilesMethods,
+  reader: readerMethods,
+  readerWeb: readerWebMethods,
+  highlights: highlightsMethods,
+  ghosts: ghostsMethods,
+  triage: triageMethods,
+  views: viewsMethods,
 }
 
 export const channel = (ns: string, method: string) => `${ns}:${method}`

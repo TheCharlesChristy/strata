@@ -1,17 +1,23 @@
 import type { ComponentType } from 'react'
 import type { IconName } from '@strata/ui'
-import { route as graph } from '../features/graph'
-import { route as inbox } from '../features/inbox'
-import { route as reader } from '../features/reader'
-import { route as settings } from '../features/settings'
-import { route as setup } from '../features/setup'
 
 export interface RouteDef {
   id: string
   label: string
   icon: IconName
   component: ComponentType
+  /** Rail position, lower first (graph 10, reader 20, inbox 30, setup 40, settings 50). */
+  order: number
 }
 
-/** Rail order. Each feature folder exports its own `route`; the shell never imports their internals. */
-export const routes: readonly RouteDef[] = [graph, reader, inbox, setup, settings]
+/**
+ * Every `features/<name>/index.ts(x)` is loaded automatically (so its commands, lenses, panels and
+ * slots register themselves); a module that exports `route` also gets a rail button.
+ */
+const modules = import.meta.glob<{ route?: RouteDef }>('../features/*/index.{ts,tsx}', {
+  eager: true,
+})
+
+export const routes: readonly RouteDef[] = Object.values(modules)
+  .flatMap((m) => (m.route ? [m.route] : []))
+  .sort((a, b) => a.order - b.order)

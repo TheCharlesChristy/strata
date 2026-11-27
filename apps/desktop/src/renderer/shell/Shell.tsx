@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Icon } from '@strata/ui'
-import { togglePalette, CommandPalette } from '../commands/CommandPalette'
 import { useKeybindings } from '../commands/keybindings'
 import { useCommands, type Command } from '../commands/registry'
 import { redo, undo } from '../lib/history'
+import { Slot } from '../registries/slots'
+import { useGraphSync } from '../stores/graph'
+import { useManifestSync } from '../stores/manifest'
 import { Toasts } from '../toasts/toasts'
 import { navigate, useRoute } from './router'
 import { routes } from './routes'
 import { SidePanelSlot } from './SidePanel'
 
 const globalCommands: Command[] = [
-  { id: 'palette.open', title: 'Open command palette', shortcut: 'Mod+K', run: togglePalette },
   { id: 'edit.undo', title: 'Undo', shortcut: 'Mod+Z', run: undo },
   { id: 'edit.redo', title: 'Redo', shortcut: 'Mod+Shift+Z', run: redo },
   ...routes.map((r, i) => ({
@@ -27,7 +28,7 @@ export function GlobalUi() {
   useKeybindings()
   return (
     <>
-      <CommandPalette />
+      <Slot name="app.overlay" />
       <Toasts />
     </>
   )
@@ -35,6 +36,8 @@ export function GlobalUi() {
 
 /** Left rail + routed main area + right side-panel slot. */
 export function Shell() {
+  useManifestSync()
+  useGraphSync()
   const active = useRoute()
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   const Route = (routes.find((r) => r.id === active) ?? routes[0]!).component

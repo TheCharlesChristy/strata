@@ -40,4 +40,5 @@ export const route: RouteDef = {
   label: 'Settings',
   icon: 'settings',
   component: SettingsRoute,
+  order: 50,
 }

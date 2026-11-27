@@ -16,4 +16,5 @@ export const route: RouteDef = {
   label: 'Reader',
   icon: 'reader',
   component: ReaderRoute,
+  order: 20,
 }
