@@ -17,6 +17,11 @@ export interface Session {
 }
 
 let current: Session | null = null
+const openListeners = new Set<(s: Session) => void>()
+
+/** Runs `listener` every time a vault session opens (features attach their own watchers to it). */
+export const onSessionOpen = (listener: (s: Session) => void): void =>
+  void openListeners.add(listener)
 
 /** The vault the window currently has open; other features read it from here. */
 export const openVault = (): VaultInfo | null => current?.info ?? null
@@ -56,5 +61,6 @@ export async function openSession(path: string, name: string): Promise<Session> 
       void index.idle().then(() => index.close())
     },
   }
+  openListeners.forEach((l) => l(current!))
   return current
 }
