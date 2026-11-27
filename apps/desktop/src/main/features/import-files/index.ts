@@ -73,7 +73,10 @@ export const importFiles: StrataApi['importFiles'] = {
   async format(ids, style) {
     const { vault } = session()
     const papers = await Promise.all(ids.map((id) => vault.read('paper', id)))
-    return formatReferences(papers.filter((p) => p !== null), style)
+    return formatReferences(
+      papers.filter((p) => p !== null),
+      style,
+    )
   },
 }
 

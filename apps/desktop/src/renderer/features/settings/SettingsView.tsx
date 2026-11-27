@@ -72,7 +72,11 @@ export function SettingsView() {
 
   useCommands([
     { id: 'vault.backup', title: 'Back up vault (zip)…', run: () => void backup() },
-    { id: 'vault.repair', title: 'Rebuild index and check for conflicts', run: () => void repair() },
+    {
+      id: 'vault.repair',
+      title: 'Rebuild index and check for conflicts',
+      run: () => void repair(),
+    },
   ])
 
   return (

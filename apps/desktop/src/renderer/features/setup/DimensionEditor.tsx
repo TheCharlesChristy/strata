@@ -158,10 +158,7 @@ function DimensionCard({
         >
           ↓
         </Button>
-        <Button
-          aria-label={`Delete ${dim.name}`}
-          onClick={() => void remove()}
-        >
+        <Button aria-label={`Delete ${dim.name}`} onClick={() => void remove()}>
           Delete
         </Button>
       </div>

@@ -11,7 +11,8 @@ export function nodeFiles(root: string): Omit<VaultFs, 'watch'> {
   const abs = (path: string) => {
     const full = resolve(root, path)
     const rel = relative(root, full)
-    if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new Error(`Path leaves the vault: ${path}`)
+    if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel))
+      throw new Error(`Path leaves the vault: ${path}`)
     return full
   }
   return {

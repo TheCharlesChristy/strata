@@ -73,7 +73,9 @@ export function RqEditor({ manifest, projectId }: { manifest: VaultManifest; pro
             <Button
               aria-label={`Delete ${rq.code}`}
               onClick={async () => {
-                if (await confirmClear(projectId, rq.code, (d) => d.rqs.some((l) => l.rq === rq.id)))
+                if (
+                  await confirmClear(projectId, rq.code, (d) => d.rqs.some((l) => l.rq === rq.id))
+                )
                   await apply(deleteRq(manifest, rq.id), `Deleted ${rq.code}`)
               }}
             >

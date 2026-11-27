@@ -77,7 +77,7 @@ test('vault, project, import, link, undo, triage, table', async () => {
   await expect.poll(() => questionLinks(page)).toBe(0)
 
   // Triage: include the first paper.
-  await rail(page, 'Triage')
+  await rail(page, 'Inbox')
   await expect(page.getByText('0 of 5 triaged')).toBeVisible()
   await page.keyboard.press('i')
   await expect(page.getByText('1 of 5 triaged')).toBeVisible()
@@ -86,7 +86,7 @@ test('vault, project, import, link, undo, triage, table', async () => {
   await rail(page, 'Graph')
   await page.getByRole('tab', { name: 'Table' }).click()
   await expect(page.getByLabel('Filter papers')).toBeVisible()
-  await expect(page.getByText(PAPER)).toBeVisible()
+  await expect(page.getByRole('cell', { name: PAPER, exact: true })).toBeVisible()
 
   await app.close()
 })

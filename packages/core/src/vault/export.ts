@@ -34,7 +34,16 @@ export function exportProjectData(
     )
   const label = (dimId: string, value: string | number | boolean) =>
     dimensions.find((d) => d.id === dimId)?.options.find((o) => o.id === value)?.label ?? value
-  const head = ['id', 'title', 'authors', 'year', 'venue', 'doi', 'status', ...dimensions.map((d) => d.name)]
+  const head = [
+    'id',
+    'title',
+    'authors',
+    'year',
+    'venue',
+    'doi',
+    'status',
+    ...dimensions.map((d) => d.name),
+  ]
   const rows = inProject.map((p) => {
     const data = p.projects[projectId]!
     return [
@@ -45,7 +54,9 @@ export function exportProjectData(
       p.venue,
       p.doi,
       data.status,
-      ...dimensions.map((d) => (data.values[d.id] ?? []).map((v) => label(d.id, v.value)).join('; ')),
+      ...dimensions.map((d) =>
+        (data.values[d.id] ?? []).map((v) => label(d.id, v.value)).join('; '),
+      ),
     ]
   })
   return [head, ...rows].map((r) => r.map(cell).join(',')).join('\n') + '\n'

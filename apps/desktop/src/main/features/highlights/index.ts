@@ -15,7 +15,8 @@ const announce = (id: string) =>
 
 function store(s: Session): Highlights {
   let h = stores.get(s)
-  if (!h) stores.set(s, (h = createHighlights(nodeFiles(s.info.path), s.history, undefined, announce)))
+  if (!h)
+    stores.set(s, (h = createHighlights(nodeFiles(s.info.path), s.history, undefined, announce)))
   return h
 }
 

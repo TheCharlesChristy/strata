@@ -20,7 +20,14 @@ export async function writeAttachment(
   replace = false,
 ): Promise<boolean> {
   const dest = attachmentFile(vaultPath, paperId)
-  if (!replace && (await access(dest).then(() => true, () => false))) return false
+  if (
+    !replace &&
+    (await access(dest).then(
+      () => true,
+      () => false,
+    ))
+  )
+    return false
   await mkdir(dirname(dest), { recursive: true })
   const temp = `${dest}.${randomUUID()}.part`
   try {

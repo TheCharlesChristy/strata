@@ -4,7 +4,44 @@ A local-first desktop app for literature research, built around an interactive *
 
 Research questions, papers, dimension values (methodology, dataset, metrics…), claims and your own concept notes are all nodes. Linking them is how you do research: connecting a paper to _◆ Case study_ records its methodology, and connecting it to a claim as _supports_ or _opposes_ builds the argument for your literature review. Tables, matrices and charts are secondary views of the same graph.
 
-> **Status:** pre-development. The requirements and mockups are done, and the first milestone is the Electron validation spike (spec §6.1).
+> **Status:** MVP in progress. The graph, import, triage, reader, setup, table and matrix lenses all work in the desktop app; see "What works" below.
+
+## Getting started
+
+**Prerequisites:** Node.js 22 or newer and pnpm 11 (`corepack enable`). On Linux, Electron needs the usual GTK/NSS libraries; `xvfb` is needed to run e2e without a display.
+
+```sh
+pnpm install     # install all workspaces
+pnpm dev         # run the desktop app with hot reload
+pnpm test        # Vitest unit tests (core and desktop; no network)
+pnpm typecheck   # TypeScript strict, all packages
+pnpm lint        # ESLint and Prettier check
+pnpm build       # production build into apps/desktop/out
+pnpm e2e         # build, then a Playwright (Electron) smoke test
+```
+
+`pnpm e2e` drives the built app through: create a vault in a temp folder, create a project with two research questions and a Methodology dimension, import a fictional BibTeX file, find a paper on the graph, link it to a question and undo, include a paper in triage, and open the table lens. It uses a temp user-data directory and needs no network. On a machine without a display run `xvfb-run -a pnpm e2e`.
+
+Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces the native folder picker, and also makes enrichment requests fail offline. Neither is set in normal use. On this project's Linux CI-like box Electron's sandbox launched fine, so the sandbox stays on. If your kernel restricts unprivileged user namespaces and Electron aborts with a "sandbox" error, set `STRATA_E2E_NO_SANDBOX=1` to pass `--no-sandbox` to the test launch only (or fix the system, for example `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0`). Production code never disables the sandbox.
+
+**Packaging:** no installer is configured yet. `pnpm build` produces the app bundle; the ADR names electron-builder or Electron Forge for installers, which is the next step (add it to `apps/desktop`, then run it after `pnpm build`).
+
+## What works
+
+- Vaults as plain folders (Markdown/JSON, rebuildable index), recent vaults, backup, export and repair
+- Projects with research questions and dimensions (setup screen, undoable)
+- Import from DOI, BibTeX/RIS/CSL files and PDFs, with dedupe, OpenAlex enrichment and expand (references and cited-by)
+- Graph canvas with RQ and dimension lenses, side panel per node type, claims, keyboard coding palette, undo
+- Inbox and triage mode with suggestions that show their reason
+- Reader with PDF.js and a sandboxed web pane, highlights, selection actions to claims
+- Table and matrix lenses, citation output, settings
+
+## What's next
+
+- Installer packaging and a signed release
+- AI features (spec §7 step 7), outline board and draft export, alerts, claim status and Answers view
+- In-app sync-conflict resolution; undoable enrichment; paging for references and cited-by
+- Live-window checks of the PDF reader, web pane and drag and drop (the e2e smoke test covers only the main path)
 
 ## Documents
 

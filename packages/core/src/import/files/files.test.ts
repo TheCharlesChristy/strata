@@ -251,7 +251,10 @@ describe('formatReferences', () => {
   const paper = {
     id: 'doe2020',
     title: 'Graphs of ideas',
-    authors: [{ family: 'Doe', given: 'Jane Q' }, { family: 'Roe', given: 'Rick' }],
+    authors: [
+      { family: 'Doe', given: 'Jane Q' },
+      { family: 'Roe', given: 'Rick' },
+    ],
     year: 2020,
     venue: 'Journal of Tests',
     doi: '10.1/x',
@@ -261,8 +264,12 @@ describe('formatReferences', () => {
     expect(await formatReferences([paper], 'apa')).toBe(
       'Doe, J. Q., & Roe, R. (2020). Graphs of ideas. Journal of Tests. https://doi.org/10.1/x',
     )
-    expect(await formatReferences([paper], 'harvard')).toContain("Doe, J.Q. and Roe, R. (2020) 'Graphs of ideas'")
-    expect(await formatReferences([paper], 'vancouver')).toContain('Doe JQ, Roe R. Graphs of ideas.')
+    expect(await formatReferences([paper], 'harvard')).toContain(
+      "Doe, J.Q. and Roe, R. (2020) 'Graphs of ideas'",
+    )
+    expect(await formatReferences([paper], 'vancouver')).toContain(
+      'Doe JQ, Roe R. Graphs of ideas.',
+    )
     expect(await formatReferences([paper], 'bibtex')).toContain('doe2020')
   })
 })

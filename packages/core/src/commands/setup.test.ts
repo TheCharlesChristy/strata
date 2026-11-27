@@ -34,7 +34,11 @@ describe('saveSetup', () => {
     const id = await cmd.addPaper(samplePaper(), 'p1')
     await cmd.setValue(id, 'p1', 'tags', { value: 'viz' })
     await cmd.linkRq(id, 'p1', 'rq1', 'high')
-    await cmd.saveSetup(vault.manifest, [{ projectId: 'p1', dimensionId: 'tags', from: 'all', to: null }], { rqs: ['rq1'] })
+    await cmd.saveSetup(
+      vault.manifest,
+      [{ projectId: 'p1', dimensionId: 'tags', from: 'all', to: null }],
+      { rqs: ['rq1'] },
+    )
     const data = (await vault.read('paper', id))!.projects.p1!
     expect(data.values.tags).toBeUndefined()
     expect(data.rqs).toEqual([])

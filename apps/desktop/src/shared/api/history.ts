@@ -9,4 +9,9 @@ export interface HistoryApi {
   end(label: string): Promise<void>
 }
 
-export const historyMethods: Methods<HistoryApi> = { undo: true, redo: true, begin: true, end: true }
+export const historyMethods: Methods<HistoryApi> = {
+  undo: true,
+  redo: true,
+  begin: true,
+  end: true,
+}

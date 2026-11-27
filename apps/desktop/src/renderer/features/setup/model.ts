@@ -9,7 +9,12 @@ import type {
 } from '@strata/core'
 
 /** Pure edits of the manifest. Each returns the next manifest; option merges/removals also say which paper values to migrate. */
-export type Migration = { projectId: string; dimensionId: string; from: string[] | 'all'; to: string | null }
+export type Migration = {
+  projectId: string
+  dimensionId: string
+  from: string[] | 'all'
+  to: string | null
+}
 export interface Change {
   manifest: VaultManifest
   migrations?: Migration[]
@@ -158,7 +163,9 @@ export function updateDimension(
         return CHOICE_TYPES.includes(next.type) ? next : { ...next, options: [] }
       }),
     },
-    migrations: retyped ? [{ projectId: old.projectId, dimensionId: id, from: 'all', to: null }] : undefined,
+    migrations: retyped
+      ? [{ projectId: old.projectId, dimensionId: id, from: 'all', to: null }]
+      : undefined,
   }
 }
 

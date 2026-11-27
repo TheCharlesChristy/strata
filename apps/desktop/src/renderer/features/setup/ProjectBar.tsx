@@ -87,7 +87,9 @@ export function ProjectBar({
           label="Inclusion and exclusion criteria"
           placeholder="Inclusion and exclusion criteria, shown beside each paper while you triage"
           value={current.criteriaMd ?? ''}
-          onCommit={(t) => void apply(updateProject(manifest, current.id, { criteriaMd: t || undefined }))}
+          onCommit={(t) =>
+            void apply(updateProject(manifest, current.id, { criteriaMd: t || undefined }))
+          }
         />
       )}
       <form

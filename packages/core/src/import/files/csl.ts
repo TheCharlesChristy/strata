@@ -141,4 +141,3 @@ export async function formatReferences(
   }
   return papers.map((p) => STYLES[style](p) + (p.doi ? ` https://doi.org/${p.doi}` : '')).join('\n')
 }
-
