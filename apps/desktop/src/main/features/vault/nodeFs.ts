@@ -5,8 +5,8 @@ import type { VaultFs } from '@strata/core'
 
 const isMissing = (err: unknown) => (err as NodeJS.ErrnoException).code === 'ENOENT'
 
-/** VaultFs on a real folder. Writes go to a temp file first, then rename over the target. */
-export function nodeFs(root: string): VaultFs {
+/** File access on a real folder (no watcher). Writes go to a temp file first, then rename over the target. */
+export function nodeFiles(root: string): Omit<VaultFs, 'watch'> {
   const abs = (path: string) => join(root, path)
   return {
     async readText(path) {
@@ -27,6 +27,13 @@ export function nodeFs(root: string): VaultFs {
     async list(dir) {
       return readdir(abs(dir)).catch(() => [])
     },
+  }
+}
+
+/** VaultFs on a real folder: the files plus a recursive watcher. */
+export function nodeFs(root: string): VaultFs {
+  return {
+    ...nodeFiles(root),
     watch(onChange) {
       const watcher = watch(root, { recursive: true }, (_event, file) => {
         if (file) onChange(file.split('\\').join('/'))
