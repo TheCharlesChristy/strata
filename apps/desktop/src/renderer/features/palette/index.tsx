@@ -1,7 +1,6 @@
 import { register } from '../../commands/registry'
 import { registerSlot } from '../../registries/slots'
 import { CommandPalette, togglePalette } from './CommandPalette'
-import './palette.css'
 
 register({
   id: 'palette.open',
