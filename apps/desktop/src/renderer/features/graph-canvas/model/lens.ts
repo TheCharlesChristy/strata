@@ -25,7 +25,7 @@ export const isAnchor = (n: GraphNode, lens: LensSpec): boolean =>
 export const anchorEdgeKind = (lens: LensSpec): 'informs' | 'value' =>
   lens.kind === 'rq' ? 'informs' : 'value'
 
-const SPACING = 600
+const SPACING = 1000
 const PER_RING = 6
 
 /** Slot of the i-th anchor on rings around the origin; independent of the anchor count so slots never move. */

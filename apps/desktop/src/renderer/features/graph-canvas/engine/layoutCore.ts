@@ -1,5 +1,11 @@
-import Graph from 'graphology'
-import forceAtlas2, { inferSettings } from 'graphology-layout-forceatlas2'
+import {
+  forceCollide,
+  forceLink,
+  forceManyBody,
+  forceSimulation,
+  type Simulation,
+  type SimulationNodeDatum,
+} from 'd3-force'
 
 /** A layout problem in flat form so it can cross a worker boundary cheaply. */
 export interface LayoutJob {
@@ -27,84 +33,119 @@ const BOX: Record<string, [w: number, h: number]> = {
 }
 const boxOf = (id: string): [number, number] => BOX[id.slice(0, id.indexOf(':'))] ?? [60, 60]
 
-/** ForceAtlas2 over a job, advanced in small steps so the host can yield between them. */
+/**
+ * How strongly each kind of node pushes others away (like an electric charge) and the radius it
+ * keeps clear. Tags and pills push harder than paper dots so labels get room.
+ */
+const CHARGE: Record<string, number> = {
+  paper: -900,
+  value: -1800,
+  claim: -3200,
+  concept: -2600,
+  rq: -3600,
+  project: -3600,
+}
+const kindOf = (id: string): string => id.slice(0, id.indexOf(':'))
+const charge = (id: string): number => CHARGE[kindOf(id)] ?? -900
+const radius = (id: string): number => {
+  const [w, h] = boxOf(id)
+  return (w + h) / 4
+}
+
+interface SimNode extends SimulationNodeDatum {
+  id: string
+}
+
+/**
+ * Charge-and-spring layout over a job: every node repels every other (Barnes–Hut), each edge is a
+ * spring whose strength comes from its weight (the lens's anchor edges pull hardest), and nodes keep
+ * a clear radius. Fixed nodes (anchors, settled nodes) don't move. Advanced in small steps so the
+ * worker can yield between them; it cools over `job.iterations` ticks and stops at equilibrium.
+ */
 export class Layout {
-  private readonly graph = new Graph({ type: 'undirected', multi: false })
-  private readonly settings
+  private readonly nodes: SimNode[]
+  private readonly sim: Simulation<SimNode, undefined>
 
   constructor(private readonly job: LayoutJob) {
-    job.ids.forEach((id, i) =>
-      this.graph.addNode(id, {
-        x: job.xy[2 * i]!,
-        y: job.xy[2 * i + 1]!,
-        fixed: job.fixed[i],
-      }),
-    )
-    for (const [a, b, weight] of job.edges) {
-      const [s, t] = [job.ids[a]!, job.ids[b]!]
-      if (s !== t && !this.graph.hasEdge(s, t)) this.graph.addEdge(s, t, { weight })
-    }
-    this.settings = {
-      ...inferSettings(job.ids.length),
-      barnesHutOptimize: job.ids.length > 300,
-      scalingRatio: 10,
-      strongGravityMode: false,
-      gravity: 0.05,
-      edgeWeightInfluence: 1,
-    }
+    this.nodes = job.ids.map((id, i) => {
+      const x = job.xy[2 * i]!
+      const y = job.xy[2 * i + 1]!
+      return job.fixed[i] ? { id, x, y, fx: x, fy: y } : { id, x, y }
+    })
+    const links = job.edges
+      .filter(([a, b]) => a !== b)
+      .map(([a, b, weight]) => ({ source: a, target: b, weight }))
+    this.sim = forceSimulation(this.nodes)
+      .stop()
+      .alphaDecay(1 - Math.pow(0.001, 1 / Math.max(job.iterations, 1)))
+      .velocityDecay(0.4)
+      .force(
+        'charge',
+        forceManyBody<SimNode>()
+          .strength((n) => charge(n.id))
+          .distanceMax(1500)
+          .theta(0.9),
+      )
+      .force(
+        'link',
+        forceLink<SimNode, { source: number; target: number; weight: number }>(links)
+          .id((_, i) => i)
+          .strength((l) => Math.min(1, l.weight / 4))
+          .distance((l) => (l.weight >= 1 ? 220 : 360)),
+      )
+      .force('collide', forceCollide<SimNode>((n) => radius(n.id)).strength(0.8))
   }
 
-  /** Runs `iterations` more steps and returns all positions (same layout as the job's `xy`). */
+  /** Runs `iterations` more ticks and returns all positions (same layout as the job's `xy`). */
   step(iterations: number): Float32Array {
-    forceAtlas2.assign(this.graph, { iterations, settings: this.settings, getEdgeWeight: 'weight' })
-    separate(this.graph)
+    this.sim.tick(iterations)
+    separate(this.nodes)
     const xy = new Float32Array(this.job.ids.length * 2)
-    this.job.ids.forEach((id, i) => {
-      xy[2 * i] = this.graph.getNodeAttribute(id, 'x') as number
-      xy[2 * i + 1] = this.graph.getNodeAttribute(id, 'y') as number
+    this.nodes.forEach((n, i) => {
+      xy[2 * i] = n.x!
+      xy[2 * i + 1] = n.y!
     })
     return xy
   }
 }
 
 /**
- * Pushes overlapping node boxes apart along the axis that overlaps least (fixed nodes stay put),
- * using a grid so it stays cheap for thousands of nodes. ForceAtlas2's own size adjustment fights
- * the anchors, so this runs after it.
+ * Pushes overlapping node boxes apart along the axis that overlaps least (fixed nodes stay put).
+ * The collide force keeps circles apart; tags are much wider than tall, so boxes finish the job.
+ * Uses a grid so it stays cheap for thousands of nodes.
  */
-function separate(graph: Graph, passes = 4): void {
+function separate(nodes: SimNode[], passes = 2): void {
   const cell = 750
+  const fixed = (n: SimNode) => n.fx != null
   for (let pass = 0; pass < passes; pass++) {
-    const grid = new Map<string, string[]>()
-    graph.forEachNode((id, a) => {
-      const key = `${Math.floor((a.x as number) / cell)},${Math.floor((a.y as number) / cell)}`
-      grid.set(key, [...(grid.get(key) ?? []), id])
-    })
-    graph.forEachNode((id, a) => {
-      const cx = Math.floor((a.x as number) / cell)
-      const cy = Math.floor((a.y as number) / cell)
-      const [aw, ah] = boxOf(id)
+    const grid = new Map<string, SimNode[]>()
+    for (const n of nodes) {
+      const key = `${Math.floor(n.x! / cell)},${Math.floor(n.y! / cell)}`
+      grid.set(key, [...(grid.get(key) ?? []), n])
+    }
+    for (const a of nodes) {
+      const cx = Math.floor(a.x! / cell)
+      const cy = Math.floor(a.y! / cell)
+      const [aw, ah] = boxOf(a.id)
       for (let dx = -1; dx <= 1; dx++)
         for (let dy = -1; dy <= 1; dy++)
-          for (const other of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
-            if (other <= id) continue
-            const b = graph.getNodeAttributes(other)
-            const [bw, bh] = boxOf(other)
-            const ddx = (b.x as number) - (a.x as number)
-            const ddy = (b.y as number) - (a.y as number)
+          for (const b of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
+            if (b.id <= a.id) continue
+            const [bw, bh] = boxOf(b.id)
+            const ddx = b.x! - a.x!
+            const ddy = b.y! - a.y!
             const ox = (aw + bw) / 2 - Math.abs(ddx)
             const oy = (ah + bh) / 2 - Math.abs(ddy)
             if (ox <= 0 || oy <= 0) continue
             // Move along the cheaper axis; split the move unless one side is fixed.
-            const [mx, my] =
-              ox < oy ? [(ddx < 0 ? -ox : ox) || ox, 0] : [0, (ddy < 0 ? -oy : oy) || oy]
-            const shareA = a.fixed ? 0 : b.fixed ? 1 : 0.5
-            const shareB = b.fixed ? 0 : a.fixed ? 1 : 0.5
-            graph.setNodeAttribute(id, 'x', (a.x as number) - mx * shareA)
-            graph.setNodeAttribute(id, 'y', (a.y as number) - my * shareA)
-            graph.setNodeAttribute(other, 'x', (b.x as number) + mx * shareB)
-            graph.setNodeAttribute(other, 'y', (b.y as number) + my * shareB)
+            const [mx, my] = ox < oy ? [ddx < 0 ? -ox : ox, 0] : [0, ddy < 0 ? -oy : oy]
+            const shareA = fixed(a) ? 0 : fixed(b) ? 1 : 0.5
+            const shareB = fixed(b) ? 0 : fixed(a) ? 1 : 0.5
+            a.x! -= mx * shareA
+            a.y! -= my * shareA
+            b.x! += mx * shareB
+            b.y! += my * shareB
           }
-    })
+    }
   }
 }
