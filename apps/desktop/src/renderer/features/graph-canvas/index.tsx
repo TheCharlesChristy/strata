@@ -28,8 +28,8 @@ registerNodeAction({
   id: 'graph.open-reader',
   title: 'Open in reader',
   kinds: ['paper'],
+  when: (n) => !n.ghost,
   run: (n) => {
-    if (n.ghost) return
     openPaper(n.id.slice('paper:'.length))
     navigate('reader')
   },

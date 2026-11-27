@@ -194,10 +194,6 @@
   background: var(--toread-bg);
   color: var(--toread-fg);
 }
-.gp-badge[data-status='consensus'] {
-  background: var(--read-bg);
-  color: var(--read-fg);
-}
 .gp-badge[data-status='contested'],
 .gp-badge[data-status='thin'] {
   background: var(--warn-bg);

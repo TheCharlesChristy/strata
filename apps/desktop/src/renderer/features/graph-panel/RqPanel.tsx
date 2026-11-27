@@ -1,4 +1,6 @@
 import { THIN_RQ_PAPERS } from '@strata/core'
+import { Button } from '@strata/ui'
+import { runCommand } from '../../commands/registry'
 import type { NodePanelProps } from '../../registries/nodePanels'
 import { useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
@@ -66,6 +68,7 @@ export function RqPanel({ node }: NodePanelProps) {
         ) : (
           <Empty>No claims answer this question yet.</Empty>
         )}
+        <Button onClick={() => runCommand('claim.new')}>New claim</Button>
       </Section>
     </>
   )

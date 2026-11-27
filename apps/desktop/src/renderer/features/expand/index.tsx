@@ -16,6 +16,7 @@ for (const [direction, title, id] of [
     id,
     title,
     kinds: ['paper'],
+    when: (node) => !node.ghost,
     run: (node) => void expandPaper(node.id, direction),
   })
   register({

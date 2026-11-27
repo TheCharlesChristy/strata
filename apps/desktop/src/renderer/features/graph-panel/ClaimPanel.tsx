@@ -26,7 +26,7 @@ export function ClaimPanel({ node }: NodePanelProps) {
     <>
       <Header eyebrow="Claim" title={node.label}>
         {node.claimStatus && (
-          <span className="gp-badge" data-status={node.claimStatus}>
+          <span className="claim-badge" data-status={node.claimStatus}>
             {STATUS[node.claimStatus]}
           </span>
         )}

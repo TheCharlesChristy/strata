@@ -7,10 +7,12 @@ export interface NodeAction {
   title: string
   /** Omit for every kind. */
   kinds?: readonly NodeKind[]
+  /** Hide the action for nodes it cannot act on. */
+  when?(node: GraphNode): boolean
   run(node: GraphNode): void
 }
 
 const actions = createRegistry<NodeAction>()
 export const registerNodeAction = actions.register
 export const useNodeActions = (node: GraphNode): readonly NodeAction[] =>
-  actions.use().filter((a) => !a.kinds || a.kinds.includes(node.kind))
+  actions.use().filter((a) => (!a.kinds || a.kinds.includes(node.kind)) && (a.when?.(node) ?? true))
