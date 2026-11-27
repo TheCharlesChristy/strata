@@ -1,8 +1,6 @@
-import { useCommands } from '../../commands/registry'
 import { useManifest } from '../../stores/manifest'
 import { useSelection } from '../../stores/selection'
 import type { RouteDef } from '../../shell/routes'
-import { navigate } from '../../shell/router'
 import { DimensionEditor } from './DimensionEditor'
 import { Preview } from './Preview'
 import { ProjectBar } from './ProjectBar'
@@ -12,7 +10,6 @@ import './setup.css'
 function SetupRoute() {
   const manifest = useManifest()
   const { projectId } = useSelection()
-  useCommands([{ id: 'setup.open', title: 'Project setup', run: () => navigate('setup') }])
   if (!manifest) return null
   const ready = projectId && manifest.projects.some((p) => p.id === projectId)
 
