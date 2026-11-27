@@ -25,7 +25,7 @@ The graph is the home screen and the main place you work. Tables, forms and char
 | Topic | Decision |
 |---|---|
 | Platform | Desktop app, Windows/macOS/Linux, single user, no accounts |
-| Shell | **Electron preferred, decided after a one-day test (§6.1).** Tauri 2's multi-webview API is still `unstable`, and Linux Tauri uses WebKitGTK. Both affect the built-in browser and the WebGL graph |
+| Shell | **Electron** ([ADR-0001](adr/0001-desktop-shell.md)). The built-in browser uses `WebContentsView` with its own persistent session. The core stays free of Electron code so the shell could be swapped later (e.g. Tauri 3 CEF or Electrobun once mature) |
 | Storage | **Plain files are the source of truth + SQLite as a rebuildable index** (§4.1) |
 | Graph engine | **Sigma.js + Graphology** (WebGL) for the main graph; Cytoscape.js or React Flow for small or local graphs; tldraw/React Flow for the outline board |
 | Library | Standalone library. Import from Zotero, BibTeX, RIS, CSL-JSON and DOI. An auto-synced `.bib` goes out |
@@ -320,17 +320,20 @@ Choice values can be added while coding ("+ Add new option" in the palette, or d
 
 ## 6. Tech stack
 
-### 6.1 Shell decision (spike first)
-Spend one day building the same prototype in **Electron** and **Tauri 2** on Linux:
-- (a) Sigma.js rendering 1,000 nodes with semantic zoom.
-- (b) An embedded publisher page next to the app UI, keeping its cookies.
-- (c) PDF.js rendering a 30-page PDF with highlights.
+### 6.1 Shell decision
+Decided: **Electron** — see [ADR-0001](adr/0001-desktop-shell.md) for the options considered (Tauri 2, Tauri 3 CEF, Electrobun, Wails v3, Qt).
 
-Choose Electron unless Tauri passes all three without its `unstable` flag causing problems.
+Before building features, run a 2–3 day **Electron validation spike** on Linux:
+- (a) Sigma.js + ForceAtlas2 with 1,000–5,000 nodes and semantic zoom.
+- (b) A `WebContentsView` publisher page next to a React panel: sign-in survives a restart, and a PDF download is captured to the vault.
+- (c) PDF.js rendering a 30-page PDF with a highlight layer.
+- (d) `better-sqlite3` + FTS5 indexing 1,000 Markdown files, with chokidar picking up an outside edit.
+
+**Repo layout:** `apps/desktop` (Electron main/preload/renderer via electron-vite) · `packages/core` (vault, index, graph model; no Electron imports) · `packages/ui` (React components). pnpm workspaces, Vitest, Playwright (Electron mode).
 
 | Layer | Choice | Why |
 |---|---|---|
-| Shell | **Electron** (`WebContentsView` for the browser pane) — or Tauri 2 if the spike passes | Chromium on every platform; reliable embedded browsing and WebGL |
+| Shell | **Electron** (`WebContentsView` for the browser pane), electron-vite, Electron Forge or electron-builder | Chromium on every platform; reliable embedded browsing and WebGL ([ADR-0001](adr/0001-desktop-shell.md)) |
 | UI | React + TypeScript + Vite, Radix/shadcn, TanStack Table | Mature and fast to build with |
 | Main graph | **Sigma.js + Graphology** (ForceAtlas2, Louvain) | WebGL scale, clustering, semantic zoom |
 | Local graph / boards | Cytoscape.js or React Flow; **tldraw** for the outline board | Richer styling for small graphs; freeform canvas |
@@ -358,7 +361,7 @@ Choose Electron unless Tauri passes all three without its `unstable` flag causin
 - **Data:** S-1, S-2, S-4, S-5, S-6
 
 **Build order:**
-0. Shell test (§6.1) + vault format and index
+0. Electron validation spike (§6.1) + vault format and index
 1. Import (DOI, BibTeX, Zotero) + OA PDF fetch + dedupe + citation keys → **instant graph** (F-3)
 2. Graph canvas: RQ lens, side panel, hover/click, semantic zoom, stable layout, undo
 3. Coding: drag-to-connect, keyboard palette, inbox, triage mode
