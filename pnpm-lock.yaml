@@ -84,6 +84,10 @@ importers:
         version: 22.20.7
 
   packages/ui:
+    dependencies:
+      '@strata/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@types/react':
         specifier: ^18.3.0
