@@ -5,7 +5,8 @@ import type {
   Highlight,
   ResearchQuestion,
 } from '@strata/core'
-import { history, undo } from '../../../lib/history'
+import { undo } from '../../../lib/history'
+import { mutate } from '../../../lib/mutate'
 import { toast } from '../../../toasts/toasts'
 import { MEANING } from '../meaning'
 import type { PdfSelection } from './readSelection'
@@ -17,24 +18,9 @@ export interface Target {
   selection: PdfSelection
 }
 
-/**
- * Runs `steps` vault mutations as one undoable action: one Mod+Z steps main's history back `count`
- * times (main records each mutation separately).
- */
-async function compound(label: string, count: number, run: () => Promise<void>): Promise<void> {
-  let first = true
-  const step = async (kind: 'undo' | 'redo') => {
-    for (let i = 0; i < count; i++) await window.strata.history[kind]()
-  }
-  await history.execute({
-    label,
-    do: async () => {
-      if (!first) return step('redo')
-      first = false
-      await run()
-    },
-    undo: () => step('undo'),
-  })
+/** Runs vault mutations as one undoable action, confirmed with an Undo toast. */
+async function compound(label: string, run: () => Promise<void>): Promise<void> {
+  await mutate(label, run)
   toast(label, { label: 'Undo', run: () => void undo() })
 }
 
@@ -56,10 +42,10 @@ const evidenceOf = (t: Target, highlightId: string) => ({
 })
 
 export const saveNote = (t: Target, note: string) =>
-  compound('Note saved', 1, async () => void (await addHighlight(t, 'note', note || undefined)))
+  compound('Note saved', async () => void (await addHighlight(t, 'note', note || undefined)))
 
 export const saveDimensionValue = (t: Target, dimension: Dimension, option: DimensionOption) =>
-  compound(`Evidence for ${dimension.name}: ${option.label}`, 2, async () => {
+  compound(`Evidence for ${dimension.name}: ${option.label}`, async () => {
     const id = await addHighlight(t, 'method')
     await window.strata.papers.setValue(t.paperId, t.projectId, dimension.id, {
       value: option.id,
@@ -68,7 +54,7 @@ export const saveDimensionValue = (t: Target, dimension: Dimension, option: Dime
   })
 
 export const saveClaimEvidence = (t: Target, claimId: string, type: EvidenceType) =>
-  compound(`Evidence ${type} claim`, 2, async () => {
+  compound(`Evidence ${type} claim`, async () => {
     const id = await addHighlight(
       t,
       type === 'opposes' ? 'opposes' : type === 'supports' ? 'supports' : 'custom',
@@ -81,13 +67,13 @@ export const saveClaimEvidence = (t: Target, claimId: string, type: EvidenceType
   })
 
 export const saveRqLink = (t: Target, rq: ResearchQuestion) =>
-  compound(`Linked to ${rq.code}`, 2, async () => {
+  compound(`Linked to ${rq.code}`, async () => {
     await addHighlight(t, 'custom')
     await window.strata.papers.linkRq(t.paperId, t.projectId, rq.id, 'high')
   })
 
 export const saveNewClaim = (t: Target, text: string) =>
-  compound('Claim created', 3, async () => {
+  compound('Claim created', async () => {
     const highlightId = await addHighlight(t, 'supports')
     const claimId = await window.strata.claims.addClaim(t.projectId, text, {
       createdFrom: 'highlight',

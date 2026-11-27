@@ -11,6 +11,7 @@ export interface HistoryEntry {
 export class History {
   private past: HistoryEntry[] = []
   private future: HistoryEntry[] = []
+  private group: HistoryEntry[] | null = null
 
   constructor(private readonly limit = 200) {}
 
@@ -24,6 +25,32 @@ export class History {
 
   async execute(entry: HistoryEntry): Promise<void> {
     await entry.do()
+    if (this.group) this.group.push(entry)
+    else this.push(entry)
+  }
+
+  /** Entries executed until `end` become one undo step. Groups do not nest. */
+  begin(): void {
+    this.group = []
+  }
+
+  /** Closes the group opened by `begin` (also after a failure: what ran stays undoable). */
+  end(label: string): void {
+    const entries = this.group ?? []
+    this.group = null
+    if (entries.length === 0) return
+    this.push({
+      label,
+      do: async () => {
+        for (const e of entries) await e.do()
+      },
+      undo: async () => {
+        for (const e of [...entries].reverse()) await e.undo()
+      },
+    })
+  }
+
+  private push(entry: HistoryEntry): void {
     this.past.push(entry)
     if (this.past.length > this.limit) this.past.shift()
     this.future = []
