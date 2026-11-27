@@ -1,0 +1,182 @@
+.triage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 32px;
+  overflow: auto;
+}
+.triage > * {
+  width: 100%;
+  max-width: 760px;
+}
+.triage-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.triage-top progress {
+  flex: 1;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.triage-link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.triage-criteria {
+  margin: 0;
+  padding: 12px 16px;
+  white-space: pre-wrap;
+  font: inherit;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+.triage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+}
+.triage-card h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.triage-meta {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+.triage-abstract {
+  margin: 0 0 20px;
+  line-height: 1.6;
+  max-height: 32vh;
+  overflow: auto;
+}
+.triage-sub {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.triage-rqs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.triage-rq {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.triage-rq:hover {
+  background: var(--accent-soft);
+}
+.triage-rq[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.triage-rq[data-suggested='true'] {
+  background: var(--ai-bg);
+  border-style: dashed;
+  border-color: var(--ai-fg);
+}
+.triage-why {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ai-fg);
+}
+.triage kbd,
+.triage-actions kbd {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 20px;
+  padding: 0 5px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.triage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* Inbox pill on the graph */
+.inbox-pill {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.inbox-pill > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.inbox-pill > button:hover {
+  background: var(--accent-soft);
+}
+.inbox-tray {
+  width: 340px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.inbox-tray ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.inbox-tray li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-tray p {
+  margin: 0;
+  color: var(--muted);
+}
