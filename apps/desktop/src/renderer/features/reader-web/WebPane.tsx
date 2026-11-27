@@ -14,11 +14,12 @@ const sameBounds = (a: WebBounds | null, b: WebBounds) =>
 const control = (action: Parameters<ReaderWebApi['control']>[0]) => () => void api().control(action)
 
 /** The built-in browser: a toolbar plus a placeholder the main process fills with a native view. */
-export function WebPane({ paperId, url }: SlotProps['reader.webview']) {
+export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) {
   const slot = useRef<HTMLDivElement>(null)
   const sent = useRef<WebBounds | null>(null)
   const [web, setWeb] = useState<WebState | null>(null)
   const [dismissed, setDismissed] = useState<string | null>(null)
+  const covered = useRef(false)
 
   const measure = useCallback((): WebBounds => {
     const r = slot.current!.getBoundingClientRect()
@@ -40,7 +41,14 @@ export function WebPane({ paperId, url }: SlotProps['reader.webview']) {
     observer.observe(slot.current!)
     window.addEventListener('resize', sync)
     // Position can change without a resize (side panel opening), so poll alongside the state.
+    // The native view paints above the DOM, so step aside while a dialog (e.g. the palette) is open.
     const timer = setInterval(() => {
+      const dialog = !!document.querySelector('[role="dialog"]')
+      if (dialog !== covered.current) {
+        covered.current = dialog
+        if (dialog) void api().hide()
+        else void api().show(url, measure())
+      }
       sync()
       void api().state().then(setWeb)
     }, POLL_MS)
@@ -49,6 +57,7 @@ export function WebPane({ paperId, url }: SlotProps['reader.webview']) {
       observer.disconnect()
       window.removeEventListener('resize', sync)
       sent.current = null
+      covered.current = false
       void api().hide()
     }
   }, [url, measure, sync])
@@ -57,7 +66,8 @@ export function WebPane({ paperId, url }: SlotProps['reader.webview']) {
     toast('Saving PDF…')
     const r = await api().savePdf(paperId)
     toast(r.ok ? `Saved ${r.path}` : r.reason)
-  }, [paperId])
+    if (r.ok) onSaved()
+  }, [paperId, onSaved])
 
   const commands: Command[] = [
     {

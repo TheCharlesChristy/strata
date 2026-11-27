@@ -1,5 +1,6 @@
 import { copyFile, mkdir, open, rename, rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname } from 'node:path'
+import { attachmentFile, attachmentRel } from '../../attachments'
 
 /** Copies a downloaded PDF to `<vault>/attachments/<paperId>.pdf` (atomic); returns the vault-relative path. */
 export async function storePdf(
@@ -7,7 +8,7 @@ export async function storePdf(
   paperId: string,
   source: string,
 ): Promise<string> {
-  if (!/^[\w.-]+$/.test(paperId) || paperId.startsWith('.')) throw new Error('Invalid paper id')
+  const dest = attachmentFile(vaultPath, paperId)
   const head = Buffer.alloc(5)
   const file = await open(source, 'r')
   try {
@@ -17,9 +18,7 @@ export async function storePdf(
   }
   if (head.toString('latin1') !== '%PDF-') throw new Error('The downloaded file is not a PDF')
 
-  const dir = join(vaultPath, 'attachments')
-  await mkdir(dir, { recursive: true })
-  const dest = join(dir, `${paperId}.pdf`)
+  await mkdir(dirname(dest), { recursive: true })
   const temp = `${dest}.part`
   try {
     await copyFile(source, temp)
@@ -28,5 +27,5 @@ export async function storePdf(
     await rm(temp, { force: true })
     throw e
   }
-  return `attachments/${paperId}.pdf`
+  return attachmentRel(paperId)
 }

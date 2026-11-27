@@ -17,6 +17,7 @@ type Body = { pdf: Uint8Array } | { url: string } | 'none' | null
 /** What a paper opens as: its attached PDF, else its web page, else nothing to show. */
 function PaperBody({ paperId }: { paperId: string }) {
   const [body, setBody] = useState<Body>(null)
+  const [saved, setSaved] = useState(0)
   useEffect(() => {
     let stale = false
     void (async () => {
@@ -26,7 +27,7 @@ function PaperBody({ paperId }: { paperId: string }) {
       if (!stale) setBody(pdf ? { pdf } : url ? { url } : 'none')
     })()
     return () => void (stale = true)
-  }, [paperId])
+  }, [paperId, saved])
 
   if (body === null) return <p className="reader-status">Opening…</p>
   if (body === 'none')
@@ -35,7 +36,15 @@ function PaperBody({ paperId }: { paperId: string }) {
         Attach a PDF or add a DOI or URL to the paper, then open it again.
       </EmptyState>
     )
-  if ('url' in body) return <Slot name="reader.webview" paperId={paperId} url={body.url} />
+  if ('url' in body)
+    return (
+      <Slot
+        name="reader.webview"
+        paperId={paperId}
+        url={body.url}
+        onSaved={() => setSaved((n) => n + 1)}
+      />
+    )
   return <PdfViewer paperId={paperId} data={body.pdf} />
 }
 
