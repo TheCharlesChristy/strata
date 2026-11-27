@@ -1,23 +1,14 @@
-import type { PaperStatus } from '@strata/core'
 import { Button } from '@strata/ui'
 import { navigate } from '../../shell/router'
 import type { NodePanelProps } from '../../registries/nodePanels'
 import { useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { openPaper, useSelection } from '../../stores/selection'
-import { edit } from './edit'
+import { edit } from '../../lib/edit'
+import { setPaperStatus, STATUSES } from '../../lib/paperStatus'
 import { useFetched } from './fetched'
 import { Empty, Header, NodeItem, Quote, Section } from './parts'
 import { entityId, links } from './summaries'
-
-export const STATUSES: readonly { id: Exclude<PaperStatus, 'excluded'>; label: string }[] = [
-  { id: 'to-read', label: 'To read' },
-  { id: 'reading', label: 'Reading' },
-  { id: 'read', label: 'Read' },
-]
-
-export const setPaperStatus = (paperId: string, projectId: string, status: PaperStatus) =>
-  edit(`Mark as ${status}`, () => window.strata.papers.setStatus(paperId, projectId, status))
 
 export function PaperPanel({ node }: NodePanelProps) {
   const graph = useGraph()

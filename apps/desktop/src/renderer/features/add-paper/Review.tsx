@@ -3,6 +3,7 @@ import type { ImportProposal, ImportResult, ImportItem } from '@strata/core'
 import { Button } from '@strata/ui'
 import { mutate } from '../../lib/mutate'
 import { toast } from '../../toasts/toasts'
+import { enrichInBackground } from './followUp'
 import { undo } from '../../lib/history'
 
 type Choice = 'add' | 'merge' | 'skip'
@@ -52,6 +53,7 @@ export function Review({
         res = await window.strata.importFiles.apply(projectId, decisions)
       })
       setResult(res!)
+      void enrichInBackground(res!.ids)
       toast(`Imported ${res!.added} new, merged ${res!.merged}`, { label: 'Undo', run: undo })
     } catch (err) {
       toast(`Import failed: ${err instanceof Error ? err.message : String(err)}`)

@@ -1,5 +1,5 @@
 import type { RouteDef } from '../../shell/routes'
-import { register } from '../../commands/registry'
+import { register, useCommands } from '../../commands/registry'
 import { navigate } from '../../shell/router'
 import { registerLens, useActiveLens, useLenses } from '../../registries/lenses'
 import { NodePanelHost } from '../../registries/nodePanels'
@@ -36,24 +36,6 @@ registerNodeAction({
 })
 
 register({
-  id: 'graph.fit',
-  title: 'Fit graph to window',
-  shortcut: 'Mod+0',
-  run: () => controller()?.fit(),
-})
-register({
-  id: 'graph.zoom-in',
-  title: 'Zoom graph in',
-  shortcut: 'Mod+=',
-  run: () => controller()?.zoomIn(),
-})
-register({
-  id: 'graph.zoom-out',
-  title: 'Zoom graph out',
-  shortcut: 'Mod+-',
-  run: () => controller()?.zoomOut(),
-})
-register({
   id: 'graph.jump',
   title: 'Jump to node',
   shortcut: 'Mod+J',
@@ -63,8 +45,31 @@ register({
   },
 })
 
+// Mounted with the graph so Mod+0/=/- reach the PDF viewer while the reader is open.
+const viewCommands = [
+  {
+    id: 'graph.fit',
+    title: 'Fit graph to window',
+    shortcut: 'Mod+0',
+    run: () => controller()?.fit(),
+  },
+  {
+    id: 'graph.zoom-in',
+    title: 'Zoom graph in',
+    shortcut: 'Mod+=',
+    run: () => controller()?.zoomIn(),
+  },
+  {
+    id: 'graph.zoom-out',
+    title: 'Zoom graph out',
+    shortcut: 'Mod+-',
+    run: () => controller()?.zoomOut(),
+  },
+]
+
 /** The graph route: the active lens fills the window, with the floating bar and bottom slot above it. */
 function GraphRoute() {
+  useCommands(viewCommands)
   const lenses = useLenses()
   const active = useActiveLens()
   const Lens = (lenses.find((l) => l.id === active) ?? lenses[0])?.component

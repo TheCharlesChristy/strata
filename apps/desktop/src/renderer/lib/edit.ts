@@ -1,6 +1,6 @@
-import { undo } from '../../lib/history'
-import { mutate } from '../../lib/mutate'
-import { toast } from '../../toasts/toasts'
+import { undo } from './history'
+import { mutate } from './mutate'
+import { toast } from '../toasts/toasts'
 
 /** Runs an undoable vault edit and confirms it with an Undo toast. */
 export async function edit(label: string, call: () => Promise<unknown>): Promise<void> {

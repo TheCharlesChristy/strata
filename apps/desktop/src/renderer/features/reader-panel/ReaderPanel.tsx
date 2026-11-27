@@ -5,7 +5,7 @@ import { useRevision } from '../../lib/vault'
 import { useColourBy, useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { openPaper, selectNodes, useSelection } from '../../stores/selection'
-import { setStatus, STATUSES } from './actions'
+import { setPaperStatus, STATUSES } from '../../lib/paperStatus'
 import { codingFor } from './coding'
 import { CodingPalette } from './CodingPalette'
 import { NotesEditor } from './NotesEditor'
@@ -74,10 +74,10 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
         <div className="rp-status" role="group" aria-label="Reading status">
           {STATUSES.map((s) => (
             <button
-              key={s.status}
-              data-status={s.status}
-              aria-pressed={status === s.status}
-              onClick={() => void setStatus(paper.id, projectId, s.status)}
+              key={s.id}
+              data-status={s.id}
+              aria-pressed={status === s.id}
+              onClick={() => void setPaperStatus(paper.id, projectId, s.id)}
             >
               {s.label}
             </button>

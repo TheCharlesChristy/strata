@@ -33,13 +33,13 @@ export const importNet: StrataApi['importNet'] = {
     await refreshEmail()
     return net.resolve(input)
   },
-  async references(openalexId) {
+  async references(ref) {
     await refreshEmail()
-    return net.references(openalexId)
+    return net.references(ref)
   },
-  async citedBy(openalexId) {
+  async citedBy(ref) {
     await refreshEmail()
-    return net.citedBy(openalexId)
+    return net.citedBy(ref)
   },
 
   async fetchPdf(paperId) {

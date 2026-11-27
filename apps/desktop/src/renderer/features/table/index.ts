@@ -3,7 +3,7 @@ import { registerLens, setActiveLens } from '../../registries/lenses'
 import { navigate } from '../../shell/router'
 import { TableLens } from './Table'
 
-registerLens({ id: 'table', label: 'Table', order: 20, component: TableLens })
+registerLens({ id: 'table', label: 'Table', order: 30, component: TableLens })
 register({
   id: 'open-table',
   title: 'Open table view',

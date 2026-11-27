@@ -17,10 +17,10 @@ export interface PdfProgress {
 export interface ImportNetApi {
   /** DOI, arXiv id/URL or OpenAlex id/URL -> metadata to pass to `papers.addPaper`. */
   resolve(input: string): Promise<NetResult<PaperMeta>>
-  /** Works the given OpenAlex work cites (for expand-node ghosts). */
-  references(openalexId: string): Promise<NetResult<RelatedWork[]>>
+  /** Works the given work ("W123" or "doi:10.x/y") cites. */
+  references(ref: string): Promise<NetResult<RelatedWork[]>>
   /** Works citing the given OpenAlex work, most cited first. */
-  citedBy(openalexId: string): Promise<NetResult<RelatedWork[]>>
+  citedBy(ref: string): Promise<NetResult<RelatedWork[]>>
   /** Downloads the open-access PDF to `attachments/<citekey>.pdf`; resolves with the vault-relative path. */
   fetchPdf(paperId: string): Promise<NetResult<{ path: string }>>
   /** Progress of a running `fetchPdf` (poll it); null when none is running for that paper. */
