@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Edge, GraphNode, VaultManifest } from '@strata/core'
 import { clusterPapers, collapseRatio } from './cluster'
-import { connectionFor } from './connect'
+import { connectionFor, linkedTo } from './connect'
 import { anchorSlot, edgeWeight, groupingDimension, isAnchor } from './lens'
 import { nextInDirection } from './navigate'
 import { colourKeys, CATEGORICAL } from './palette'
@@ -153,5 +153,18 @@ describe('colourKeys', () => {
   })
   it('maps RQ ids when colouring by research question', () => {
     expect(colourKeys(manifest, 'p', 'rq').get('q1')).toBe(CATEGORICAL[0])
+  })
+})
+
+describe('linkedTo', () => {
+  it('lists confirmed neighbours in either direction', () => {
+    const edge = (source: string, target: string, status: Edge['status']) =>
+      ({ source, target, kind: 'informs', status }) as Edge
+    const edges = [
+      edge('paper:a', 'rq:r1', 'confirmed'),
+      edge('claim:c', 'paper:a', 'confirmed'),
+      edge('paper:a', 'rq:r2', 'suggested'),
+    ]
+    expect([...linkedTo('paper:a', edges)].sort()).toEqual(['claim:c', 'rq:r1'])
   })
 })

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { nid, type GraphNode, type Paper } from '@strata/core'
 import { EmptyState, LocalGraph } from '@strata/ui'
+import { runCommand } from '../../commands/registry'
 import { useRevision } from '../../lib/vault'
 import { useColourBy, useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { openPaper, selectNodes, useSelection } from '../../stores/selection'
 import { setPaperStatus, STATUSES } from '../../lib/paperStatus'
 import { codingFor } from './coding'
-import { CodingPalette } from './CodingPalette'
+import { ChoiceButtons } from './ChoiceButtons'
 import { NotesEditor } from './NotesEditor'
 
 const CLAIM_BADGE = {
@@ -25,6 +26,12 @@ function usePaper(paperId: string): Paper | null {
     return () => void (stale = true)
   }, [paperId, revision])
   return paper?.id === paperId ? paper : null
+}
+
+/** The reader has no panel for claims and concepts, so open them where they have one: the graph. */
+function showInGraph(id: string): void {
+  selectNodes([id])
+  runCommand('graph.show-selection')
 }
 
 /** Reader side panel: status, local graph, colour-by palette, claims and notes of the open paper. */
@@ -91,16 +98,14 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
           graph={graph}
           centreId={me}
           colourOf={colourOf}
-          onSelect={(id) =>
-            id.startsWith('paper:') ? openPaper(id.slice('paper:'.length)) : selectNodes([id])
-          }
+          onSelect={(id) => (id.startsWith('paper:') ? openPaper(id.slice(6)) : showInGraph(id))}
         />
       </section>
 
       <section aria-labelledby="rp-code">
         <h3 id="rp-code">{coding ? coding.name : 'Coding'}</h3>
         {coding?.choices.length ? (
-          <CodingPalette paper={paper} projectId={projectId} coding={coding} />
+          <ChoiceButtons paper={paper} projectId={projectId} coding={coding} />
         ) : (
           <p className="rp-hint">
             Add a dimension with options in Setup to connect papers to its values.
@@ -116,7 +121,7 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
               const badge = node.claimStatus && CLAIM_BADGE[node.claimStatus]
               return (
                 <li key={node.id}>
-                  <button onClick={() => selectNodes([node.id])}>{node.label}</button>
+                  <button onClick={() => showInGraph(node.id)}>{node.label}</button>
                   <span className="rp-hint">{type}</span>
                   {badge && (
                     <span className="rp-badge" style={{ background: badge.bg, color: badge.fg }}>

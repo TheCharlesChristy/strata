@@ -119,7 +119,7 @@ export function AddPaperDialog() {
         aria-modal="true"
         aria-label="Add paper"
         onMouseDown={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.key === 'Escape' && closeAddPaper()}
+        onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), closeAddPaper())}
       >
         {projectId ? (
           <Flow

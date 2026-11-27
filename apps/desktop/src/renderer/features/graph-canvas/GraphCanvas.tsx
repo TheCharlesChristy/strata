@@ -4,7 +4,7 @@ import type { GraphNode } from '@strata/core'
 import { EmptyState } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
 import { useStore } from '../../lib/store'
-import { useGraph, useColourBy } from '../../stores/graph'
+import { useGraph, useColourBy, useGraphStatus, retryGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { openPaper, selectNodes, useSelection } from '../../stores/selection'
 import { navigate } from '../../shell/router'
@@ -12,11 +12,11 @@ import { carryOver, newScene, syncScene, type Positions } from './engine/scene'
 import { startFlow } from './engine/flow'
 import { hitTest, NONE_CLUSTER, paint, type Box, type PaintView } from './engine/paint'
 import { clusterPapers } from './model/cluster'
-import { connectionFor, type Connection } from './model/connect'
+import { connectionFor, linkedTo, type Connection } from './model/connect'
 import { anchorEdgeKind, groupingDimension, isAnchor, lensKey, type LensSpec } from './model/lens'
 import { nextInDirection } from './model/navigate'
 import { colourKeys, withAlpha } from './model/palette'
-import { EDGE_COLOUR, EDGE_SIZE } from './model/visual'
+import { EDGE_COLOUR, EDGE_SIZE, KIND_LABEL } from './model/visual'
 import { controller, setController, statusFilter } from './state'
 import { Legend, ZoomControls } from './ui/chrome'
 import { applyConnection } from './ui/connect'
@@ -54,8 +54,15 @@ const emptyView: PaintView = {
   paperCount: 0,
   drag: null,
   targets: new Set(),
+  linked: new Set(),
   collapsed: false,
 }
+
+/** Screen-reader text for the focused node, since the canvas itself is not readable. */
+const announce = (n: GraphNode | undefined): string =>
+  n
+    ? `${n.ghost ? 'Suggested paper' : KIND_LABEL[n.kind]}: ${n.label}${n.status ? `, ${n.status}` : ''}, ${n.degree} connections`
+    : ''
 
 /**
  * The graph lens: sigma supplies the camera, pan/zoom and WebGL edges; nodes are drawn by the overlay
@@ -67,6 +74,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
   const { projectId, nodeIds } = useSelection()
   const colourBy = useColourBy()
   const status = useStore(statusFilter)
+  const loadStatus = useGraphStatus()
 
   const lens = useMemo<LensSpec>(
     () =>
@@ -206,7 +214,13 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     }
 
     // Press on a paper starts drag-to-connect; anywhere else sigma pans.
-    let press: { node: GraphNode; x: number; y: number; moved: boolean } | null = null
+    let press: {
+      node: GraphNode
+      x: number
+      y: number
+      moved: boolean
+      cancelled: boolean
+    } | null = null
     let swallowClick = false
     s.on('downStage', ({ event }) => {
       wrap.current?.focus()
@@ -215,13 +229,14 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
           ? nodeAt(event.x, event.y)
           : undefined
       if (n && n.kind === 'paper' && !n.ghost) {
-        press = { node: n, x: event.x, y: event.y, moved: false }
+        press = { node: n, x: event.x, y: event.y, moved: false, cancelled: false }
         window.addEventListener('mouseup', release, { once: true })
       }
     })
     s.on('moveBody', ({ event, preventSigmaDefault }) => {
       if (!press) return hoverAt(event.x, event.y)
       preventSigmaDefault()
+      if (press.cancelled) return
       if (!press.moved && Math.hypot(event.x - press.x, event.y - press.y) < 5) return
       if (!press.moved) {
         press.moved = true
@@ -231,6 +246,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         view.current.targets = new Set(
           view.current.nodes.filter((n) => connectionFor(from, n)).map((n) => n.id),
         )
+        view.current.linked = linkedTo(from.id, view.current.edges)
       }
       const over = hitTest(boxes.current, event.x, event.y)
       view.current.drag = {
@@ -241,6 +257,14 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
       }
       repaint()
     })
+    // Esc abandons a drag in progress; the release that follows then connects nothing.
+    const cancelDrag = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !press?.moved) return
+      press.cancelled = true
+      view.current.drag = null
+      repaint()
+    }
+    window.addEventListener('keydown', cancelDrag)
     function release(e: MouseEvent) {
       const p = press
       press = null
@@ -301,6 +325,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     return () => {
       resize.disconnect()
       window.removeEventListener('mouseup', release)
+      window.removeEventListener('keydown', cancelDrag)
       setController(null)
       carryOver(scene)
       s.kill()
@@ -319,7 +344,8 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     void (async () => {
       const first = stored.current?.slot !== slot
       if (first) {
-        const positions = await window.strata.graph.layout(projectId, key)
+        // A failed layout read falls back to a fresh layout.
+        const positions = await window.strata.graph.layout(projectId, key).catch(() => ({}))
         if (stale) return
         stored.current = { slot, positions }
       }
@@ -383,7 +409,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     e.preventDefault()
   }
 
-  const noPapers = derived.paperCount === 0
+  const noPapers = loadStatus === 'ready' && derived.paperCount === 0
   return (
     <div
       className="gc"
@@ -394,6 +420,28 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     >
       <div className="gc-stage" ref={host} />
       <canvas className="gc-overlay" ref={overlay} aria-hidden="true" />
+      <p className="sr-only" role="status" aria-live="polite">
+        {announce(derived.byId.get(nodeIds[0] ?? ''))}
+      </p>
+      {loadStatus === 'loading' && (
+        <p className="gc-loading" role="status">
+          Loading graph…
+        </p>
+      )}
+      {loadStatus === 'error' && (
+        <div className="gc-empty">
+          <EmptyState
+            title="Could not load the graph"
+            action={
+              <button className="btn btn-primary" onClick={retryGraph}>
+                Retry
+              </button>
+            }
+          >
+            Something went wrong reading the vault. Try again.
+          </EmptyState>
+        </div>
+      )}
       {noPapers && (
         <div className="gc-empty">
           <EmptyState
@@ -416,7 +464,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
           </EmptyState>
         </div>
       )}
-      {lens.kind === 'dimension' && !lens.dimensionId && !noPapers && (
+      {lens.kind === 'dimension' && !lens.dimensionId && derived.paperCount > 0 && (
         <div className="gc-note-banner">
           Add a single- or multi-choice dimension in Setup to group papers by it.
         </div>
