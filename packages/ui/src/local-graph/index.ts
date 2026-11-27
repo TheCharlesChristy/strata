@@ -1,2 +1,2 @@
-// Owned by reader-panel: reusable local-graph component.
-export {}
+export { LocalGraph } from './LocalGraph'
+export { neighbourhood, ringLayout, type Neighbourhood } from './neighbourhood'

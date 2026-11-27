@@ -90,6 +90,13 @@ export function paperCommands(ctx: CommandContext) {
         d.triage = { decision, reason, decidedAt: ctx.now() }
       }),
 
+    /** Replaces the paper's markdown notes. Autosave target, so it is not an undo step (the editor has its own undo). */
+    async setNotes(paperId: string, notes: string): Promise<void> {
+      const paper = await ctx.vault.read('paper', paperId)
+      if (!paper) throw new Error(`No paper "${paperId}"`)
+      await ctx.vault.write('paper', { ...paper, notes })
+    },
+
     /** Archived papers leave the project's graph; the file and its data stay. */
     archivePaper: (paperId: string, projectId: string, archived = true) =>
       editProject(paperId, projectId, archived ? 'Archive paper' : 'Restore paper', (d) => {
