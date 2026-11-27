@@ -48,6 +48,7 @@ export const vault: StrataApi['vault'] = {
   },
 
   async choose() {
+    if (process.env['STRATA_E2E_PICK']) return process.env['STRATA_E2E_PICK'] // e2e only: no native dialog
     const win = BrowserWindow.getFocusedWindow() ?? undefined
     const opts: OpenDialogOptions = { properties: ['openDirectory', 'createDirectory'] }
     const result = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts))

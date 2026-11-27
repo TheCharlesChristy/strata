@@ -7,7 +7,9 @@ const ban = (...names) => ({
 })
 
 export default tseslint.config(
-  { ignores: ['**/out/**', '**/dist/**', '**/node_modules/**'] },
+  {
+    ignores: ['**/out/**', '**/dist/**', '**/node_modules/**', '.claude/**', '**/test-results/**'],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   {

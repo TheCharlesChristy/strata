@@ -56,8 +56,10 @@ export function QuickPick({
     items[i]?.run({ shift })
   }
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') (e.stopPropagation(), onClose())
-    else if (e.key === 'Enter') choose(index, e.shiftKey)
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      onClose()
+    } else if (e.key === 'Enter') choose(index, e.shiftKey)
     else if (e.key === 'ArrowDown') setIndex((i) => Math.min(i + 1, items.length - 1))
     else if (e.key === 'ArrowUp') setIndex((i) => Math.max(i - 1, 0))
     else return
