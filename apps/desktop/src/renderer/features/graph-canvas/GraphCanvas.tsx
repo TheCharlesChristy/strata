@@ -192,7 +192,8 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         const d = s.getNodeDisplayData(id)
         if (d)
           void camera.animate(
-            { x: d.x, y: d.y, ratio: Math.min(camera.ratio, 0.25) },
+            // Pan to the node without zooming in: the user keeps the context they chose.
+            { x: d.x, y: d.y, ratio: camera.ratio },
             { duration: 400 },
           )
       },

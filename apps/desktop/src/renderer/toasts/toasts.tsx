@@ -9,10 +9,18 @@ interface ToastItem {
 const toasts = createStore<readonly ToastItem[]>([])
 let nextId = 1
 
-/** Shows a short message; an optional action (e.g. Undo) stays available until it fades. */
+const MAX_VISIBLE = 3
+
+/**
+ * Shows a short message; an optional action (e.g. Undo) stays available until it fades.
+ * A repeat of a visible message replaces it (so rapid edits don't stack), and at most
+ * three toasts show at once.
+ */
 export function toast(message: string, action?: ToastItem['action']): void {
   const id = nextId++
-  toasts.set((list) => [...list, { id, message, action }])
+  toasts.set((list) =>
+    [...list.filter((t) => t.message !== message), { id, message, action }].slice(-MAX_VISIBLE),
+  )
   setTimeout(() => dismiss(id), action ? 8000 : 4000)
 }
 

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { PaperStatus } from '@strata/core'
 import { Button } from '@strata/ui'
 import { runCommand } from '../../../commands/registry'
@@ -76,9 +76,10 @@ export function TopBar() {
   const colourBy = useColourBy()
   const status = useStore(statusFilter)
   const dimensions = manifest?.dimensions.filter((d) => d.projectId === projectId) ?? []
+  const bar = useBarHeight()
 
   return (
-    <header className="gc-bar">
+    <header className="gc-bar" ref={bar}>
       <select
         aria-label="Project"
         value={projectId ?? ''}
@@ -135,4 +136,20 @@ export function TopBar() {
       </Button>
     </header>
   )
+}
+
+/** Publishes the bar's height as --gc-bar-h on the route, so lenses can start below it when it wraps. */
+function useBarHeight() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    const host = el?.parentElement
+    if (!el || !host) return
+    const ro = new ResizeObserver(() =>
+      host.style.setProperty('--gc-bar-h', `${el.offsetHeight}px`),
+    )
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return ref
 }
