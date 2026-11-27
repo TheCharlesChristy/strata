@@ -15,6 +15,7 @@
     "e2e": "electron-vite build && playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@fontsource/inter": "^5.1.0",
     "@fontsource/space-grotesk": "^5.1.0",
     "@strata/core": "workspace:*",
@@ -24,7 +25,8 @@
     "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "sigma": "^3.0.3"
+    "sigma": "^3.0.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

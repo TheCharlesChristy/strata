@@ -61,6 +61,15 @@ export interface RqLink {
 /** A paper's coded value for one dimension: an option id for choices, otherwise the literal value. */
 export interface DimensionValue extends Evidence {
   value: string | number | boolean
+  /** Set when the value came from an AI suggestion the user accepted. */
+  source?: 'ai'
+}
+
+/** An AI-written summary of a paper; kept apart from the user's own notes and never merged in. */
+export interface AiSummary {
+  text: string
+  model: string
+  createdAt: string
 }
 
 export interface TriageDecision {
@@ -103,6 +112,8 @@ export interface Paper {
   cites?: string[]
   /** Per-project data, keyed by project id. */
   projects: Record<string, PaperProjectData>
+  /** AI-written summary, if one was generated; separate from `notes`. */
+  aiSummary?: AiSummary
   /** Free-form markdown notes (the file body). */
   notes: string
 }

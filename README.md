@@ -37,11 +37,12 @@ Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces 
 - Inbox and triage mode with suggestions that show their reason
 - Reader with PDF.js and a sandboxed web pane, highlights, selection actions to claims
 - Table and matrix lenses, citation output, settings
+- Optional Claude integration (off by default, your own Anthropic API key stored encrypted): paper summaries kept apart from your notes, and suggested dimension values with a supporting quote that you accept one by one
 
 ## What's next
 
 - Installer packaging and a signed release
-- AI features (spec §7 step 7), outline board and draft export, alerts, claim status and Answers view
+- More AI: ask the graph, batch suggestions, suggested claims and related papers; outline board and draft export, alerts, claim status and Answers view
 - In-app sync-conflict resolution; undoable enrichment; paging for references and cited-by
 - Live-window checks of the PDF reader, web pane and drag and drop (the e2e smoke test covers only the main path)
 

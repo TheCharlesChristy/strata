@@ -1,6 +1,7 @@
 import { Button } from '@strata/ui'
 import { navigate } from '../../shell/router'
 import type { NodePanelProps } from '../../registries/nodePanels'
+import { Slot } from '../../registries/slots'
 import { useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { openPaper, useSelection } from '../../stores/selection'
@@ -118,6 +119,8 @@ export function PaperPanel({ node }: NodePanelProps) {
           <Empty>No dimension values yet. Open the paper and code it from the reader.</Empty>
         </Section>
       )}
+
+      <Slot name="paper.panel" paperId={id} projectId={projectId} />
 
       <Section title="Claims">
         {claims.length ? (

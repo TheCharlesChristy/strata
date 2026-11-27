@@ -4,6 +4,7 @@
  * exposes the result as window.strata. Fill your namespace file first; the compiler then points
  * at everything that must follow.
  */
+import { aiMethods, type AiApi } from './api/ai'
 import { claimsMethods, type ClaimsApi } from './api/claims'
 import { conceptsMethods, type ConceptsApi } from './api/concepts'
 import { ghostsMethods, type GhostsApi } from './api/ghosts'
@@ -32,6 +33,7 @@ export type {
   VaultChange,
   VaultManifest,
 } from '@strata/core'
+export * from './api/ai'
 export * from './api/papers'
 export * from './api/claims'
 export * from './api/concepts'
@@ -55,6 +57,7 @@ export interface StrataApi {
   ghosts: GhostsApi
   triage: TriageApi
   views: ViewsApi
+  ai: AiApi
 }
 
 /** Push notifications from main (not request/response), exposed next to the API on window.strata. */
@@ -83,6 +86,7 @@ export const API_METHODS: { [N in Namespace]: Methods<StrataApi[N]> } = {
   ghosts: ghostsMethods,
   triage: triageMethods,
   views: viewsMethods,
+  ai: aiMethods,
 }
 
 export const channel = (ns: string, method: string) => `${ns}:${method}`
