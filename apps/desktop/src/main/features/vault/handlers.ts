@@ -10,14 +10,14 @@ import {
 import { BrowserWindow, dialog, type OpenDialogOptions } from 'electron'
 import type { StrataApi, VaultInfo } from '../../../shared/api'
 import { readJson, writeJson } from '../../jsonStore'
-import { setOpenVault } from './session'
+import { openSession, session } from './session'
 
 const RECENT_FILE = 'recent-vaults.json'
 const MAX_RECENT = 8
 
 async function activate(path: string, name: string): Promise<VaultInfo> {
   const info = { path, name }
-  setOpenVault(info)
+  await openSession(path, name)
   const recent = await readJson<VaultInfo[]>(RECENT_FILE, [])
   await writeJson(
     RECENT_FILE,
@@ -54,4 +54,6 @@ export const vault: StrataApi['vault'] = {
   },
 
   recent: () => readJson<VaultInfo[]>(RECENT_FILE, []),
+  manifest: async () => session().vault.manifest,
+  saveManifest: (manifest) => session().vault.writeManifest(manifest),
 }

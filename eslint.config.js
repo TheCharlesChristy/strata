@@ -17,6 +17,8 @@ export default tseslint.config(
   },
   // packages/core is platform-free: no Electron, React or Node built-ins.
   { files: ['packages/core/**'], rules: ban('electron', 'react', 'react-dom', 'node:*') },
+  // Test helpers may use node:sqlite for an in-memory index.
+  { files: ['packages/core/src/testing/**'], rules: { 'no-restricted-imports': 'off' } },
   // The renderer reaches main only through window.strata.
   {
     files: ['apps/desktop/src/renderer/**'],

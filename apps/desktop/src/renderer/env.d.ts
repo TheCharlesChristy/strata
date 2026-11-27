@@ -1,7 +1,7 @@
-import type { StrataApi } from '@shared/api'
+import type { StrataApi, StrataEvents } from '@shared/api'
 
 declare global {
   interface Window {
-    strata: StrataApi
+    strata: StrataApi & StrataEvents
   }
 }
