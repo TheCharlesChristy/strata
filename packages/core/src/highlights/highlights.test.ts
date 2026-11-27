@@ -48,5 +48,13 @@ describe('highlights', () => {
     expect(await hl.list('x')).toEqual([])
     await hl.remove('x', 'nope')
     expect(fs.files.get('highlights/x.json')).toBe('{oops')
+    await expect(hl.add({ ...sample('t'), paperId: 'x' })).rejects.toThrow()
+    expect(fs.files.get('highlights/x.json')).toBe('{oops')
+  })
+
+  it('rejects paper ids that are not file names', async () => {
+    const { hl } = setup()
+    expect(await hl.list('../../x')).toEqual([])
+    await expect(hl.add({ ...sample('t'), paperId: '../../x' })).rejects.toThrow('Invalid id')
   })
 })

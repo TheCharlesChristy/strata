@@ -37,6 +37,7 @@ export function createHighlights(
     onChange(paperId)
   }
 
+  const list = (paperId: string): Promise<Highlight[]> => load(paperId).catch(() => [])
   const insert = async (h: Highlight) => save(h.paperId, [...(await load(h.paperId)), h])
   const drop = async (paperId: string, id: string) =>
     save(
@@ -46,7 +47,7 @@ export function createHighlights(
 
   return {
     /** The paper's highlights; empty when there are none or the file is unreadable. */
-    list: (paperId: string): Promise<Highlight[]> => load(paperId).catch(() => []),
+    list,
     /** Returns the new highlight's id. */
     async add(input: NewHighlight): Promise<string> {
       const h: Highlight = { ...input, id: newId() }
@@ -58,7 +59,7 @@ export function createHighlights(
       return h.id
     },
     async remove(paperId: string, id: string): Promise<void> {
-      const h = (await load(paperId)).find((x) => x.id === id)
+      const h = (await list(paperId)).find((x) => x.id === id)
       if (!h) return
       await history.execute({
         label: 'Remove highlight',
