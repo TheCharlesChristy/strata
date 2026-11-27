@@ -1,7 +1,7 @@
 import type { NodeKind, VaultManifest } from '@strata/core'
 import { useStore } from '../../../lib/store'
 import { controller, showAllLinks } from '../state'
-import { AI, MUTED } from '../model/palette'
+import { AI, CONCEPT, CONCEPT_BORDER, MUTED } from '../model/palette'
 import type { LensSpec } from '../model/lens'
 import { CLAIM } from '../model/visual'
 
@@ -86,7 +86,7 @@ export function Legend({
           <ul>
             {Object.values(CLAIM).map((c) => (
               <li key={c.text}>
-                <i className="gc-tag" style={{ borderColor: c.colour }} /> {c.text}
+                <i className="gc-dot" style={{ background: c.colour }} /> {c.text}
               </li>
             ))}
           </ul>
@@ -95,7 +95,11 @@ export function Legend({
       {kinds.has('concept') && (
         <ul>
           <li>
-            <i className="gc-note" /> Concept
+            <i
+              className="gc-dot"
+              style={{ background: CONCEPT, border: `1px solid ${CONCEPT_BORDER}` }}
+            />{' '}
+            Concept
           </li>
         </ul>
       )}

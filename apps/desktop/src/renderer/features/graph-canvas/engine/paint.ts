@@ -92,20 +92,6 @@ function shapePath(
       ctx.lineTo(x, b)
       ctx.lineTo(l, y)
       break
-    case 'tag': // pointed left end, like a price tag
-      ctx.moveTo(l + h / 2.2, t)
-      ctx.lineTo(r, t)
-      ctx.lineTo(r, b)
-      ctx.lineTo(l + h / 2.2, b)
-      ctx.lineTo(l, y)
-      break
-    case 'note': // folded top-right corner
-      ctx.moveTo(l, t)
-      ctx.lineTo(r - 9, t)
-      ctx.lineTo(r, t + 9)
-      ctx.lineTo(r, b)
-      ctx.lineTo(l, b)
-      break
     default:
       ctx.roundRect(l, t, w, h, h / 2)
   }
@@ -211,7 +197,7 @@ export function paint(
     const chosen = view.selected.has(n.id)
     const lit = chosen || view.hovered === n.id || view.drag?.over === n.id
     ctx.globalAlpha = alpha
-    ctx.font = v.shape === 'pill' || v.shape === 'tag' || bubble ? BOLD : FONT
+    ctx.font = v.shape === 'pill' || n.kind === 'claim' || bubble ? BOLD : FONT
     if (lit) {
       ctx.shadowColor = ACCENT
       ctx.shadowBlur = chosen ? 10 : 6
@@ -244,17 +230,17 @@ export function paint(
       if (n.kind !== 'paper' || labelAll || lit) {
         ctx.fillStyle = v.textColour
         ctx.textAlign = 'left'
-        ctx.fillText(clip(n.label, n.kind === 'paper' ? 34 : 24), p.x + r + 6, p.y)
+        ctx.fillText(clip(n.label, n.kind === 'value' ? 24 : 40), p.x + r + 6, p.y)
       }
     } else {
-      const label = clip(n.label, n.kind === 'claim' ? 32 : 34)
-      const w = textWidth(ctx, label) + 28 + (v.shape === 'tag' ? 10 : 0)
+      const label = clip(n.label, 34)
+      const w = textWidth(ctx, label) + 28
       const h = v.radius * 2 * scale
       drawShape(ctx, v, p.x, p.y, w, h)
       ctx.shadowBlur = 0
       ctx.fillStyle = v.textColour
       ctx.textAlign = 'center'
-      ctx.fillText(label, p.x + (v.shape === 'tag' ? 5 : 0), p.y)
+      ctx.fillText(label, p.x, p.y)
       boxes.push({ id: n.id, x: p.x, y: p.y, w, h })
     }
     ctx.shadowBlur = 0

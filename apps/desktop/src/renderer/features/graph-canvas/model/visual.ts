@@ -16,7 +16,7 @@ import {
   withAlpha,
 } from './palette'
 
-export type Shape = 'pill' | 'circle' | 'diamond' | 'tag' | 'note'
+export type Shape = 'pill' | 'circle' | 'diamond'
 
 /** How one node is drawn, before zoom and fading are applied. */
 export interface Visual {
@@ -32,7 +32,7 @@ export interface Visual {
   radius: number
 }
 
-/** Claim status is the tag's outline colour; the side panel and legend spell it out. */
+/** Claim status is the colour of the claim's dot; the side panel and legend spell it out. */
 export const CLAIM: Record<ClaimStatus, { text: string; colour: string }> = {
   consensus: { text: 'Consensus', colour: GOOD },
   contested: { text: 'Contested', colour: WARN },
@@ -100,24 +100,28 @@ export function visualOf(n: GraphNode, colours: ReadonlyMap<string, string>): Vi
         textColour: MUTED,
         radius: 12,
       }
-    case 'claim':
+    case 'claim': {
+      // Just text, like everything else: a dot in the status colour with the claim beside it.
+      const colour = CLAIM[n.claimStatus ?? 'single-source'].colour
       return {
         ...base,
-        shape: 'tag',
-        fill: SURFACE,
-        stroke: CLAIM[n.claimStatus ?? 'single-source'].colour,
+        shape: 'circle',
+        fill: colour,
+        stroke: colour,
+        labelOutside: true,
+        radius: 6,
         textColour: INK,
-        radius: 16,
       }
+    }
     case 'concept':
       return {
         ...base,
-        shape: 'note',
+        shape: 'circle',
         fill: CONCEPT,
         stroke: CONCEPT_BORDER,
-        strokeWidth: 1,
+        labelOutside: true,
+        radius: 6,
         textColour: INK,
-        radius: 16,
       }
   }
 }

@@ -1,6 +1,9 @@
 import type { PaperStatus } from '@strata/core'
 import { createStore } from '../../lib/store'
 
+/** The dimension the By-dimension view groups papers by; null = the default choice dimension. */
+export const groupBy = createStore<string | null>(null)
+
 /** "Show all links": off by default, so lines appear only for the hovered or selected node. */
 export const showAllLinks = createStore(false)
 

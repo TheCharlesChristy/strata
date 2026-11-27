@@ -186,22 +186,6 @@
   border: 1.5px solid var(--accent);
   transform: rotate(45deg);
 }
-.gc-tag {
-  display: inline-block;
-  width: 12px;
-  height: 8px;
-  margin-right: 4px;
-  border: 1.5px solid var(--muted);
-  border-radius: 1px 3px 3px 1px;
-}
-.gc-note {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 4px;
-  background: var(--concept-bg);
-  border: 1px solid var(--concept-border);
-}
 .gc-zoom {
   position: absolute;
   z-index: 3;

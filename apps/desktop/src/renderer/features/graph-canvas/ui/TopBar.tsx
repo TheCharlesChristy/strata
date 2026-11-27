@@ -7,7 +7,8 @@ import { useStore } from '../../../lib/store'
 import { setColourBy, useColourBy, useGraph } from '../../../stores/graph'
 import { useManifest } from '../../../stores/manifest'
 import { selectNodes, setProject, useSelection } from '../../../stores/selection'
-import { controller, statusFilter } from '../state'
+import { controller, groupBy, statusFilter } from '../state'
+import { groupingDimension } from '../model/lens'
 
 const STATUSES: { value: PaperStatus | null; label: string }[] = [
   { value: null, label: 'All' },
@@ -76,6 +77,8 @@ export function TopBar() {
   const colourBy = useColourBy()
   const status = useStore(statusFilter)
   const dimensions = manifest?.dimensions.filter((d) => d.projectId === projectId) ?? []
+  const choices = dimensions.filter((d) => d.type === 'single' || d.type === 'multi')
+  const grouping = useStore(groupBy) ?? undefined
   const bar = useBarHeight()
 
   return (
@@ -117,18 +120,33 @@ export function TopBar() {
           </button>
         ))}
       </div>
+      {active === 'graph-dimension' && (
+        <label className="gc-colour">
+          Group by
+          <select
+            value={groupingDimension(dimensions, grouping ?? colourBy) ?? ''}
+            onChange={(e) => groupBy.set(e.target.value || null)}
+            disabled={!choices.length}
+          >
+            {!choices.length && <option value="">No choice dimensions yet</option>}
+            {choices.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="gc-colour">
         Colour by
         <select value={colourBy ?? ''} onChange={(e) => setColourBy(e.target.value || undefined)}>
           <option value="">Default</option>
           <option value="rq">Research question</option>
-          {dimensions
-            .filter((d) => d.type === 'single' || d.type === 'multi')
-            .map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
+          {choices.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
         </select>
       </label>
       <Button variant="primary" onClick={() => runCommand('add-paper')} title="Add paper">

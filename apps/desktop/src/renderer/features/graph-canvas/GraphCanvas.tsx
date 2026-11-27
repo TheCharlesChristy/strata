@@ -25,7 +25,7 @@ import {
 import { nextInDirection } from './model/navigate'
 import { colourKeys, withAlpha } from './model/palette'
 import { EDGE_COLOUR, EDGE_SIZE, KIND_LABEL } from './model/visual'
-import { controller, setController, showAllLinks, statusFilter } from './state'
+import { controller, groupBy, setController, showAllLinks, statusFilter } from './state'
 import { Legend, ZoomControls } from './ui/chrome'
 import { applyConnection } from './ui/connect'
 import { EvidencePicker, HoverCard, NodeMenu, type At } from './ui/overlays'
@@ -86,6 +86,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
   const colourBy = useColourBy()
   const status = useStore(statusFilter)
   const allLinks = useStore(showAllLinks)
+  const grouping = useStore(groupBy) ?? undefined
   const loadStatus = useGraphStatus()
 
   const lens = useMemo<LensSpec>(
@@ -96,10 +97,10 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
             kind,
             dimensionId: groupingDimension(
               manifest?.dimensions.filter((d) => d.projectId === projectId) ?? [],
-              colourBy,
+              grouping ?? colourBy,
             ),
           },
-    [kind, manifest, projectId, colourBy],
+    [kind, manifest, projectId, colourBy, grouping],
   )
   const key = lensKey(lens)
   const data = useMemo(() => forLens(graph, lens), [graph, lens])

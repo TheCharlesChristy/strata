@@ -28,7 +28,7 @@ export interface LayoutJob {
 const BOX: Record<string, [w: number, h: number]> = {
   paper: [80, 80],
   value: [300, 70],
-  claim: [700, 120],
+  claim: [600, 70],
   concept: [450, 100],
   rq: [700, 110],
   project: [450, 110],
