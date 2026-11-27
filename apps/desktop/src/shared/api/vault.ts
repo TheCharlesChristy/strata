@@ -1,9 +1,16 @@
-import type { VaultManifest } from '@strata/core'
+import type { ProjectExportFormat, VaultManifest } from '@strata/core'
 import type { Methods } from './util'
 
 export interface VaultInfo {
   path: string
   name: string
+}
+
+export interface RepairReport {
+  /** Papers found when the index was rebuilt from the files. */
+  papers: number
+  /** Vault-relative paths of copies a sync tool set aside; the user decides which version to keep. */
+  conflicts: string[]
 }
 
 export interface VaultApi {
@@ -16,6 +23,12 @@ export interface VaultApi {
   /** strata.json of the open vault: projects, research questions, dimensions, settings. */
   manifest(): Promise<VaultManifest>
   saveManifest(manifest: VaultManifest): Promise<void>
+  /** Zips the whole vault to a path the user picks; returns it, or null when cancelled. */
+  backup(): Promise<string | null>
+  /** Writes one project to a file the user picks; returns the path, or null when cancelled. */
+  exportProject(projectId: string, format: ProjectExportFormat): Promise<string | null>
+  /** Rebuilds the index from the files and lists sync-conflict copies. */
+  repair(): Promise<RepairReport>
 }
 
 export const vaultMethods: Methods<VaultApi> = {
@@ -25,4 +38,7 @@ export const vaultMethods: Methods<VaultApi> = {
   recent: true,
   manifest: true,
   saveManifest: true,
+  backup: true,
+  exportProject: true,
+  repair: true,
 }

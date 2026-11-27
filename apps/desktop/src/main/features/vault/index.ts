@@ -11,10 +11,20 @@ import {
 import { BrowserWindow, dialog, type OpenDialogOptions } from 'electron'
 import type { StrataApi, VaultInfo } from '../../../shared/api'
 import { readJson, writeJson } from '../../jsonStore'
+import { backup, exportProjectFile, repair } from './data'
 import { openSession, session } from './session'
 
 const RECENT_FILE = 'recent-vaults.json'
 const MAX_RECENT = 8
+
+/** Folders the user picked in the native dialog this run; the renderer cannot name any other location. */
+const picked = new Set<string>()
+
+async function assertTrusted(path: string, allowRecent: boolean): Promise<void> {
+  if (picked.has(path)) return
+  if (allowRecent && (await readJson<VaultInfo[]>(RECENT_FILE, [])).some((v) => v.path === path)) return
+  throw new Error('Choose the folder with the folder picker first')
+}
 
 async function activate(path: string, name: string): Promise<VaultInfo> {
   const info = { path, name }
@@ -29,6 +39,7 @@ async function activate(path: string, name: string): Promise<VaultInfo> {
 
 export const vault: StrataApi['vault'] = {
   async create({ parent, name }) {
+    await assertTrusted(parent, false)
     const invalid = validateVaultName(name)
     if (invalid) throw new Error(invalid)
     const path = join(parent, name.trim())
@@ -41,6 +52,7 @@ export const vault: StrataApi['vault'] = {
   },
 
   async open(path) {
+    await assertTrusted(path, true)
     const text = await readFile(join(path, VAULT_FILE), 'utf8').catch(() => {
       throw new Error(`No ${VAULT_FILE} in ${basename(path)}; this is not a Strata vault`)
     })
@@ -51,12 +63,17 @@ export const vault: StrataApi['vault'] = {
     const win = BrowserWindow.getFocusedWindow() ?? undefined
     const opts: OpenDialogOptions = { properties: ['openDirectory', 'createDirectory'] }
     const result = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts))
-    return result.canceled ? null : (result.filePaths[0] ?? null)
+    const chosen = result.canceled ? null : (result.filePaths[0] ?? null)
+    if (chosen) picked.add(chosen)
+    return chosen
   },
 
   recent: () => readJson<VaultInfo[]>(RECENT_FILE, []),
   manifest: async () => session().vault.manifest,
   saveManifest: (manifest) => session().vault.writeManifest(manifest),
+  backup,
+  exportProject: exportProjectFile,
+  repair,
 }
 
 export const handlers: Handlers = { vault }

@@ -1,6 +1,6 @@
-import { mkdtemp } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { BrowserWindow, session, shell, WebContentsView } from 'electron'
 import type { SavePdfResult, WebBounds, WebState } from '../../../shared/api/readerWeb'
 import { storePdf } from './attachments'
@@ -26,14 +26,25 @@ let popup: string | null = null
 let captured: Promise<string> | null = null
 let capturedReady = false
 
+/** Forgets the captured download and deletes its temp folder. */
+function discardCapture(): void {
+  const old = captured
+  captured = null
+  capturedReady = false
+  old?.then((p) => rm(dirname(p), { recursive: true, force: true })).catch(() => undefined)
+}
+
 /** Registers partition-wide rules once: no permission grants, PDF-only downloads kept in a temp dir. */
 function lockDownSession(): void {
   const ses = session.fromPartition(PARTITION)
   ses.setPermissionRequestHandler((_wc, _perm, done) => done(false))
-  ses.on('will-download', (_e, item) => {
+  ses.setPermissionCheckHandler(() => false)
+  ses.setDevicePermissionHandler(() => false)
+  ses.on('will-download', (_e, item, wc) => {
+    if (wc !== view?.webContents) return item.cancel() // only the reader page, not other contents
     if (item.getMimeType() !== 'application/pdf' && !looksLikePdf(item.getURL()))
       return item.cancel()
-    capturedReady = false
+    discardCapture()
     const done = mkdtemp(join(tmpdir(), 'strata-dl-')).then(
       (dir) =>
         new Promise<string>((resolve, reject) => {
@@ -65,12 +76,16 @@ function create(win: BrowserWindow): WebContentsView {
   const guard = (e: { preventDefault(): void }, url: string) => httpUrl(url) || e.preventDefault()
   wc.on('will-navigate', guard)
   wc.on('will-redirect', guard)
+  wc.on('will-frame-navigate', (e) => httpUrl(e.url) || e.preventDefault()) // iframes too
   wc.setWindowOpenHandler(({ url }) => {
     popup = httpUrl(url)
     return { action: 'deny' }
   })
   wc.on('did-start-navigation', (e) => {
-    if (e.isMainFrame && !e.isSameDocument) popup = null
+    if (e.isMainFrame && !e.isSameDocument) {
+      popup = null
+      discardCapture() // a download belongs to the page that started it
+    }
   })
   win.contentView.addChildView(v)
   win.once('closed', () => (view = null))
@@ -94,8 +109,7 @@ export async function show(url: string, bounds: WebBounds): Promise<void> {
   view.setVisible(true)
   if (requested !== target) {
     requested = target
-    captured = null
-    capturedReady = false
+    discardCapture()
     view.webContents.loadURL(target).catch(() => undefined) // failures show as a stopped load
   }
 }
@@ -146,7 +160,9 @@ export async function savePdf(paperId: string, vaultPath: string | null): Promis
     if (!captured)
       return { ok: false, reason: 'Download the PDF from this page first, then save it' }
     const source = await Promise.race([captured, timeout(DOWNLOAD_WAIT_MS)])
-    return { ok: true, path: await storePdf(vaultPath, paperId, source) }
+    const path = await storePdf(vaultPath, paperId, source)
+    discardCapture()
+    return { ok: true, path }
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : String(e) }
   }
