@@ -8,6 +8,7 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "gen-vault": "node scripts/gen-vault.mjs",
+    "sample-vault": "node scripts/sample-vault.mjs",
     "smoke": "electron-vite build && electron . --smoke",
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
     "test": "vitest run --passWithNoTests",

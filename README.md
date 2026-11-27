@@ -24,6 +24,8 @@ pnpm e2e         # build, then a Playwright (Electron) smoke test
 
 Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces the native folder picker, and also makes enrichment requests fail offline. Neither is set in normal use. On this project's Linux CI-like box Electron's sandbox launched fine, so the sandbox stays on. If your kernel restricts unprivileged user namespaces and Electron aborts with a "sandbox" error, set `STRATA_E2E_NO_SANDBOX=1` to pass `--no-sandbox` to the test launch only (or fix the system, for example `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0`). Production code never disables the sandbox.
 
+**Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open vault".
+
 **Packaging:** no installer is configured yet. `pnpm build` produces the app bundle; the ADR names electron-builder or Electron Forge for installers, which is the next step (add it to `apps/desktop`, then run it after `pnpm build`).
 
 ## What works

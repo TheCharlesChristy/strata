@@ -16,19 +16,13 @@ function SetupRoute() {
   return (
     <section className="route setup">
       <div className="setup-main">
-        <h1>Project setup</h1>
         <ProjectBar manifest={manifest} projectId={projectId} />
         {ready ? (
           <>
             <RqEditor manifest={manifest} projectId={projectId} />
             <DimensionEditor manifest={manifest} projectId={projectId} />
           </>
-        ) : (
-          <p className="setup-hint">
-            A project is one literature review. Its research questions and dimensions decide how
-            your papers are linked and compared. You can keep several projects in one vault.
-          </p>
-        )}
+        ) : null}
       </div>
       {ready && <Preview manifest={manifest} projectId={projectId} />}
     </section>

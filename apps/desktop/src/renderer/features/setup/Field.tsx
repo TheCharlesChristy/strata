@@ -5,6 +5,9 @@ interface Props {
   /** Called on blur or Enter when the text changed (and is not empty, unless `optional`). */
   onCommit(value: string): void
   label: string
+  /** Show `label` above the input (and `hint` under it) instead of using it only for screen readers. */
+  visibleLabel?: boolean
+  hint?: string
   placeholder?: string
   multiline?: boolean
   optional?: boolean
@@ -16,7 +19,18 @@ interface Props {
  * Text field that saves when you leave it, so a typed name is one undo step, not one per key.
  * Escape restores the saved text; `key={value}` refreshes it after undo or an external edit.
  */
-export function Field({ value, onCommit, label, multiline, optional, onKeyDown, ...rest }: Props) {
+export function Field({
+  value,
+  onCommit,
+  label,
+  visibleLabel,
+  hint,
+  multiline,
+  optional,
+  onKeyDown,
+  className,
+  ...rest
+}: Props) {
   const commit = (el: HTMLInputElement | HTMLTextAreaElement) => {
     const text = el.value.trim()
     if (text === value) return
@@ -32,10 +46,22 @@ export function Field({ value, onCommit, label, multiline, optional, onKeyDown, 
   }
   const props = {
     defaultValue: value,
-    'aria-label': label,
+    'aria-label': visibleLabel ? undefined : label,
     onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => commit(e.target),
     onKeyDown: handle,
     ...rest,
   }
-  return multiline ? <textarea key={value} rows={2} {...props} /> : <input key={value} {...props} />
+  const input = multiline ? (
+    <textarea key={value} rows={2} {...props} />
+  ) : (
+    <input key={value} {...props} />
+  )
+  if (!visibleLabel) return <span className={`setup-input ${className ?? ''}`}>{input}</span>
+  return (
+    <label className={`field ${className ?? ''}`}>
+      <span className="field-label">{label}</span>
+      {input}
+      {hint && <span className="field-hint">{hint}</span>}
+    </label>
+  )
 }

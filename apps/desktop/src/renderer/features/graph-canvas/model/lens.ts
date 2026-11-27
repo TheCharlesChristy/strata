@@ -1,4 +1,4 @@
-import type { Dimension, GraphNode } from '@strata/core'
+import { nid, type Dimension, type GraphData, type GraphNode } from '@strata/core'
 
 /** The graph's own lenses; Table and Matrix register theirs elsewhere. */
 export type LensSpec = { kind: 'rq' } | { kind: 'dimension'; dimensionId: string | null }
@@ -50,4 +50,22 @@ const WEIGHTS: Record<string, number> = {
 export function edgeWeight(kind: string, lens: LensSpec): number {
   if (kind === 'informs' || kind === 'value') return kind === anchorEdgeKind(lens) ? 4 : 0.1
   return WEIGHTS[kind] ?? 0.5
+}
+
+/**
+ * What a lens shows: the RQ lens hides dimension and value nodes (coding stays in the side panel
+ * and Ctrl+.), and a dimension lens shows only the dimension it groups by. Without this every
+ * dimension's values pile up in the middle of the graph.
+ */
+export function forLens(data: GraphData, lens: LensSpec): GraphData {
+  const keep = (n: GraphNode) =>
+    (n.kind !== 'value' && n.kind !== 'dimension') ||
+    (lens.kind === 'dimension' &&
+      (n.kind === 'value'
+        ? n.dimensionId === lens.dimensionId
+        : n.id === nid.dimension(lens.dimensionId ?? '')))
+  const nodes = data.nodes.filter(keep)
+  if (nodes.length === data.nodes.length) return data
+  const ids = new Set(nodes.map((n) => n.id))
+  return { ...data, nodes, edges: data.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) }
 }

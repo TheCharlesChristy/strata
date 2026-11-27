@@ -13,7 +13,14 @@ import { startFlow } from './engine/flow'
 import { hitTest, NONE_CLUSTER, paint, type Box, type PaintView } from './engine/paint'
 import { clusterPapers } from './model/cluster'
 import { connectionFor, linkedTo, type Connection } from './model/connect'
-import { anchorEdgeKind, groupingDimension, isAnchor, lensKey, type LensSpec } from './model/lens'
+import {
+  anchorEdgeKind,
+  forLens,
+  groupingDimension,
+  isAnchor,
+  lensKey,
+  type LensSpec,
+} from './model/lens'
 import { nextInDirection } from './model/navigate'
 import { colourKeys, withAlpha } from './model/palette'
 import { EDGE_COLOUR, EDGE_SIZE, KIND_LABEL } from './model/visual'
@@ -69,7 +76,7 @@ const announce = (n: GraphNode | undefined): string =>
  * canvas (paint.ts) because the design needs pills, tags, notes and diamonds. Layout runs in a worker.
  */
 export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
-  const data = useGraph()
+  const graph = useGraph()
   const manifest = useManifest()
   const { projectId, nodeIds } = useSelection()
   const colourBy = useColourBy()
@@ -90,6 +97,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     [kind, manifest, projectId, colourBy],
   )
   const key = lensKey(lens)
+  const data = useMemo(() => forLens(graph, lens), [graph, lens])
 
   const wrap = useRef<HTMLDivElement>(null)
   const host = useRef<HTMLDivElement>(null)

@@ -126,24 +126,20 @@ function DimensionCard({
   }
   return (
     <li className="setup-card">
-      <div className="setup-row">
-        <Field
-          className="setup-grow"
-          label={`Name of dimension ${dim.name}`}
-          value={dim.name}
-          onCommit={(name) => edit({ name })}
-        />
-        <select
-          aria-label={`Type of ${dim.name}`}
+      <div className="setup-row setup-add">
+        <label className="field setup-grow">
+          <span className="field-label">Dimension name</span>
+          <Field
+            label={`Name of dimension ${dim.name}`}
+            value={dim.name}
+            onCommit={(name) => edit({ name })}
+          />
+        </label>
+        <TypeSelect
+          label={`Type of ${dim.name}`}
           value={dim.type}
-          onChange={(e) => void retype(e.target.value as DimensionType)}
-        >
-          {Object.entries(TYPE_LABELS).map(([type, label]) => (
-            <option key={type} value={type}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onChange={(t) => void retype(t)}
+        />
         <Button
           aria-label={`Move ${dim.name} up`}
           disabled={index === 0}
@@ -162,9 +158,11 @@ function DimensionCard({
           Delete
         </Button>
       </div>
+      <span className="field-hint">{TYPE_HINTS[dim.type]}</span>
       <Field
+        visibleLabel
         optional
-        label={`Description of ${dim.name}`}
+        label="Description (optional)"
         placeholder="What does this dimension capture?"
         value={dim.description ?? ''}
         onCommit={(description) => edit({ description: description || undefined })}
@@ -181,6 +179,14 @@ function DimensionCard({
             />
             Colour papers by this dimension
           </label>
+          <h3 className="setup-sub">Options</h3>
+          {dim.options.length > 0 && (
+            <div className="setup-row setup-cols" aria-hidden="true">
+              <span className="setup-col-colour">Colour</span>
+              <span className="setup-grow">Name</span>
+              <span className="setup-col-actions">Merge or remove</span>
+            </div>
+          )}
           <ul className="setup-rows">
             {dim.options.map((o) => (
               <OptionRow key={o.id} manifest={manifest} dim={dim} option={o} />
@@ -199,17 +205,56 @@ function DimensionCard({
             <input
               className="setup-grow"
               aria-label={`New option for ${dim.name}`}
-              placeholder="Add an option…"
+              placeholder={`Add an option to ${dim.name}, e.g. Case study`}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />
             <Button type="submit" disabled={!draft.trim()}>
-              Add
+              Add option
             </Button>
           </form>
         </>
       )}
     </li>
+  )
+}
+
+/** What each value type means, shown under the type picker. */
+const TYPE_HINTS: Record<DimensionType, string> = {
+  single: 'Each paper gets one option. Options become diamonds on the graph.',
+  multi: 'A paper can have several options, e.g. evaluation metrics.',
+  text: 'A short free-text value, e.g. the dataset name.',
+  longtext: 'Longer notes, shown in the side panel and table.',
+  number: 'A number, e.g. sample size.',
+  yesno: 'Yes or no, e.g. “Open-source artefact?”.',
+  quality: 'A quality or confidence rating for the paper.',
+}
+
+/** Labelled "Values are" picker for a dimension's type. */
+function TypeSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: DimensionType
+  onChange(type: DimensionType): void
+}) {
+  return (
+    <label className="field">
+      <span className="field-label">Values are</span>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value as DimensionType)}
+      >
+        {Object.entries(TYPE_LABELS).map(([t, l]) => (
+          <option key={t} value={t}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }
 
@@ -233,7 +278,7 @@ export function DimensionEditor({ manifest, projectId }: Props & { projectId: st
         ))}
       </ul>
       <form
-        className="setup-row"
+        className="setup-row setup-add"
         onSubmit={(e) => {
           e.preventDefault()
           if (!name.trim()) return
@@ -241,28 +286,20 @@ export function DimensionEditor({ manifest, projectId }: Props & { projectId: st
           void apply(addDimension(manifest, projectId, name.trim(), type))
         }}
       >
-        <input
-          className="setup-grow"
-          aria-label="New dimension name"
-          placeholder="Add a dimension, e.g. Methodology…"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <select
-          aria-label="New dimension type"
-          value={type}
-          onChange={(e) => setType(e.target.value as DimensionType)}
-        >
-          {Object.entries(TYPE_LABELS).map(([t, label]) => (
-            <option key={t} value={t}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <label className="field setup-grow">
+          <span className="field-label">New dimension name</span>
+          <input
+            placeholder="e.g. Methodology"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <TypeSelect label="New dimension type" value={type} onChange={setType} />
         <Button type="submit" disabled={!name.trim()}>
-          Add
+          Add dimension
         </Button>
       </form>
+      <span className="field-hint">{TYPE_HINTS[type]}</span>
     </section>
   )
 }

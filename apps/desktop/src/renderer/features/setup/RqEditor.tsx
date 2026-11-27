@@ -25,6 +25,14 @@ export function RqEditor({ manifest, projectId }: { manifest: VaultManifest; pro
           this review.
         </p>
       )}
+      {rqs.length > 0 && (
+        <div className="setup-row setup-cols" aria-hidden="true">
+          <span className="setup-code">Code</span>
+          <span className="setup-grow">Question or objective</span>
+          <span className="setup-col-kind">Type</span>
+          <span className="setup-col-actions">Order and delete</span>
+        </div>
+      )}
       <ul className="setup-rows">
         {rqs.map((rq, i) => (
           <li key={rq.id} className="setup-row">
@@ -47,6 +55,7 @@ export function RqEditor({ manifest, projectId }: { manifest: VaultManifest; pro
               }}
             />
             <select
+              className="setup-col-kind"
               aria-label={`Kind of ${rq.code}`}
               value={rq.kind}
               onChange={(e) =>
@@ -85,21 +94,22 @@ export function RqEditor({ manifest, projectId }: { manifest: VaultManifest; pro
         ))}
       </ul>
       <form
-        className="setup-row"
+        className="setup-row setup-add"
         onSubmit={(e) => {
           e.preventDefault()
           add()
         }}
       >
-        <input
-          className="setup-grow"
-          aria-label="New research question"
-          placeholder="Add a research question…"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
+        <label className="field setup-grow">
+          <span className="field-label">New research question</span>
+          <input
+            placeholder="e.g. How do LLM assistants affect defect detection?"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+        </label>
         <Button type="submit" disabled={!draft.trim()}>
-          Add
+          Add question
         </Button>
       </form>
     </section>

@@ -186,7 +186,7 @@ export function paint(
     const p = n.kind === 'paper' ? pos(n.id) : undefined
     if (p && onScreen(p)) visiblePapers++
   }
-  const labelAll = !collapsed && visiblePapers <= 60
+  const labelAll = !collapsed && visiblePapers <= 15
   const drawNode = (n: GraphNode) => {
     const p = pos(n.id)
     if (!p || !onScreen(p)) return
