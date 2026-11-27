@@ -4,6 +4,7 @@ import { claimCommands } from './claims'
 import { conceptCommands } from './concepts'
 import { createContext } from './context'
 import { paperCommands } from './papers'
+import { setupCommands } from './setup'
 
 export type Commands = ReturnType<typeof createCommands>
 
@@ -14,5 +15,10 @@ export function createCommands(
   now: () => string = () => new Date().toISOString(),
 ) {
   const ctx = createContext(vault, history, now)
-  return { ...paperCommands(ctx), ...claimCommands(ctx), ...conceptCommands(ctx) }
+  return {
+    ...paperCommands(ctx),
+    ...claimCommands(ctx),
+    ...conceptCommands(ctx),
+    ...setupCommands(ctx),
+  }
 }
