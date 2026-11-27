@@ -1,20 +1,18 @@
-import { EmptyState } from '@strata/ui'
+import { register } from '../../commands/registry'
+import { registerSlot } from '../../registries/slots'
 import type { RouteDef } from '../../shell/routes'
+import { navigate } from '../../shell/router'
+import { InboxPill } from './InboxPill'
+import { TriageScreen } from './TriageScreen'
+import './triage.css'
 
-function InboxRoute() {
-  return (
-    <section className="route">
-      <EmptyState title="Inbox is clear">
-        Papers you add land here to be triaged: keep, skip or file under a research question.
-      </EmptyState>
-    </section>
-  )
-}
+register({ id: 'open-triage', title: 'Open triage', run: () => navigate('triage') })
+registerSlot('graph.bottom', 'inbox-pill', InboxPill)
 
 export const route: RouteDef = {
   id: 'triage',
   label: 'Inbox',
   icon: 'inbox',
-  component: InboxRoute,
+  component: TriageScreen,
   order: 30,
 }
