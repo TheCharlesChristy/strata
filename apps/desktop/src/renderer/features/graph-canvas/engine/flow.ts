@@ -2,6 +2,7 @@ import type Graph from 'graphology'
 import type { GraphNode } from '@strata/core'
 import { animateNodes } from 'sigma/utils'
 import { anchorSlot, isAnchor, type LensSpec } from '../model/lens'
+import { seedPosition } from '../model/seed'
 import { runLayout } from './layoutClient'
 import { applyFrame, layoutJob, positionsOf, type Positions } from './scene'
 
@@ -47,6 +48,19 @@ export function startFlow(input: FlowInput): () => void {
       else free.add(n.id)
     }
   }
+
+  // Free nodes start next to their fixed neighbours' final places, so the layout only has to settle them.
+  const at = (id: string) =>
+    targets[id] ?? {
+      x: graph.getNodeAttribute(id, 'x') as number,
+      y: graph.getNodeAttribute(id, 'y') as number,
+    }
+  const start: typeof targets = {}
+  for (const id of free) {
+    const around = graph.neighbors(id).filter((m) => !free.has(m))
+    if (around.length) start[id] = seedPosition(id, around.map(at))
+  }
+  Object.assign(targets, start)
 
   let stopLayout = () => {}
   const settle = () => dirty && input.onSettled(positionsOf(graph))

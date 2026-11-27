@@ -35,7 +35,7 @@ export function syncScene(graph: Graph, data: GraphData, lens: LensSpec): string
   for (const n of data.nodes) {
     if (graph.hasNode(n.id)) continue
     const known = carried.get(n.id)
-    if (known) graph.addNode(n.id, { ...known, size: 1, hidden: true })
+    if (known) graph.addNode(n.id, { ...known, size: 0 })
     else fresh.push(n.id)
   }
   carried = new Map()
@@ -50,7 +50,7 @@ export function syncScene(graph: Graph, data: GraphData, lens: LensSpec): string
     waiting = waiting.filter((id) => {
       const around = (neighbours.get(id) ?? []).flatMap((m) => placed(m) ?? [])
       if (!around.length && pass < 2) return true
-      graph.addNode(id, { ...seedPosition(id, around), size: 1, hidden: true })
+      graph.addNode(id, { ...seedPosition(id, around), size: 0 })
       return false
     })
   }

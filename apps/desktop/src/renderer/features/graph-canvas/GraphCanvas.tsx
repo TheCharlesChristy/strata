@@ -156,6 +156,8 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
     const s = new Sigma(scene, el, {
       renderLabels: false,
       enableEdgeEvents: false,
+      defaultEdgeType: 'line',
+      stagePadding: 90,
       minCameraRatio: 0.04,
       maxCameraRatio: 10,
       edgeReducer: (edge, a) => {

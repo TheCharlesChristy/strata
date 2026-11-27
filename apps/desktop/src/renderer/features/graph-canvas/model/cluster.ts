@@ -24,7 +24,7 @@ export function clusterPapers(
 }
 
 /** Pixels of screen one paper needs before neighbourhoods should collapse into bubbles. */
-const PAPER_PITCH = 30
+const PAPER_PITCH = 40
 
 /**
  * Semantic zoom: camera ratio above which RQ neighbourhoods collapse. At ratio 1 the whole graph

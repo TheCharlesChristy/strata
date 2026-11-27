@@ -30,6 +30,7 @@ export class Layout {
       ...inferSettings(job.ids.length),
       barnesHutOptimize: job.ids.length > 300,
       scalingRatio: 8,
+      strongGravityMode: false,
       gravity: 0.05,
       edgeWeightInfluence: 1,
     }

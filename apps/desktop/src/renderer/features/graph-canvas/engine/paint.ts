@@ -178,7 +178,13 @@ export function paint(
   ctx.setLineDash([])
 
   const boxes: Box[] = []
-  const labelAll = ratio < 0.7
+  // Paper labels only when few papers are on screen, otherwise they pile up.
+  let visiblePapers = 0
+  for (const n of view.nodes) {
+    const p = n.kind === 'paper' ? pos(n.id) : undefined
+    if (p && onScreen(p)) visiblePapers++
+  }
+  const labelAll = !collapsed && visiblePapers <= 60
   const drawNode = (n: GraphNode) => {
     const p = pos(n.id)
     if (!p || !onScreen(p)) return

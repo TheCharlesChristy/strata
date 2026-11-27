@@ -151,6 +151,6 @@ export const EDGE_SIZE: Record<string, number> = {
   supports: 2,
   opposes: 2,
   qualifies: 2,
-  informs: 1.4,
-  answers: 1.4,
+  informs: 1.2,
+  answers: 1.2,
 }

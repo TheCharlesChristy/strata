@@ -25,7 +25,7 @@ export const isAnchor = (n: GraphNode, lens: LensSpec): boolean =>
 export const anchorEdgeKind = (lens: LensSpec): 'informs' | 'value' =>
   lens.kind === 'rq' ? 'informs' : 'value'
 
-const SPACING = 260
+const SPACING = 600
 const PER_RING = 6
 
 /** Slot of the i-th anchor on rings around the origin; independent of the anchor count so slots never move. */
@@ -38,16 +38,16 @@ export function anchorSlot(i: number): { x: number; y: number } {
 const WEIGHTS: Record<string, number> = {
   contains: 0.2,
   option: 0.5,
-  cites: 0.3,
+  cites: 0.05,
   link: 0.6,
-  answers: 1,
-  supports: 1,
-  opposes: 1,
-  qualifies: 1,
+  answers: 0.5,
+  supports: 0.2,
+  opposes: 0.2,
+  qualifies: 0.2,
 }
 
 /** Layout pull of an edge: the edge that anchors papers in this lens is strong, the other grouping weak. */
 export function edgeWeight(kind: string, lens: LensSpec): number {
-  if (kind === 'informs' || kind === 'value') return kind === anchorEdgeKind(lens) ? 1 : 0.1
+  if (kind === 'informs' || kind === 'value') return kind === anchorEdgeKind(lens) ? 4 : 0.1
   return WEIGHTS[kind] ?? 0.5
 }
