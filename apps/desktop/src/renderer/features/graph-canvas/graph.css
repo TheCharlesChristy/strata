@@ -9,6 +9,8 @@
   position: relative;
   flex: 1;
   min-width: 0;
+  /* Start below the floating top bar, so "fit" never puts nodes under it. */
+  margin-top: calc(var(--gc-bar-h, 56px) + 12px);
   background: var(--bg);
   outline-offset: -2px;
 }

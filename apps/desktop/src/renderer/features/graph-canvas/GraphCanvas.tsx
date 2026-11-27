@@ -173,7 +173,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
       renderLabels: false,
       enableEdgeEvents: false,
       defaultEdgeType: 'line',
-      stagePadding: 90,
+      stagePadding: 110,
       minCameraRatio: 0.04,
       maxCameraRatio: 10,
       edgeReducer: (edge, a) => {

@@ -3,10 +3,14 @@ import { createStore, useStore } from './store'
 
 const current = createStore<VaultInfo | null>(null)
 
-export const useVault = (): VaultInfo | null => useStore(current)
-export const setVault = (v: VaultInfo | null): void => current.set(v)
-
 const revision = createStore(0)
+
+export const useVault = (): VaultInfo | null => useStore(current)
+/** Switching vault also bumps the revision, so the manifest, graph and lists reload from the new one. */
+export const setVault = (v: VaultInfo | null): void => {
+  current.set(v)
+  revision.set((n) => n + 1)
+}
 
 /** Increases whenever the open vault changes (own edits, undo, external edits). Re-fetch data when it does. */
 export const useRevision = (): number => useStore(revision)

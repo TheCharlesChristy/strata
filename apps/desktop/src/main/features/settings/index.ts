@@ -8,7 +8,7 @@ const DEFAULTS: Settings = { contactEmail: '', citationStyle: 'apa' }
 export const settings: StrataApi['settings'] = {
   get: async () => ({ ...DEFAULTS, ...(await readJson<Partial<Settings>>(FILE, {})) }),
   async set(patch) {
-    const next = { ...(await this.get()), ...patch }
+    const next = { ...(await settings.get()), ...patch }
     await writeJson(FILE, next)
     return next
   },

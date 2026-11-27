@@ -53,17 +53,18 @@ export function edgeWeight(kind: string, lens: LensSpec): number {
 }
 
 /**
- * What a lens shows: the RQ lens hides dimension and value nodes (coding stays in the side panel
- * and Ctrl+.), and a dimension lens shows only the dimension it groups by. Without this every
- * dimension's values pile up in the middle of the graph.
+ * What a lens shows. The RQ lens hides dimension and value nodes (coding stays in the side panel
+ * and Ctrl+.). A dimension lens is about how papers spread over that one dimension, so it shows
+ * the dimension, its values and the papers; questions, claims and concepts stay in the RQ lens.
+ * Without this, every tag piles up in the middle of the graph.
  */
 export function forLens(data: GraphData, lens: LensSpec): GraphData {
-  const keep = (n: GraphNode) =>
-    (n.kind !== 'value' && n.kind !== 'dimension') ||
-    (lens.kind === 'dimension' &&
-      (n.kind === 'value'
-        ? n.dimensionId === lens.dimensionId
-        : n.id === nid.dimension(lens.dimensionId ?? '')))
+  const keep = (n: GraphNode): boolean => {
+    if (lens.kind === 'rq') return n.kind !== 'value' && n.kind !== 'dimension'
+    if (n.kind === 'value') return n.dimensionId === lens.dimensionId
+    if (n.kind === 'dimension') return n.id === nid.dimension(lens.dimensionId ?? '')
+    return n.kind === 'paper' || n.kind === 'project'
+  }
   const nodes = data.nodes.filter(keep)
   if (nodes.length === data.nodes.length) return data
   const ids = new Set(nodes.map((n) => n.id))

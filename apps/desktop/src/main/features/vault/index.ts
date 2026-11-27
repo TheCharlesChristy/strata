@@ -75,7 +75,13 @@ export const vault: StrataApi['vault'] = {
 
   recent: () => readJson<VaultInfo[]>(RECENT_FILE, []),
   manifest: async () => session().vault.manifest,
-  saveManifest: (manifest) => session().vault.writeManifest(manifest),
+  saveManifest: (manifest) => {
+    const { vault } = session()
+    // A window still showing another vault must never overwrite this one's strata.json.
+    if (manifest.createdAt !== vault.manifest.createdAt || manifest.name !== vault.manifest.name)
+      throw new Error('This change was made for a different vault. Reload and try again.')
+    return vault.writeManifest(manifest)
+  },
   backup,
   exportProject: exportProjectFile,
   repair,
