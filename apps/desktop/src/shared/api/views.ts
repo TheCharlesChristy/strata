@@ -1,6 +1,10 @@
-import type { EmptyApi, Methods } from './util'
+import type { Paper } from '@strata/core'
+import type { Methods } from './util'
 
-/** Owner: table-matrix (table rows, matrix cells, saved views). */
-export type ViewsApi = EmptyApi
+/** Owner: table-matrix. */
+export interface ViewsApi {
+  /** Every non-archived paper of the project, in full (table rows and matrix cells are derived from them). */
+  papers(projectId: string): Promise<Paper[]>
+}
 
-export const viewsMethods: Methods<ViewsApi> = {}
+export const viewsMethods: Methods<ViewsApi> = { papers: true }
