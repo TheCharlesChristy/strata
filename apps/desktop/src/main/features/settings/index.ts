@@ -3,7 +3,7 @@ import type { Settings, StrataApi } from '../../../shared/api'
 import { readJson, writeJson } from '../../jsonStore'
 
 const FILE = 'settings.json'
-const DEFAULTS: Settings = { contactEmail: '' }
+const DEFAULTS: Settings = { contactEmail: '', citationStyle: 'apa' }
 
 export const settings: StrataApi['settings'] = {
   get: async () => ({ ...DEFAULTS, ...(await readJson<Partial<Settings>>(FILE, {})) }),

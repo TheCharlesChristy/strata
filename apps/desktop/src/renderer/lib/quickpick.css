@@ -1,4 +1,4 @@
-/* Command palette */
+/* QuickPick: shared by the command palette and the coding palette */
 .palette-backdrop {
   position: fixed;
   inset: 0;
@@ -35,18 +35,44 @@
   padding: 6px;
   overflow: auto;
 }
-.palette li {
+.palette [role='option'] {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 8px 10px;
   border-radius: 6px;
   cursor: pointer;
 }
-.palette li[aria-selected='true'] {
+.palette [role='option'][aria-selected='true'] {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.palette-none {
+.palette small {
+  display: block;
   color: var(--muted);
-  cursor: default;
+  font-size: 12px;
+}
+.palette kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.palette-group {
+  padding: 8px 10px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.palette-none {
+  padding: 8px 10px;
+  color: var(--muted);
+}
+.palette-hint {
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
 }
