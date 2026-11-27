@@ -1,6 +1,7 @@
 import type { DimensionValue, Paper } from '../model/types'
 import type { VaultManifest } from '../vault/manifest'
 import type { CommandContext } from './context'
+import { applyChanges, diff, type Change } from './patch'
 
 /** Moves the coded values `from` (option ids) of a dimension to option `to`, or drops them when `to` is null. */
 export interface OptionMigration {
@@ -32,24 +33,23 @@ export function setupCommands(ctx: CommandContext) {
      * removed options, as one undoable step.
      */
     async saveSetup(manifest: VaultManifest, migrations: OptionMigration[] = []): Promise<void> {
-      const before = ctx.vault.manifest
-      const changes: { before: Paper; after: Paper }[] = []
+      const manifestChanges = diff(ctx.vault.manifest, manifest)
+      const paperChanges: { id: string; changes: Change[] }[] = []
       if (migrations.length)
         for (const paper of await ctx.vault.readAll('paper')) {
           const after = migrations.reduce<Paper>((p, m) => migratePaper(p, m) ?? p, paper)
-          if (after !== paper) changes.push({ before: paper, after })
+          if (after !== paper) paperChanges.push({ id: paper.id, changes: diff(paper, after) })
         }
-      await ctx.history.execute({
-        label: 'Edit project setup',
-        do: async () => {
-          for (const c of changes) await ctx.vault.write('paper', c.after)
-          await ctx.vault.writeManifest(manifest)
-        },
-        undo: async () => {
-          for (const c of changes) await ctx.vault.write('paper', c.before)
-          await ctx.vault.writeManifest(before)
-        },
-      })
+      // Only the migrated values and changed manifest keys are written, so views, search logs and
+      // edits saved after the setup change survive undo and redo.
+      const run = (side: 'old' | 'new') => async () => {
+        for (const { id, changes } of paperChanges)
+          await ctx.vault.update('paper', id, (p) => applyChanges(p, changes, side))
+        const next = JSON.parse(JSON.stringify(ctx.vault.manifest)) as VaultManifest
+        applyChanges(next, manifestChanges, side)
+        await ctx.vault.writeManifest(next)
+      }
+      await ctx.history.execute({ label: 'Edit project setup', do: run('new'), undo: run('old') })
     },
   }
 }

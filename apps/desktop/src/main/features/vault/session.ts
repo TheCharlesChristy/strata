@@ -13,7 +13,8 @@ export interface Session {
   index: Index
   history: History
   commands: Commands
-  close(): void
+  /** Stops watching and closes the index once it has applied every pending change. */
+  close(): Promise<void>
 }
 
 let current: Session | null = null
@@ -34,16 +35,25 @@ export function session(): Session {
 
 /** Opens a vault folder (closing the previous one), rebuilds its index and forwards changes to windows. */
 export async function openSession(path: string, name: string): Promise<Session> {
-  current?.close()
+  const previous = current
   current = null
+  await previous?.close() // the old index must be shut before a new one opens the same file
   let timer: NodeJS.Timeout | undefined
   const fs = nodeFs(path)
   const vault = await Vault.open(fs, {
     scheduleFlush: () => void (timer = setTimeout(() => void vault.flush(), FLUSH_DELAY_MS)),
   })
-  const index = await Index.open(sqliteSource(path))
-  await index.rebuild(vault)
-  const detach = index.attach(vault)
+  let index: Index | undefined
+  try {
+    index = await Index.open(sqliteSource(path))
+    await index.rebuild(vault)
+  } catch (err) {
+    vault.close()
+    index?.close()
+    throw err
+  }
+  const open = index
+  const detach = open.attach(vault)
   vault.onChange((change) =>
     BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(CHANGE_CHANNEL, change)),
   )
@@ -51,14 +61,15 @@ export async function openSession(path: string, name: string): Promise<Session> 
   current = {
     info: { path, name },
     vault,
-    index,
+    index: open,
     history,
     commands: createCommands(vault, history),
-    close() {
+    async close() {
       clearTimeout(timer)
       detach()
       vault.close()
-      void index.idle().then(() => index.close())
+      await open.idle()
+      open.close()
     },
   }
   openListeners.forEach((l) => l(current!))

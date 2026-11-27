@@ -1,5 +1,6 @@
 import type { History } from '../history'
 import type { Highlight } from '../model/types'
+import { assertSafeId } from '../model/safeId'
 import type { VaultFs } from '../vault/fs'
 
 /** The file operations highlights need; a subset of VaultFs, so the watcher is not required. */
@@ -7,44 +8,45 @@ export type HighlightFiles = Pick<VaultFs, 'readText' | 'writeText' | 'remove'>
 
 export type NewHighlight = Omit<Highlight, 'id'>
 
-const pathOf = (paperId: string) => `highlights/${paperId}.json`
+const pathOf = (paperId: string) => `highlights/${assertSafeId(paperId)}.json`
 const randomId = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 /**
  * Highlights of each paper in `highlights/<citekey>.json` (spec §4.1). Rect coordinates are
  * fractions (0..1) of the page size, so they are independent of the zoom level.
- * Adding and removing are undoable history entries.
+ * Adding and removing are undoable history entries; `onChange` runs after every write, undo and redo included.
  */
 export function createHighlights(
   files: HighlightFiles,
   history: History,
   newId: () => string = randomId,
+  onChange: (paperId: string) => void = () => undefined,
 ) {
-  async function list(paperId: string): Promise<Highlight[]> {
+  /** Throws on a file that does not parse, so a write never replaces content it could not read. */
+  async function load(paperId: string): Promise<Highlight[]> {
     const text = await files.readText(pathOf(paperId))
     if (text === null) return []
-    try {
-      const parsed: unknown = JSON.parse(text)
-      return Array.isArray(parsed) ? (parsed as Highlight[]) : []
-    } catch {
-      return []
-    }
+    const parsed: unknown = JSON.parse(text)
+    if (!Array.isArray(parsed)) throw new Error(`${pathOf(paperId)} is not a highlight list`)
+    return parsed as Highlight[]
   }
 
   async function save(paperId: string, all: Highlight[]): Promise<void> {
     if (all.length) await files.writeText(pathOf(paperId), JSON.stringify(all, null, 2))
     else await files.remove(pathOf(paperId))
+    onChange(paperId)
   }
 
-  const insert = async (h: Highlight) => save(h.paperId, [...(await list(h.paperId)), h])
+  const insert = async (h: Highlight) => save(h.paperId, [...(await load(h.paperId)), h])
   const drop = async (paperId: string, id: string) =>
     save(
       paperId,
-      (await list(paperId)).filter((h) => h.id !== id),
+      (await load(paperId)).filter((h) => h.id !== id),
     )
 
   return {
-    list,
+    /** The paper's highlights; empty when there are none or the file is unreadable. */
+    list: (paperId: string): Promise<Highlight[]> => load(paperId).catch(() => []),
     /** Returns the new highlight's id. */
     async add(input: NewHighlight): Promise<string> {
       const h: Highlight = { ...input, id: newId() }
@@ -56,7 +58,7 @@ export function createHighlights(
       return h.id
     },
     async remove(paperId: string, id: string): Promise<void> {
-      const h = (await list(paperId)).find((x) => x.id === id)
+      const h = (await load(paperId)).find((x) => x.id === id)
       if (!h) return
       await history.execute({
         label: 'Remove highlight',

@@ -92,9 +92,8 @@ export function paperCommands(ctx: CommandContext) {
 
     /** Replaces the paper's markdown notes. Autosave target, so it is not an undo step (the editor has its own undo). */
     async setNotes(paperId: string, notes: string): Promise<void> {
-      const paper = await ctx.vault.read('paper', paperId)
-      if (!paper) throw new Error(`No paper "${paperId}"`)
-      await ctx.vault.write('paper', { ...paper, notes })
+      if (!(await ctx.vault.update('paper', paperId, (p) => void (p.notes = notes))))
+        throw new Error(`No paper "${paperId}"`)
     },
 
     /** Archived papers leave the project's graph; the file and its data stay. */
