@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Edge, GraphNode, VaultManifest } from '@strata/core'
 import { clusterPapers, collapseRatio } from './cluster'
 import { connectionFor, linkedTo } from './connect'
-import { anchorSlot, edgeWeight, groupingDimension, isAnchor } from './lens'
+import { anchorSlot, edgeWeight, forLens, groupingDimension, isAnchor } from './lens'
+import { convexHull, regionOutline } from '../engine/regions'
 import { nextInDirection } from './navigate'
 import { colourKeys, CATEGORICAL } from './palette'
 import { hash01, seedPosition } from './seed'
@@ -81,7 +82,7 @@ describe('cluster', () => {
   const edges = [edge('paper:1', 'rq:a', 'informs'), edge('rq:b', 'paper:2', 'informs')]
 
   it('groups papers by anchor and keeps the unlinked ones apart', () => {
-    const c = clusterPapers(nodes, edges, new Set(['rq:a', 'rq:b']), 'informs')
+    const c = clusterPapers(nodes, edges, new Set(['rq:a', 'rq:b']), ['informs'])
     expect(c.get('rq:a')).toEqual(['paper:1'])
     expect(c.get('rq:b')).toEqual(['paper:2'])
     expect(c.get(null)).toEqual(['paper:3'])
@@ -166,5 +167,63 @@ describe('linkedTo', () => {
       edge('paper:a', 'rq:r2', 'suggested'),
     ]
     expect([...linkedTo('paper:a', edges)].sort()).toEqual(['claim:c', 'rq:r1'])
+  })
+})
+
+describe('forLens', () => {
+  const data = {
+    nodes: [
+      node('project:p'),
+      node('rq:a'),
+      node('claim:c'),
+      node('concept:k'),
+      node('value:d:x', { dimensionId: 'd' }),
+      node('paper:1'),
+      node('paper:2'),
+      node('paper:new', { inbox: true }),
+    ],
+    edges: [
+      edge('paper:1', 'rq:a', 'informs'),
+      edge('paper:1', 'claim:c', 'supports'),
+      edge('paper:2', 'paper:1', 'cites'),
+      edge('paper:2', 'value:d:x', 'value'),
+    ],
+  }
+  const ids = (lens: Parameters<typeof forLens>[1]) =>
+    forLens(data, lens)
+      .nodes.map((n) => n.id)
+      .sort()
+
+  it('never draws the project node or inbox papers', () => {
+    for (const lens of [{ kind: 'rq' }, { kind: 'citations' }] as const)
+      expect(ids(lens)).not.toContain('project:p')
+    expect(ids({ kind: 'rq' })).not.toContain('paper:new')
+  })
+
+  it('shows at most three kinds of node per view, with its own edges only', () => {
+    expect(ids({ kind: 'rq' })).toEqual(['paper:1', 'paper:2', 'rq:a'])
+    expect(ids({ kind: 'argument' })).toEqual(['claim:c', 'concept:k', 'paper:1'])
+    expect(ids({ kind: 'dimension', dimensionId: 'd' })).toEqual([
+      'paper:1',
+      'paper:2',
+      'value:d:x',
+    ])
+    expect(ids({ kind: 'citations' })).toEqual(['paper:1', 'paper:2'])
+    expect(forLens(data, { kind: 'citations' }).edges.map((e) => e.kind)).toEqual(['cites'])
+  })
+})
+
+describe('regions', () => {
+  it('hulls enclose every member with padding', () => {
+    const hull = convexHull([
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 5, y: 5 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+    ])
+    expect(hull).toHaveLength(4)
+    const outline = regionOutline([{ x: 0, y: 0 }], 10)
+    expect(Math.max(...outline.map((p) => p.x))).toBeCloseTo(10)
   })
 })

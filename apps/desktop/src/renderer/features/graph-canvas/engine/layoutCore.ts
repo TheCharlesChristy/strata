@@ -3,6 +3,8 @@ import {
   forceLink,
   forceManyBody,
   forceSimulation,
+  forceX,
+  forceY,
   type Simulation,
   type SimulationNodeDatum,
 } from 'd3-force'
@@ -24,7 +26,7 @@ export interface LayoutJob {
  * much wider than tall, so spacing is done with boxes, not circles.
  */
 const BOX: Record<string, [w: number, h: number]> = {
-  paper: [50, 50],
+  paper: [80, 80],
   value: [300, 70],
   claim: [700, 120],
   concept: [450, 100],
@@ -75,6 +77,7 @@ export class Layout {
     const links = job.edges
       .filter(([a, b]) => a !== b)
       .map(([a, b, weight]) => ({ source: a, target: b, weight }))
+    const linked = new Set(links.flatMap((l) => [l.source, l.target]))
     this.sim = forceSimulation(this.nodes)
       .stop()
       .alphaDecay(1 - Math.pow(0.001, 1 / Math.max(job.iterations, 1)))
@@ -94,6 +97,15 @@ export class Layout {
           .distance((l) => (l.weight >= 1 ? 220 : 360)),
       )
       .force('collide', forceCollide<SimNode>((n) => radius(n.id)).strength(0.8))
+      // A gentle pull to the middle; stronger for unlinked nodes (e.g. uncited papers) so they don't drift off.
+      .force(
+        'x',
+        forceX<SimNode>(0).strength((_, i) => (linked.has(i) ? 0.015 : 0.12)),
+      )
+      .force(
+        'y',
+        forceY<SimNode>(0).strength((_, i) => (linked.has(i) ? 0.015 : 0.12)),
+      )
   }
 
   /** Runs `iterations` more ticks and returns all positions (same layout as the job's `xy`). */

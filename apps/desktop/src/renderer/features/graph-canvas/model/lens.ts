@@ -1,10 +1,21 @@
-import { nid, type Dimension, type GraphData, type GraphNode } from '@strata/core'
+import type { Dimension, GraphData, GraphNode } from '@strata/core'
 
-/** The graph's own lenses; Table and Matrix register theirs elsewhere. */
-export type LensSpec = { kind: 'rq' } | { kind: 'dimension'; dimensionId: string | null }
+/**
+ * The graph's own lenses, each answering one question with at most three kinds of node
+ * (Table and Matrix register theirs elsewhere):
+ * - rq: which papers inform which research question?
+ * - argument: what does the literature claim, and how well supported is it?
+ * - dimension: how do papers spread over one dimension?
+ * - citations: which papers are foundational?
+ */
+export type LensSpec =
+  | { kind: 'rq' }
+  | { kind: 'argument' }
+  | { kind: 'citations' }
+  | { kind: 'dimension'; dimensionId: string | null }
 
 export const lensKey = (l: LensSpec): string =>
-  l.kind === 'rq' ? 'rq' : `dim:${l.dimensionId ?? ''}`
+  l.kind === 'dimension' ? `dim:${l.dimensionId ?? ''}` : l.kind
 
 /** The dimension a By-dimension lens groups by: the colour-by dimension if it is a choice, else the first choice. */
 export function groupingDimension(
@@ -17,13 +28,43 @@ export function groupingDimension(
   return pick?.id ?? null
 }
 
-/** Anchors are fixed in the layout: papers settle around the RQs (or the values of the grouping dimension). */
-export const isAnchor = (n: GraphNode, lens: LensSpec): boolean =>
-  lens.kind === 'rq' ? n.kind === 'rq' : n.kind === 'value' && n.dimensionId === lens.dimensionId
+/** Anchors are fixed in the layout: papers settle around the RQs, claims or the grouping dimension's values. */
+export function isAnchor(n: GraphNode, lens: LensSpec): boolean {
+  switch (lens.kind) {
+    case 'rq':
+      return n.kind === 'rq'
+    case 'argument':
+      return n.kind === 'claim'
+    case 'dimension':
+      return n.kind === 'value' && n.dimensionId === lens.dimensionId
+    case 'citations':
+      return false
+  }
+}
 
-/** Edge kind that attaches a paper to its anchor in the lens. */
-export const anchorEdgeKind = (lens: LensSpec): 'informs' | 'value' =>
-  lens.kind === 'rq' ? 'informs' : 'value'
+const EVIDENCE = ['supports', 'opposes', 'qualifies'] as const
+
+/** Edge kinds that attach a paper to its anchor in the lens (they also define its regions). */
+export function anchorEdgeKinds(lens: LensSpec): readonly string[] {
+  switch (lens.kind) {
+    case 'rq':
+      return ['informs']
+    case 'argument':
+      return EVIDENCE
+    case 'dimension':
+      return ['value']
+    case 'citations':
+      return []
+  }
+}
+
+/** Edge kinds a lens draws at all; everything else is left out of its view. */
+const LENS_EDGES: Record<LensSpec['kind'], readonly string[]> = {
+  rq: ['informs'],
+  argument: [...EVIDENCE, 'link'],
+  dimension: ['value'],
+  citations: ['cites'],
+}
 
 const SPACING = 1000
 const PER_RING = 6
@@ -46,27 +87,54 @@ const WEIGHTS: Record<string, number> = {
   qualifies: 0.2,
 }
 
-/** Layout pull of an edge: the edge that anchors papers in this lens is strong, the other grouping weak. */
+/** Layout pull of an edge: the edges that anchor papers in this lens are strong, the rest weak. */
 export function edgeWeight(kind: string, lens: LensSpec): number {
-  if (kind === 'informs' || kind === 'value') return kind === anchorEdgeKind(lens) ? 4 : 0.1
+  if (anchorEdgeKinds(lens).includes(kind)) return 4
+  if (lens.kind === 'citations' && kind === 'cites') return 1
+  if (kind === 'informs' || kind === 'value') return 0.1
   return WEIGHTS[kind] ?? 0.5
 }
 
 /**
- * What a lens shows. The RQ lens hides dimension and value nodes (coding stays in the side panel
- * and Ctrl+.). A dimension lens is about how papers spread over that one dimension, so it shows
- * the dimension, its values and the papers; questions, claims and concepts stay in the RQ lens.
- * Without this, every tag piles up in the middle of the graph.
+ * What a lens shows: its node kinds and edge kinds only. The project node is never drawn (it links
+ * to everything, so it says nothing), and inbox papers wait in the tray until they are triaged.
+ * The argument lens shows only papers that are evidence for a claim.
  */
 export function forLens(data: GraphData, lens: LensSpec): GraphData {
+  const edgeKinds = new Set(LENS_EDGES[lens.kind])
+  const edges = data.edges.filter((e) => edgeKinds.has(e.kind))
+  const evidence = new Set(
+    lens.kind === 'argument'
+      ? edges.filter((e) => EVIDENCE.includes(e.kind as never)).flatMap((e) => [e.source, e.target])
+      : [],
+  )
   const keep = (n: GraphNode): boolean => {
-    if (lens.kind === 'rq') return n.kind !== 'value' && n.kind !== 'dimension'
-    if (n.kind === 'value') return n.dimensionId === lens.dimensionId
-    if (n.kind === 'dimension') return n.id === nid.dimension(lens.dimensionId ?? '')
-    return n.kind === 'paper' || n.kind === 'project'
+    if (n.kind === 'paper') {
+      if (n.inbox && !n.ghost) return false
+      return lens.kind !== 'argument' || evidence.has(n.id)
+    }
+    switch (lens.kind) {
+      case 'rq':
+        return n.kind === 'rq'
+      case 'argument':
+        return n.kind === 'claim' || n.kind === 'concept'
+      case 'dimension':
+        return n.kind === 'value' && n.dimensionId === lens.dimensionId
+      case 'citations':
+        return false
+    }
   }
-  const nodes = data.nodes.filter(keep)
-  if (nodes.length === data.nodes.length) return data
+  let nodes = data.nodes.filter(keep)
   const ids = new Set(nodes.map((n) => n.id))
-  return { ...data, nodes, edges: data.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) }
+  const kept = edges.filter((e) => ids.has(e.source) && ids.has(e.target))
+  if (lens.kind === 'citations') {
+    // Size = how often papers in this project cite it, so foundational papers stand out.
+    const cited = new Map<string, number>()
+    for (const e of kept) cited.set(e.target, (cited.get(e.target) ?? 0) + 1)
+    nodes = nodes.map((n) => ({ ...n, degree: cited.get(n.id) ?? 0 }))
+  }
+  return { ...data, nodes, edges: kept }
 }
+
+/** Lenses whose lines are the point (citations) show them at rest; others only on hover or selection. */
+export const linksAtRest = (lens: LensSpec): boolean => lens.kind === 'citations'

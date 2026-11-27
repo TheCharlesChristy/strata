@@ -1,6 +1,9 @@
 import type { PaperStatus } from '@strata/core'
 import { createStore } from '../../lib/store'
 
+/** "Show all links": off by default, so lines appear only for the hovered or selected node. */
+export const showAllLinks = createStore(false)
+
 /** Status filter of the top bar: papers with another status are faded, not hidden. */
 export const statusFilter = createStore<PaperStatus | null>(null)
 

@@ -30,14 +30,13 @@ export interface Visual {
   labelOutside: boolean
   /** Marker radius (circle/diamond) or half the height (containers). */
   radius: number
-  /** Status badge of claims. */
-  badge?: { text: string; colour: string }
 }
 
-const CLAIM: Record<ClaimStatus, { text: string; colour: string }> = {
-  consensus: { text: 'consensus', colour: GOOD },
-  contested: { text: 'contested', colour: WARN },
-  'single-source': { text: 'single source', colour: MUTED },
+/** Claim status is the tag's outline colour; the side panel and legend spell it out. */
+export const CLAIM: Record<ClaimStatus, { text: string; colour: string }> = {
+  consensus: { text: 'Consensus', colour: GOOD },
+  contested: { text: 'Contested', colour: WARN },
+  'single-source': { text: 'Single source', colour: MUTED },
 }
 
 export function visualOf(n: GraphNode, colours: ReadonlyMap<string, string>): Visual {
@@ -109,7 +108,6 @@ export function visualOf(n: GraphNode, colours: ReadonlyMap<string, string>): Vi
         stroke: CLAIM[n.claimStatus ?? 'single-source'].colour,
         textColour: INK,
         radius: 16,
-        badge: CLAIM[n.claimStatus ?? 'single-source'],
       }
     case 'concept':
       return {

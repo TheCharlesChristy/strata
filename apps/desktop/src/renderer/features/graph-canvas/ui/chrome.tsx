@@ -1,19 +1,41 @@
-import type { VaultManifest } from '@strata/core'
-import { controller } from '../state'
-import { AI, MUTED, NEUTRAL } from '../model/palette'
+import type { NodeKind, VaultManifest } from '@strata/core'
+import { useStore } from '../../../lib/store'
+import { controller, showAllLinks } from '../state'
+import { AI, MUTED } from '../model/palette'
+import type { LensSpec } from '../model/lens'
+import { CLAIM } from '../model/visual'
 
 interface LegendProps {
   manifest: VaultManifest | null
   projectId: string | null
   colourBy: string | undefined
   colours: ReadonlyMap<string, string>
+  lens: LensSpec['kind']
+  /** Node kinds drawn in this view, so the legend lists only what you can see. */
+  kinds: ReadonlySet<NodeKind>
+  ghosts: boolean
 }
 
-/** Bottom-left: what the colours mean (the colour-by values) and what the shapes mean. */
-export function Legend({ manifest, projectId, colourBy, colours }: LegendProps) {
+const AREA: Record<LensSpec['kind'], string | null> = {
+  rq: 'Shaded area: the papers that inform a question',
+  argument: 'Shaded area: the evidence for a claim',
+  dimension: 'Shaded area: the papers with that value',
+  citations: null,
+}
+
+/** Bottom-left: only what the current view uses, plus how to see links. */
+export function Legend({
+  manifest,
+  projectId,
+  colourBy,
+  colours,
+  lens,
+  kinds,
+  ghosts,
+}: LegendProps) {
   const labels = new Map<string, string>()
   let title = 'Colour'
-  if (manifest && projectId) {
+  if (manifest && projectId && colours.size) {
     if (colourBy === 'rq') {
       title = 'Research question'
       for (const q of manifest.researchQuestions)
@@ -29,18 +51,19 @@ export function Legend({ manifest, projectId, colourBy, colours }: LegendProps) 
   return (
     <details className="gc-legend" open>
       <summary>Legend</summary>
-      <div className="gc-legend-title">{title}</div>
-      <ul>
-        {[...colours].map(([key, colour]) => (
-          <li key={key}>
-            <i className="gc-dot" style={{ background: colour }} /> {labels.get(key) ?? key}
-          </li>
-        ))}
-        <li>
-          <i className="gc-dot" style={{ background: NEUTRAL }} /> Not set
-        </li>
-      </ul>
-      <div className="gc-legend-title">Shapes</div>
+      {colours.size > 0 && lens !== 'dimension' && (
+        <>
+          <div className="gc-legend-title">{title}</div>
+          <ul>
+            {[...colours].map(([key, colour]) => (
+              <li key={key}>
+                <i className="gc-dot" style={{ background: colour }} /> {labels.get(key) ?? key}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="gc-legend-title">Papers</div>
       <ul>
         <li>
           <i className="gc-dot" style={{ background: MUTED }} /> Read
@@ -51,27 +74,56 @@ export function Legend({ manifest, projectId, colourBy, colours }: LegendProps) 
         <li>
           <i className="gc-dot gc-ring" /> To read
         </li>
-        <li>
-          <i className="gc-dot gc-ring gc-dashed" style={{ borderColor: AI }} /> Suggested
-        </li>
-        <li>
-          <i className="gc-diamond" /> Dimension value
-        </li>
-        <li>
-          <i className="gc-tag" /> Claim
-        </li>
-        <li>
-          <i className="gc-note" /> Concept
-        </li>
+        {ghosts && (
+          <li>
+            <i className="gc-dot gc-ring gc-dashed" style={{ borderColor: AI }} /> Suggested
+          </li>
+        )}
       </ul>
+      {kinds.has('claim') && (
+        <>
+          <div className="gc-legend-title">Claims</div>
+          <ul>
+            {Object.values(CLAIM).map((c) => (
+              <li key={c.text}>
+                <i className="gc-tag" style={{ borderColor: c.colour }} /> {c.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {kinds.has('concept') && (
+        <ul>
+          <li>
+            <i className="gc-note" /> Concept
+          </li>
+        </ul>
+      )}
+      {AREA[lens] && <p className="gc-legend-hint">{AREA[lens]}</p>}
+      {lens === 'citations' ? (
+        <p className="gc-legend-hint">
+          Lines are citations. Bigger papers are cited more by papers in this project.
+        </p>
+      ) : (
+        <p className="gc-legend-hint">Hover or select a node to see its links</p>
+      )}
     </details>
   )
 }
 
-/** Bottom-right zoom and fit buttons. */
+/** Bottom-right zoom and fit buttons, plus the "Show all links" switch. */
 export function ZoomControls() {
+  const all = useStore(showAllLinks)
   return (
-    <div className="gc-zoom" role="group" aria-label="Zoom">
+    <div className="gc-zoom" role="group" aria-label="View controls">
+      <button
+        aria-pressed={all}
+        title={all ? 'Showing all links (Ctrl+L)' : 'Links show on hover (Ctrl+L)'}
+        onClick={() => showAllLinks.set(!all)}
+        className="gc-links"
+      >
+        {all ? 'All links' : 'Links on hover'}
+      </button>
       <button aria-label="Zoom in" title="Zoom in (+)" onClick={() => controller()?.zoomIn()}>
         +
       </button>

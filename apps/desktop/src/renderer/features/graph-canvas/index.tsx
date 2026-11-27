@@ -7,22 +7,34 @@ import { registerNodeAction } from '../../registries/nodeActions'
 import { Slot, registerSlot } from '../../registries/slots'
 import { getSelection, openPaper } from '../../stores/selection'
 import { GraphCanvas } from './GraphCanvas'
-import { controller } from './state'
+import { controller, showAllLinks } from './state'
 import { ConnectPicker, openConnectPicker } from './ui/ConnectPicker'
 import { TopBar } from './ui/TopBar'
 import './graph.css'
 
 registerLens({
   id: 'graph',
-  label: 'Research questions',
+  label: 'Questions',
   order: 10,
   component: () => <GraphCanvas kind="rq" />,
+})
+registerLens({
+  id: 'graph-argument',
+  label: 'Argument',
+  order: 15,
+  component: () => <GraphCanvas kind="argument" />,
 })
 registerLens({
   id: 'graph-dimension',
   label: 'By dimension',
   order: 20,
   component: () => <GraphCanvas kind="dimension" />,
+})
+registerLens({
+  id: 'graph-citations',
+  label: 'Citations',
+  order: 25,
+  component: () => <GraphCanvas kind="citations" />,
 })
 
 registerNodeAction({
@@ -67,6 +79,12 @@ register({
 
 // Mounted with the graph so Mod+0/=/- reach the PDF viewer while the reader is open.
 const viewCommands = [
+  {
+    id: 'graph.toggle-links',
+    title: 'Show all links / links on hover',
+    shortcut: 'Mod+L',
+    run: () => showAllLinks.set(!showAllLinks.get()),
+  },
   {
     id: 'graph.fit',
     title: 'Fit graph to window',

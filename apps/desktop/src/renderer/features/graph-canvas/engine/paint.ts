@@ -3,6 +3,7 @@ import type { Edge, GraphNode, PaperStatus } from '@strata/core'
 import { collapseRatio } from '../model/cluster'
 import { ACCENT, ACCENT_SOFT, AI, MUTED, INK, NEUTRAL, SURFACE, withAlpha } from '../model/palette'
 import { visualOf, type Visual } from '../model/visual'
+import { paintRegions } from './regions'
 
 /** Screen-space rectangle of a drawn node (centre + size); the hit-test source of truth. */
 export interface Box {
@@ -32,7 +33,13 @@ export interface PaintView {
   related: ReadonlySet<string> | null
   hovered: string | null
   status: PaperStatus | null
+  /** "Show all links" is on; otherwise only the hovered or selected node's lines are drawn. */
+  allLinks: boolean
+  /** The lens shows its lines at rest (citations). */
+  linksAtRest: boolean
   anchors: ReadonlySet<string>
+  /** Anchor -> every paper attached to it (a paper can be in several), drawn as tinted areas. */
+  regions: ReadonlyMap<string, readonly string[]>
   clusters: ReadonlyMap<string | null, readonly string[]>
   paperCount: number
   drag: Drag | null
@@ -169,8 +176,10 @@ export function paint(
   ctx.lineWidth = 1.2
   ctx.strokeStyle = withAlpha(AI, view.related ? 0.2 : 0.7)
   ctx.beginPath()
+  const focus = (id: string) => view.selected.has(id) || view.hovered === id
   for (const e of view.edges) {
     if (e.status !== 'suggested') continue
+    if (!view.allLinks && !focus(e.source) && !focus(e.target)) continue
     const [a, b] = [pos(e.source), pos(e.target)]
     if (!a || !b) continue
     ctx.moveTo(a.x, a.y)
@@ -179,6 +188,11 @@ export function paint(
   ctx.stroke()
   ctx.setLineDash([])
 
+  if (!collapsed)
+    paintRegions(ctx, view.regions, view.byId, view.colours, pos, (id) =>
+      Boolean(view.related && !view.related.has(id)),
+    )
+
   const boxes: Box[] = []
   // Paper labels only when few papers are on screen, otherwise they pile up.
   let visiblePapers = 0
@@ -186,7 +200,7 @@ export function paint(
     const p = n.kind === 'paper' ? pos(n.id) : undefined
     if (p && onScreen(p)) visiblePapers++
   }
-  const labelAll = !collapsed && visiblePapers <= 15
+  const labelAll = !collapsed && visiblePapers <= 12
   const drawNode = (n: GraphNode) => {
     const p = pos(n.id)
     if (!p || !onScreen(p)) return
@@ -233,7 +247,7 @@ export function paint(
         ctx.fillText(clip(n.label, n.kind === 'paper' ? 34 : 24), p.x + r + 6, p.y)
       }
     } else {
-      const label = clip(n.label, n.kind === 'claim' ? 38 : 40)
+      const label = clip(n.label, n.kind === 'claim' ? 32 : 34)
       const w = textWidth(ctx, label) + 28 + (v.shape === 'tag' ? 10 : 0)
       const h = v.radius * 2 * scale
       drawShape(ctx, v, p.x, p.y, w, h)
@@ -241,11 +255,6 @@ export function paint(
       ctx.fillStyle = v.textColour
       ctx.textAlign = 'center'
       ctx.fillText(label, p.x + (v.shape === 'tag' ? 5 : 0), p.y)
-      if (v.badge) {
-        ctx.font = '600 10px Inter, system-ui, sans-serif'
-        ctx.fillStyle = v.badge.colour
-        ctx.fillText(v.badge.text.toUpperCase(), p.x, p.y + h / 2 + 9)
-      }
       boxes.push({ id: n.id, x: p.x, y: p.y, w, h })
     }
     ctx.shadowBlur = 0

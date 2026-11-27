@@ -14,8 +14,9 @@ import { hitTest, NONE_CLUSTER, paint, type Box, type PaintView } from './engine
 import { clusterPapers } from './model/cluster'
 import { connectionFor, linkedTo, type Connection } from './model/connect'
 import {
-  anchorEdgeKind,
+  anchorEdgeKinds,
   forLens,
+  linksAtRest,
   groupingDimension,
   isAnchor,
   lensKey,
@@ -24,7 +25,7 @@ import {
 import { nextInDirection } from './model/navigate'
 import { colourKeys, withAlpha } from './model/palette'
 import { EDGE_COLOUR, EDGE_SIZE, KIND_LABEL } from './model/visual'
-import { controller, setController, statusFilter } from './state'
+import { controller, setController, showAllLinks, statusFilter } from './state'
 import { Legend, ZoomControls } from './ui/chrome'
 import { applyConnection } from './ui/connect'
 import { EvidencePicker, HoverCard, NodeMenu, type At } from './ui/overlays'
@@ -57,6 +58,9 @@ const emptyView: PaintView = {
   hovered: null,
   status: null,
   anchors: new Set(),
+  regions: new Map(),
+  allLinks: false,
+  linksAtRest: false,
   clusters: new Map(),
   paperCount: 0,
   drag: null,
@@ -81,11 +85,12 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
   const { projectId, nodeIds } = useSelection()
   const colourBy = useColourBy()
   const status = useStore(statusFilter)
+  const allLinks = useStore(showAllLinks)
   const loadStatus = useGraphStatus()
 
   const lens = useMemo<LensSpec>(
     () =>
-      kind === 'rq'
+      kind !== 'dimension'
         ? { kind }
         : {
             kind,
@@ -128,15 +133,30 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         if (selected.has(e.target)) related.add(e.source)
       }
     }
+    const attach = new Set(anchorEdgeKinds(lens))
+    const regions = new Map<string, string[]>(Array.from(anchors, (a) => [a, []]))
+    for (const e of data.edges) {
+      if (!attach.has(e.kind)) continue
+      const [anchor, paper] = anchors.has(e.target) ? [e.target, e.source] : [e.source, e.target]
+      regions.get(anchor)?.push(paper)
+    }
     return {
       byId,
       anchors,
+      regions,
+      kinds: new Set(data.nodes.map((n) => n.kind)),
+      ghosts: data.nodes.some((n) => n.ghost),
       selected,
       related,
       nodes: [...data.nodes].sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind]),
-      clusters: clusterPapers(data.nodes, data.edges, anchors, anchorEdgeKind(lens)),
+      clusters: clusterPapers(data.nodes, data.edges, anchors, anchorEdgeKinds(lens)),
       paperCount: data.nodes.filter((n) => n.kind === 'paper' && !n.ghost).length,
-      colours: colourKeys(manifest, projectId, colourBy),
+      // The dimension lens tints its areas with the grouping dimension's own option colours.
+      colours: colourKeys(
+        manifest,
+        projectId,
+        colourBy ?? (lens.kind === 'dimension' ? (lens.dimensionId ?? undefined) : undefined),
+      ),
     }
   }, [data, lens, nodeIds, manifest, projectId, colourBy])
 
@@ -158,13 +178,15 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
       ...derived,
       edges: data.edges,
       status,
+      allLinks: allLinks || linksAtRest(lens),
+      linksAtRest: linksAtRest(lens),
       hovered: null,
       drag: null,
     }
     setHover(null)
     sigma.current?.refresh()
     repaint()
-  }, [derived, data.edges, status])
+  }, [derived, data.edges, status, allLinks, lens])
 
   // Sigma + pointer handling, created once per mount.
   useEffect(() => {
@@ -184,9 +206,14 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
           return { ...a, hidden: true }
         const colour = EDGE_COLOUR[a.kind as string] ?? '#C9CCD2'
         const size = EDGE_SIZE[a.kind as string] ?? 1
-        if (!v.related) return { ...a, color: colour, size }
-        const on = v.selected.has(src) || v.selected.has(dst)
-        return { ...a, color: on ? colour : withAlpha('#8A8F98', 0.08), size: on ? size + 0.8 : 1 }
+        // Lines on demand: only the hovered or selected node's, unless "Show all links" is on.
+        const focus = (id: string) => v.selected.has(id) || v.hovered === id
+        const on = focus(src) || focus(dst)
+        if (on) return { ...a, color: colour, size: size + 0.8 }
+        if (!showAllLinks.get() && !v.linksAtRest) return { ...a, hidden: true }
+        return v.related
+          ? { ...a, color: withAlpha('#8A8F98', 0.08), size: 1 }
+          : { ...a, color: colour, size }
       },
     })
     sigma.current = s
@@ -219,6 +246,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
       view.current.hovered = n?.id ?? null
       el.style.cursor = n ? 'pointer' : ''
       setHover(n ? { node: n, at: { x, y } } : null)
+      s.refresh() // the hovered node's lines appear
       repaint()
     }
 
@@ -483,6 +511,9 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         projectId={projectId}
         colourBy={colourBy}
         colours={derived.colours}
+        lens={lens.kind}
+        kinds={derived.kinds}
+        ghosts={derived.ghosts}
       />
       <ZoomControls />
       {hover && !menu && <HoverCard {...hover} />}

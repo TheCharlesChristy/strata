@@ -88,7 +88,6 @@ const manifest = {
       name: 'Methodology',
       type: 'single',
       order: 0,
-      colourByDefault: true,
       description: 'The main research method of the paper',
       options: [
         opt(

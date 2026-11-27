@@ -5,11 +5,11 @@ export function clusterPapers(
   nodes: readonly GraphNode[],
   edges: readonly Edge[],
   anchors: ReadonlySet<string>,
-  edgeKind: Edge['kind'],
+  edgeKinds: readonly string[],
 ): Map<string | null, string[]> {
   const home = new Map<string, string>()
   for (const e of edges) {
-    if (e.kind !== edgeKind) continue
+    if (!edgeKinds.includes(e.kind)) continue
     const [paper, anchor] = anchors.has(e.target) ? [e.source, e.target] : [e.target, e.source]
     if (anchors.has(anchor) && !home.has(paper)) home.set(paper, anchor)
   }
