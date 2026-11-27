@@ -12,6 +12,5 @@ export type {
   ImportProposal,
   ImportRef,
   ImportResult,
-  PaperMeta,
   RqSuggestion,
 } from './types'

@@ -1,5 +1,5 @@
 import { ascii } from '../../model/slug'
-import type { PaperMeta } from './types'
+import type { PaperMeta } from '../net/types'
 
 export const normaliseDoi = (doi: string | undefined): string | undefined => {
   const d = doi

@@ -1,7 +1,6 @@
-import type { Paper } from '../../model/types'
+import type { PaperMeta } from '../net/types'
 
 /** The bibliographic part of a paper, before it has a citekey or any project data. */
-export type PaperMeta = Omit<Paper, 'id' | 'addedAt' | 'projects' | 'notes'>
 
 /** One reference read from a file, a DOI lookup or the manual form. */
 export interface ImportRef {

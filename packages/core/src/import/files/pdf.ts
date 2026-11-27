@@ -1,6 +1,6 @@
 import { parseAuthors } from './authors'
 import { normaliseDoi } from './dedupe'
-import type { PaperMeta } from './types'
+import type { PaperMeta } from '../net/types'
 
 const SCAN_BYTES = 1_000_000
 

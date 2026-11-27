@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { normaliseDoi, parseAuthors, type ImportRef } from '@strata/core'
 import { Button } from '@strata/ui'
-import { netLookup } from './net'
+import { resolveRef } from './net'
 import { ACCEPTED } from './state'
 
 export interface TabProps {
@@ -10,13 +10,12 @@ export interface TabProps {
 }
 
 export function DoiTab({ submit }: TabProps) {
-  const lookup = netLookup()
   const [text, setText] = useState('')
   const go = () => {
     const inputs = text.split(/\s+/).filter(Boolean)
-    if (!lookup || !inputs.length) return
+    if (!inputs.length) return
     submit(async () => ({
-      refs: await Promise.all(inputs.map(async (i) => ({ meta: await lookup(i), tags: [] }))),
+      refs: await Promise.all(inputs.map(resolveRef)),
     }))
   }
   return (
@@ -34,15 +33,13 @@ export function DoiTab({ submit }: TabProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="10.0000/example.1 or https://arxiv.org/abs/..."
-          disabled={!lookup}
         />
       </label>
       <p className="addp-hint">
-        {lookup
-          ? 'Separate several with spaces. Metadata is looked up online; you confirm before anything is added.'
-          : 'Looking up DOIs and links needs the online import, which is not available in this build. Import a file or add the paper by hand instead.'}
+        Separate several with spaces. Metadata is looked up online; you confirm before anything is
+        added.
       </p>
-      <Button variant="primary" type="submit" disabled={!lookup || !text.trim()}>
+      <Button variant="primary" type="submit" disabled={!text.trim()}>
         Look up
       </Button>
     </form>
