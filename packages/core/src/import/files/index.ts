@@ -1,7 +1,7 @@
 // Owned by import-files: file import, dedupe, bibliography.
 export { applyImport } from './apply'
 export { parseAuthors } from './authors'
-export { bibliography, parseReferences, type CslItem } from './csl'
+export { bibliography, formatReferences, parseReferences, type CslItem } from './csl'
 export { findDuplicate, mergeMeta, normaliseDoi } from './dedupe'
 export { pdfMeta } from './pdf'
 export { planImport } from './plan'

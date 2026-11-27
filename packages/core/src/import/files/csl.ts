@@ -106,3 +106,39 @@ export async function bibliography(
   const { Cite } = await loadCitationJs()
   return { bib: new Cite(csl).format('bibtex'), json: JSON.stringify(csl, null, 2) + '\n' }
 }
+
+const initials = (a: Author, sep: string, gap: string) =>
+  (a.given ?? '')
+    .split(/[\s.-]+/)
+    .filter(Boolean)
+    .map((n) => `${n[0]!.toUpperCase()}${sep}`)
+    .join(gap)
+const list = (names: string[], last: string) =>
+  names.length > 1 ? `${names.slice(0, -1).join(', ')}${last}${names.at(-1)}` : (names[0] ?? '')
+const named = (p: Paper, gap: string, join: string) =>
+  list(
+    p.authors.map((a) => `${a.family}, ${initials(a, '.', gap)}`.replace(/, $/, '')),
+    join,
+  )
+
+const STYLES = {
+  apa: (p: Paper) =>
+    `${named(p, ' ', ', & ')} (${p.year ?? 'n.d.'}). ${p.title}.${p.venue ? ` ${p.venue}.` : ''}`,
+  harvard: (p: Paper) =>
+    `${named(p, '', ' and ')} (${p.year ?? 'n.d.'}) '${p.title}'${p.venue ? `, ${p.venue}` : ''}.`,
+  vancouver: (p: Paper) =>
+    `${p.authors.map((a) => `${a.family} ${initials(a, '', '')}`.trim()).join(', ')}. ${p.title}.${p.venue ? ` ${p.venue}.` : ''}${p.year ? ` ${p.year}.` : ''}`,
+}
+
+/** References, one per line, in a citation style (for the clipboard), or as BibTeX. */
+export async function formatReferences(
+  papers: readonly Paper[],
+  style: keyof typeof STYLES | 'bibtex',
+): Promise<string> {
+  if (style === 'bibtex') {
+    const { Cite } = await loadCitationJs()
+    return new Cite(papers.map(paperToCsl)).format('bibtex')
+  }
+  return papers.map((p) => STYLES[style](p) + (p.doi ? ` https://doi.org/${p.doi}` : '')).join('\n')
+}
+

@@ -8,7 +8,7 @@ const FORMATS: { id: ExportFormat; label: string; ext: string; mime: string }[] 
   { id: 'csv', label: 'CSV', ext: 'csv', mime: 'text/csv' },
 ]
 
-function download(name: string, text: string, mime: string) {
+export function download(name: string, text: string, mime: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([text], { type: mime }))
   a.download = name

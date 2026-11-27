@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applyImport, parseReferences, pdfMeta, planImport, type ImportRef } from '@strata/core'
+import { applyImport, formatReferences, parseReferences, pdfMeta, planImport, type ImportRef } from '@strata/core'
 import type { Handlers } from '../../ipc'
 import type { StrataApi } from '../../../shared/api'
 import { session } from '../vault/session'
@@ -56,6 +56,12 @@ export const importFiles: StrataApi['importFiles'] = {
     }
     stagedPdfs = new Map()
     return result
+  },
+
+  async format(ids, style) {
+    const { vault } = session()
+    const papers = await Promise.all(ids.map((id) => vault.read('paper', id)))
+    return formatReferences(papers.filter((p) => p !== null), style)
   },
 }
 

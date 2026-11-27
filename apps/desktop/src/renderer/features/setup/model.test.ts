@@ -55,7 +55,9 @@ describe('setup model', () => {
     })
     const merged = removeOption(m, dim.id, 'survey', 'case-study')
     expect(merged.manifest.dimensions[0]!.options.map((o) => o.id)).toEqual(['case-study'])
-    expect(merged.migrations).toEqual([{ dimensionId: dim.id, from: ['survey'], to: 'case-study' }])
+    expect(merged.migrations).toEqual([
+      { projectId: 'graph-review', dimensionId: dim.id, from: ['survey'], to: 'case-study' },
+    ])
   })
 
   it('drops options when a dimension becomes free text, and keeps one colour-by', () => {
