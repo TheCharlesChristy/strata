@@ -1,6 +1,24 @@
-import type { EmptyApi, Methods } from './util'
+import type { ImportDecision, ImportProposal, ImportRef, ImportResult } from '@strata/core'
+import type { Methods } from './util'
 
-/** Owner: import-files (PDF/BibTeX/RIS import, dedupe, bibliography export). */
-export type ImportFilesApi = EmptyApi
+/** A file the user dropped or chose: .pdf, .bib, .ris or .json (CSL-JSON). */
+export interface ImportFile {
+  name: string
+  data: Uint8Array
+}
 
-export const importFilesMethods: Methods<ImportFilesApi> = {}
+/** Owner: import-files (file import, dedupe and merge, bibliography). Nothing changes until `apply`. */
+export interface ImportFilesApi {
+  /** Reads the files and proposes add/merge per reference; unreadable files are listed in `errors`. */
+  propose(files: ImportFile[]): Promise<ImportProposal & { errors: string[] }>
+  /** Same proposal for references from elsewhere (DOI lookup, manual form). */
+  proposeRefs(refs: ImportRef[]): Promise<ImportProposal>
+  /** Applies the confirmed decisions to a project as one undoable step; new papers land in its inbox. */
+  apply(projectId: string, decisions: ImportDecision[]): Promise<ImportResult>
+}
+
+export const importFilesMethods: Methods<ImportFilesApi> = {
+  propose: true,
+  proposeRefs: true,
+  apply: true,
+}
