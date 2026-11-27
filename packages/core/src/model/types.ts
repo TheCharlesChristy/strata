@@ -152,7 +152,10 @@ export interface Highlight {
   rects: { x: number; y: number; w: number; h: number }[]
   colour: string
   meaning: 'note' | 'supports' | 'opposes' | 'method' | 'custom'
+  /** The highlighted quote. */
   text: string
+  /** The reader's own comment (meaning `note`). */
+  note?: string
 }
 
 export type EdgeKind =
