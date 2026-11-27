@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, EmptyState } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
+import { EXCLUDE_REASONS } from '../../lib/ExcludeReason'
 import { undo } from '../../lib/history'
 import { toast } from '../../toasts/toasts'
 import { navigate } from '../../shell/router'
@@ -9,14 +10,6 @@ import { useManifest } from '../../stores/manifest'
 import { decide, toggleLink } from './decide'
 import { PaperCard } from './PaperCard'
 import { useQueue } from './useQueue'
-
-const REASONS = [
-  'Off topic',
-  'Wrong population or setting',
-  'Not a primary study',
-  'Duplicate',
-  'Other',
-]
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
@@ -62,7 +55,7 @@ export function TriageScreen() {
       const digit = /^[1-9]$/.test(key) ? Number(key) - 1 : -1
       if (excluding) {
         if (key === 'escape' || key === 'x') setExcluding(false)
-        else if (REASONS[digit]) choose('exclude', REASONS[digit])
+        else if (EXCLUDE_REASONS[digit]) choose('exclude', EXCLUDE_REASONS[digit])
         else return
       } else if (key === 'z') void undo()
       else if (!current) return
@@ -123,21 +116,23 @@ export function TriageScreen() {
           {done} of {total} triaged
         </span>
         <progress value={done} max={total} aria-label="Triage progress" />
-        {project?.criteriaMd && (
-          <button
-            className="triage-link"
-            aria-expanded={criteria}
-            onClick={() => setCriteria(!criteria)}
-          >
-            Criteria
-          </button>
-        )}
+        <button
+          className="triage-link"
+          aria-expanded={criteria}
+          onClick={() => setCriteria(!criteria)}
+        >
+          Criteria
+        </button>
       </header>
-      {criteria && <pre className="triage-criteria">{project?.criteriaMd}</pre>}
+      {criteria && (
+        <pre className="triage-criteria">
+          {project?.criteriaMd ?? 'No criteria yet. Add them under Setup, in your project.'}
+        </pre>
+      )}
       <PaperCard card={current} rqs={rqs} onToggle={(rq) => toggle(rqs.indexOf(rq))} />
       {excluding ? (
         <div className="triage-actions" role="group" aria-label="Reason for excluding">
-          {REASONS.map((r, i) => (
+          {EXCLUDE_REASONS.map((r, i) => (
             <Button key={r} onClick={() => choose('exclude', r)}>
               <kbd>{i + 1}</kbd> {r}
             </Button>

@@ -1,12 +1,9 @@
-import { History } from '@strata/core'
 import { toast } from '../toasts/toasts'
 
-/** App-wide undo history. Features push reversible actions with history.execute. */
-export const history = new History()
-
+/** Undo and redo step the open vault's history in main, the only undo stack. */
 async function step(kind: 'undo' | 'redo') {
   try {
-    const label = await history[kind]()
+    const label = await window.strata.history[kind]()
     toast(label ? `${kind === 'undo' ? 'Undid' : 'Redid'}: ${label}` : `Nothing to ${kind}`)
   } catch (err) {
     toast(`Could not ${kind}: ${err instanceof Error ? err.message : String(err)}`)

@@ -9,10 +9,12 @@ import type {
 } from '@strata/core'
 
 /** Pure edits of the manifest. Each returns the next manifest; option merges/removals also say which paper values to migrate. */
-export type Migration = { dimensionId: string; from: string[]; to: string | null }
+export type Migration = { projectId: string; dimensionId: string; from: string[] | 'all'; to: string | null }
 export interface Change {
   manifest: VaultManifest
   migrations?: Migration[]
+  /** Research questions and projects deleted; papers drop their links and data for them. */
+  removed?: { rqs?: string[]; projects?: string[] }
   /** Id of the entity the change created, when there is one. */
   id?: string
 }
@@ -61,6 +63,17 @@ export const updateProject = (m: VaultManifest, id: string, patch: Partial<Proje
   manifest: { ...m, projects: m.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)) },
 })
 
+/** Deletes an archived project with its questions and dimensions; its papers stay in the library. */
+export const deleteProject = (m: VaultManifest, id: string): Change => ({
+  manifest: {
+    ...m,
+    projects: m.projects.filter((p) => p.id !== id),
+    researchQuestions: m.researchQuestions.filter((r) => r.projectId !== id),
+    dimensions: m.dimensions.filter((d) => d.projectId !== id),
+  },
+  removed: { projects: [id] },
+})
+
 // Research questions
 
 export function addRq(m: VaultManifest, projectId: string, text: string): Change {
@@ -102,6 +115,7 @@ export function moveRq(m: VaultManifest, id: string, delta: number): Change {
 
 export const deleteRq = (m: VaultManifest, id: string): Change => ({
   manifest: { ...m, researchQuestions: m.researchQuestions.filter((r) => r.id !== id) },
+  removed: { rqs: [id] },
 })
 
 // Dimensions
@@ -123,21 +137,30 @@ export function addDimension(
   return { manifest: { ...m, dimensions: [...m.dimensions, dim] }, id: dim.id }
 }
 
-export const updateDimension = (
+/** A type change clears the coded values, unless both types are choice types (option ids still fit). */
+export function updateDimension(
   m: VaultManifest,
   id: string,
   patch: Partial<Pick<Dimension, 'name' | 'description' | 'type' | 'colourByDefault'>>,
-): Change => ({
-  manifest: {
-    ...m,
-    dimensions: m.dimensions.map((d) => {
-      if (d.id !== id) return d
-      const next = { ...d, ...patch }
-      // Only choice types have options.
-      return CHOICE_TYPES.includes(next.type) ? next : { ...next, options: [] }
-    }),
-  },
-})
+): Change {
+  const old = m.dimensions.find((d) => d.id === id)!
+  const retyped =
+    patch.type !== undefined &&
+    patch.type !== old.type &&
+    !(CHOICE_TYPES.includes(patch.type) && CHOICE_TYPES.includes(old.type))
+  return {
+    manifest: {
+      ...m,
+      dimensions: m.dimensions.map((d) => {
+        if (d.id !== id) return d
+        const next = { ...d, ...patch }
+        // Only choice types have options.
+        return CHOICE_TYPES.includes(next.type) ? next : { ...next, options: [] }
+      }),
+    },
+    migrations: retyped ? [{ projectId: old.projectId, dimensionId: id, from: 'all', to: null }] : undefined,
+  }
+}
 
 /** Makes one dimension of the project the default colour-by (or none). */
 export function setColourBy(m: VaultManifest, projectId: string, id: string | null): Change {
@@ -162,6 +185,14 @@ export function moveDimension(m: VaultManifest, id: string, delta: number): Chan
 
 export const deleteDimension = (m: VaultManifest, id: string): Change => ({
   manifest: { ...m, dimensions: m.dimensions.filter((d) => d.id !== id) },
+  migrations: [
+    {
+      projectId: m.dimensions.find((d) => d.id === id)!.projectId,
+      dimensionId: id,
+      from: 'all',
+      to: null,
+    },
+  ],
 })
 
 // Options. Ids are stable: renaming only changes the label, so no paper value needs to move.
@@ -223,5 +254,12 @@ export const removeOption = (
   into: string | null = null,
 ): Change => ({
   manifest: editOptions(m, dimensionId, (o) => o.filter((x) => x.id !== id)),
-  migrations: [{ dimensionId, from: [id], to: into }],
+  migrations: [
+    {
+      projectId: m.dimensions.find((d) => d.id === dimensionId)!.projectId,
+      dimensionId,
+      from: [id],
+      to: into,
+    },
+  ],
 })

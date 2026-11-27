@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { VaultManifest } from '@strata/core'
 import { Button } from '@strata/ui'
-import { apply } from './apply'
+import { apply, confirmClear } from './apply'
 import { Field } from './Field'
 import { addRq, deleteRq, moveRq, rqsOf, updateRq } from './model'
 
@@ -72,7 +72,10 @@ export function RqEditor({ manifest, projectId }: { manifest: VaultManifest; pro
             </Button>
             <Button
               aria-label={`Delete ${rq.code}`}
-              onClick={() => void apply(deleteRq(manifest, rq.id), `Deleted ${rq.code}`)}
+              onClick={async () => {
+                if (await confirmClear(projectId, rq.code, (d) => d.rqs.some((l) => l.rq === rq.id)))
+                  await apply(deleteRq(manifest, rq.id), `Deleted ${rq.code}`)
+              }}
             >
               Delete
             </Button>

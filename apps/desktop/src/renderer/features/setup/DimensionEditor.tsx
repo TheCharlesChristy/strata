@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import type { Dimension, DimensionOption, DimensionType, VaultManifest } from '@strata/core'
+import type {
+  Dimension,
+  DimensionOption,
+  DimensionType,
+  PaperProjectData,
+  VaultManifest,
+} from '@strata/core'
 import { Button } from '@strata/ui'
-import { apply } from './apply'
+import { apply, confirmClear } from './apply'
 import { Field } from './Field'
 import {
   addDimension,
@@ -108,6 +114,16 @@ function DimensionCard({
 }: Props & { dim: Dimension; index: number; count: number }) {
   const [draft, setDraft] = useState('')
   const edit = (patch: Partial<Dimension>) => void apply(updateDimension(manifest, dim.id, patch))
+  const used = (data: PaperProjectData) => (data.values[dim.id]?.length ?? 0) > 0
+  const retype = async (type: DimensionType) => {
+    const change = updateDimension(manifest, dim.id, { type })
+    if (!change.migrations || (await confirmClear(dim.projectId, `${dim.name} values`, used)))
+      await apply(change)
+  }
+  const remove = async () => {
+    if (await confirmClear(dim.projectId, `${dim.name} values`, used))
+      await apply(deleteDimension(manifest, dim.id), `Deleted ${dim.name}`)
+  }
   return (
     <li className="setup-card">
       <div className="setup-row">
@@ -120,7 +136,7 @@ function DimensionCard({
         <select
           aria-label={`Type of ${dim.name}`}
           value={dim.type}
-          onChange={(e) => edit({ type: e.target.value as DimensionType })}
+          onChange={(e) => void retype(e.target.value as DimensionType)}
         >
           {Object.entries(TYPE_LABELS).map(([type, label]) => (
             <option key={type} value={type}>
@@ -144,7 +160,7 @@ function DimensionCard({
         </Button>
         <Button
           aria-label={`Delete ${dim.name}`}
-          onClick={() => void apply(deleteDimension(manifest, dim.id), `Deleted ${dim.name}`)}
+          onClick={() => void remove()}
         >
           Delete
         </Button>

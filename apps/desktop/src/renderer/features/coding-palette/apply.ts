@@ -1,8 +1,8 @@
 import { slugify, uniqueId, type EvidenceType } from '@strata/core'
-import { history } from '../../lib/history'
+import { mutate } from '../../lib/mutate'
 import type { CodeAction } from './items'
 
-/** Applies one action to a single paper through the vault commands (each is one entry in main's history). */
+/** Applies one action to a single paper through the vault commands . */
 async function applyTo(
   action: CodeAction,
   paperId: string,
@@ -33,14 +33,9 @@ async function addOption(dimensionId: string, label: string): Promise<string> {
   return id
 }
 
-const repeat = async (n: number, step: () => Promise<unknown>) => {
-  for (let i = 0; i < n; i++) await step()
-}
-
 /**
- * Codes every paper with the action as ONE undo step (undo/redo step main's history once per
- * paper). A new option stays in the codebook when undone; only the coding is reverted.
- * Returns the label shown in the confirmation toast.
+ * Codes every paper with the action as ONE undo step. A new option stays in the codebook when
+ * undone; only the coding is reverted. Returns the label shown in the confirmation toast.
  */
 export async function applyCoding(
   action: CodeAction,
@@ -49,22 +44,14 @@ export async function applyCoding(
   evidence: EvidenceType,
 ): Promise<string> {
   const label = `Coded ${paperIds.length} paper${paperIds.length === 1 ? '' : 's'}`
-  let first = true
-  let optionId = action.kind === 'value' ? action.option.id : ''
-  await history.execute({
-    label,
-    do: async () => {
-      if (!first) {
-        await repeat(paperIds.length, window.strata.history.redo)
-        return
-      }
-      first = false
-      if (action.kind === 'newValue') optionId = await addOption(action.dimension.id, action.label)
-      for (const id of paperIds) await applyTo(action, id, projectId, evidence, optionId)
-    },
-    undo: async () => {
-      await repeat(paperIds.length, window.strata.history.undo)
-    },
+  await mutate(label, async () => {
+    const optionId =
+      action.kind === 'value'
+        ? action.option.id
+        : action.kind === 'newValue'
+          ? await addOption(action.dimension.id, action.label)
+          : ''
+    for (const id of paperIds) await applyTo(action, id, projectId, evidence, optionId)
   })
   return label
 }

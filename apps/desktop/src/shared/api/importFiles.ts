@@ -1,4 +1,5 @@
 import type { ImportDecision, ImportProposal, ImportRef, ImportResult } from '@strata/core'
+import type { CitationStyle } from './settings'
 import type { Methods } from './util'
 
 /** A file the user dropped or chose: .pdf, .bib, .ris or .json (CSL-JSON). */
@@ -15,10 +16,13 @@ export interface ImportFilesApi {
   proposeRefs(refs: ImportRef[]): Promise<ImportProposal>
   /** Applies the confirmed decisions to a project as one undoable step; new papers land in its inbox. */
   apply(projectId: string, decisions: ImportDecision[]): Promise<ImportResult>
+  /** The papers as formatted references (one per line) in a citation style, or as BibTeX. */
+  format(ids: string[], style: CitationStyle | 'bibtex'): Promise<string>
 }
 
 export const importFilesMethods: Methods<ImportFilesApi> = {
   propose: true,
   proposeRefs: true,
   apply: true,
+  format: true,
 }

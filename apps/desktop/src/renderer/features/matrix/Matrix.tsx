@@ -1,11 +1,24 @@
-import { useMemo, useState } from 'react'
-import { axesOf, buildMatrix } from '@strata/core'
+import { useEffect, useMemo, useState } from 'react'
+import { axesOf, buildMatrix, formatTable, type ExportFormat, type MatrixData } from '@strata/core'
 import { EmptyState } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
+import { ExportControls } from '../../lib/ExportControls'
 import { navigate } from '../../shell/router'
 import { openPaper } from '../../stores/selection'
 import { useMatrixInput } from './useMatrixInput'
 import './matrix.css'
+
+const matrixText = (m: MatrixData, format: ExportFormat) =>
+  formatTable(
+    {
+      headers: ['', ...m.cols.map((c) => c.label)],
+      body: m.rows.map((r, ri) => [
+        r.label,
+        ...m.cols.map((_, ci) => String(m.cells[ri]![ci]!.length)),
+      ]),
+    },
+    format,
+  )
 
 export function MatrixLens() {
   const data = useMatrixInput()
@@ -19,6 +32,9 @@ export function MatrixLens() {
     () => (data ? buildMatrix(data.input, data.projectId, rowAxis, col) : null),
     [data, rowAxis, col],
   )
+
+  // A selected cell can outlive its data (undo, external edit): drop it when the matrix changes.
+  useEffect(() => setCell(null), [matrix])
 
   if (!data || !matrix || !data.input.papers.length)
     return (
@@ -54,13 +70,21 @@ export function MatrixLens() {
     </label>
   )
   const ids = cell ? matrix.cells[cell[0]]?.[cell[1]] : undefined
-  const papers = ids?.map((id) => data.input.papers.find((p) => p.id === id)!)
+  const row = cell && matrix.rows[cell[0]]
+  const col2 = cell && matrix.cols[cell[1]]
+  const papers =
+    row && col2 ? ids?.flatMap((id) => data.input.papers.find((p) => p.id === id) ?? []) : undefined
 
   return (
     <section className="matrix-lens">
       <div className="matrix-bar">
         {axisSelect('Rows', rowAxis, setRowAxis)}
         {axisSelect('Columns', col, setColAxis)}
+        <ExportControls
+          scope={`${matrix.rows.length}×${matrix.cols.length} counts`}
+          file="matrix"
+          output={(format) => matrixText(matrix, format)}
+        />
       </div>
       {!matrix.rows.length || !matrix.cols.length ? (
         <p className="matrix-note">
@@ -110,7 +134,7 @@ export function MatrixLens() {
       {papers ? (
         <div className="matrix-papers">
           <h2>
-            {matrix.rows[cell![0]]!.label} / {matrix.cols[cell![1]]!.label}
+            {row!.label} / {col2!.label}
           </h2>
           {papers.length ? (
             <ul>

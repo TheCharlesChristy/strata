@@ -4,7 +4,7 @@ import type { Paper } from '../../model/types'
 import { openTestVault, samplePaper } from '../../testing/fixture'
 import { applyImport } from './apply'
 import { parseAuthors } from './authors'
-import { bibliography, parseReferences } from './csl'
+import { bibliography, formatReferences, parseReferences } from './csl'
 import { findDuplicate, mergeMeta } from './dedupe'
 import { pdfMeta } from './pdf'
 import { planImport } from './plan'
@@ -244,5 +244,25 @@ describe('bibliography', () => {
       id: 'okafor2021graph',
       title: 'The Graph of Small Worlds',
     })
+  })
+})
+
+describe('formatReferences', () => {
+  const paper = {
+    id: 'doe2020',
+    title: 'Graphs of ideas',
+    authors: [{ family: 'Doe', given: 'Jane Q' }, { family: 'Roe', given: 'Rick' }],
+    year: 2020,
+    venue: 'Journal of Tests',
+    doi: '10.1/x',
+  } as Paper
+
+  it('formats each style', async () => {
+    expect(await formatReferences([paper], 'apa')).toBe(
+      'Doe, J. Q., & Roe, R. (2020). Graphs of ideas. Journal of Tests. https://doi.org/10.1/x',
+    )
+    expect(await formatReferences([paper], 'harvard')).toContain("Doe, J.Q. and Roe, R. (2020) 'Graphs of ideas'")
+    expect(await formatReferences([paper], 'vancouver')).toContain('Doe JQ, Roe R. Graphs of ideas.')
+    expect(await formatReferences([paper], 'bibtex')).toContain('doe2020')
   })
 })

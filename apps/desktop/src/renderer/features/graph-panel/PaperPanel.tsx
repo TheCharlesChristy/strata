@@ -4,6 +4,7 @@ import type { NodePanelProps } from '../../registries/nodePanels'
 import { useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { openPaper, useSelection } from '../../stores/selection'
+import { copyCitation } from '../../lib/citations'
 import { edit } from '../../lib/edit'
 import { setPaperStatus, STATUSES } from '../../lib/paperStatus'
 import { useFetched } from './fetched'
@@ -69,6 +70,7 @@ export function PaperPanel({ node }: NodePanelProps) {
         >
           Open paper
         </Button>
+        <Button onClick={() => void copyCitation(id)}>Copy citation</Button>
       </Header>
 
       <Section title="Research questions">

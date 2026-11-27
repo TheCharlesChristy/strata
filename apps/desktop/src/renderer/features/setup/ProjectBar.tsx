@@ -4,7 +4,7 @@ import { Button } from '@strata/ui'
 import { setProject } from '../../stores/selection'
 import { apply } from './apply'
 import { Field } from './Field'
-import { addProject, updateProject } from './model'
+import { addProject, deleteProject, updateProject } from './model'
 
 /** Switch between projects, create one, rename or archive the selected one. */
 export function ProjectBar({
@@ -60,9 +60,35 @@ export function ProjectBar({
               >
                 {current.archived ? 'Restore' : 'Archive'}
               </Button>
+              {current.archived && (
+                <Button
+                  onClick={async () => {
+                    if (
+                      window.confirm(
+                        `Delete ${current.title}? Its questions, dimensions and coding are removed. Papers stay in your library. You can undo right after.`,
+                      )
+                    ) {
+                      await apply(deleteProject(manifest, current.id), `Deleted ${current.title}`)
+                      setProject(null)
+                    }
+                  }}
+                >
+                  Delete
+                </Button>
+              )}
             </>
           )}
         </div>
+      )}
+      {current && (
+        <Field
+          multiline
+          optional
+          label="Inclusion and exclusion criteria"
+          placeholder="Inclusion and exclusion criteria, shown beside each paper while you triage"
+          value={current.criteriaMd ?? ''}
+          onCommit={(t) => void apply(updateProject(manifest, current.id, { criteriaMd: t || undefined }))}
+        />
       )}
       <form
         className="setup-row"

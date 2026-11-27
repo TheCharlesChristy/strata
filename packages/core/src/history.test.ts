@@ -25,6 +25,23 @@ describe('History', () => {
     expect(await new History().undo()).toBeNull()
   })
 
+  it('merges entries executed in a group into one step', async () => {
+    const h = new History()
+    const { state, add } = counter()
+    h.begin()
+    await h.execute(add('a', 1))
+    await h.execute(add('b', 10))
+    h.end('both')
+    expect(await h.undo()).toBe('both')
+    expect(state.n).toBe(0)
+    expect(await h.redo()).toBe('both')
+    expect(state.n).toBe(11)
+    h.begin()
+    h.end('empty')
+    await h.undo()
+    expect(h.canUndo).toBe(false)
+  })
+
   it('discards the redo branch on a new action and respects the limit', async () => {
     const h = new History(2)
     const { state, add } = counter()

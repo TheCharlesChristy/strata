@@ -1,19 +1,13 @@
-import { history } from './history'
-
 /**
- * Runs a vault mutation (an api call that main records in its own history) and registers it with
- * the app-wide undo stack, so Mod+Z / Mod+Shift+Z step main's history in lock step.
+ * Runs vault mutations as ONE undo step: main records every command made during `call` in its
+ * history and merges them under `label`, so Mod+Z / Mod+Shift+Z need no renderer-side stack.
  */
-export function mutate(label: string, call: () => Promise<unknown>): Promise<void> {
-  let first = true
-  return history.execute({
-    label,
-    do: async () => {
-      if (first) {
-        first = false
-        await call()
-      } else await window.strata.history.redo()
-    },
-    undo: async () => void (await window.strata.history.undo()),
-  })
+export async function mutate(label: string, call: () => Promise<unknown>): Promise<void> {
+  const { history } = window.strata
+  await history.begin()
+  try {
+    await call()
+  } finally {
+    await history.end(label)
+  }
 }

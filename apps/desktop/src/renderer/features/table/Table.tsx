@@ -10,26 +10,12 @@ import {
 } from '@strata/core'
 import { EmptyState } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
+import { ExportControls } from '../../lib/ExportControls'
 import { navigate } from '../../shell/router'
 import { openPaper, selectNodes, useSelection } from '../../stores/selection'
-import { toast } from '../../toasts/toasts'
 import { Cell } from './Cell'
 import { useTableData } from './useTableData'
 import './table.css'
-
-const FORMATS: { id: ExportFormat; label: string; ext: string; mime: string }[] = [
-  { id: 'markdown', label: 'Markdown', ext: 'md', mime: 'text/markdown' },
-  { id: 'latex', label: 'LaTeX', ext: 'tex', mime: 'application/x-tex' },
-  { id: 'csv', label: 'CSV', ext: 'csv', mime: 'text/csv' },
-]
-
-function download(name: string, text: string, mime: string) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([text], { type: mime }))
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(a.href)
-}
 
 export function TableLens() {
   const data = useTableData()
@@ -38,7 +24,6 @@ export function TableLens() {
   const [statuses, setStatuses] = useState<string[]>([])
   const [sort, setSort] = useState({ key: 'title', dir: 'asc' as 'asc' | 'desc' })
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
-  const [format, setFormat] = useState<ExportFormat>('markdown')
 
   const table = data?.table
   const rows = useMemo(
@@ -65,8 +50,7 @@ export function TableLens() {
 
   const picked = rows.filter((r) => checked.has(r.id))
   const exported = picked.length ? picked : rows
-  const fmt = FORMATS.find((f) => f.id === format)!
-  const output = () => formatTable(textTable(table, exported), format)
+  const output = (format: ExportFormat) => formatTable(textTable(table, exported), format)
   const scope = picked.length ? `${picked.length} selected` : `${rows.length} shown`
 
   const header = (key: string, label: string) => (
@@ -120,33 +104,7 @@ export function TableLens() {
           </button>
         ))}
         <span className="table-spacer" />
-        <label>
-          Export {scope}
-          <select value={format} onChange={(e) => setFormat(e.target.value as ExportFormat)}>
-            {FORMATS.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          className="btn"
-          onClick={() =>
-            void navigator.clipboard.writeText(output()).then(() => toast('Copied to clipboard'))
-          }
-        >
-          Copy
-        </button>
-        <button
-          className="btn"
-          onClick={() => {
-            download(`papers.${fmt.ext}`, output(), fmt.mime)
-            toast(`Exported ${exported.length} papers as ${fmt.label}`)
-          }}
-        >
-          Save
-        </button>
+        <ExportControls scope={scope} file="papers" output={output} />
       </div>
       <div className="table-scroll">
         <table>
