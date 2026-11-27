@@ -18,6 +18,7 @@ export const PAPER_COMMANDS = [
   'clearValue',
   'setTriage',
   'archivePaper',
+  'setNotes',
 ] as const
 
 export type PapersApi = CommandsOf<typeof PAPER_COMMANDS> & {

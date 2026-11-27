@@ -5,8 +5,8 @@ import { createRegistry } from '../lib/registry'
 export interface SlotProps {
   /** Reader side panel for the open paper. Host: reader route. */
   'reader.panel': { paperId: string }
-  /** Built-in browser pane. Host: reader route. */
-  'reader.webview': { paperId: string; url: string }
+  /** Built-in browser pane. Host: reader route, which reopens the paper as a PDF after `onSaved`. */
+  'reader.webview': { paperId: string; url: string; onSaved: () => void }
   /** Bottom-centre of the graph (inbox pill/tray). Host: graph route. */
   'graph.bottom': Record<never, never>
   /** Dialogs and overlays mounted once for the whole app. Host: GlobalUi. */

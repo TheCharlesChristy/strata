@@ -31,6 +31,7 @@ export {
 } from './graph/build'
 export { nid } from './graph/edges'
 export type { GhostPaper, GraphData, GraphNode, NodeKind } from './graph/types'
+export * from './highlights'
 export { createCommands, type Commands } from './commands'
 export * from './import/net'
 export * from './import/files'

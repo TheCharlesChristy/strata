@@ -42,6 +42,15 @@ describe('commands', () => {
     expect((await paper()).projects.p1!.status).toBe('read')
   })
 
+  it('saves notes without adding an undo step', async () => {
+    const { cmd, history, paper, vault, id } = await setup()
+    await cmd.setNotes(id, '# Notes\nuseful')
+    expect((await paper()).notes).toBe('# Notes\nuseful')
+    await history.undo() // steps back over addPaper, not the notes
+    expect(await vault.read('paper', id)).toBeNull()
+    await expect(cmd.setNotes('nope', 'x')).rejects.toThrow('No paper')
+  })
+
   it('links, re-weights and unlinks RQs', async () => {
     const { cmd, history, paper, id } = await setup()
     await cmd.linkRq(id, 'p1', 'rq1', 'low')
