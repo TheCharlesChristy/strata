@@ -1,13 +1,19 @@
 import { watch } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, basename } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import type { VaultFs } from '@strata/core'
 
 const isMissing = (err: unknown) => (err as NodeJS.ErrnoException).code === 'ENOENT'
 
 /** File access on a real folder (no watcher). Writes go to a temp file first, then rename over the target. */
 export function nodeFiles(root: string): Omit<VaultFs, 'watch'> {
-  const abs = (path: string) => join(root, path)
+  const abs = (path: string) => {
+    const full = resolve(root, path)
+    const rel = relative(root, full)
+    if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new Error(`Path leaves the vault: ${path}`)
+    return full
+  }
   return {
     async readText(path) {
       try {
@@ -19,9 +25,14 @@ export function nodeFiles(root: string): Omit<VaultFs, 'watch'> {
     },
     async writeText(path, text) {
       await mkdir(dirname(abs(path)), { recursive: true })
-      const tmp = join(dirname(abs(path)), `.${basename(path)}.tmp`)
-      await writeFile(tmp, text)
-      await rename(tmp, abs(path))
+      const tmp = resolve(dirname(abs(path)), `.${basename(path)}.${randomUUID()}.tmp`)
+      try {
+        await writeFile(tmp, text)
+        await rename(tmp, abs(path))
+      } catch (err) {
+        await rm(tmp, { force: true })
+        throw err
+      }
     },
     remove: (path) => rm(abs(path), { force: true }),
     async list(dir) {

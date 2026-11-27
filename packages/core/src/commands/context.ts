@@ -1,12 +1,13 @@
 import { slugify, uniqueId } from '../model/slug'
 import type { History } from '../history'
+import { applyChanges, diff } from './patch'
 import type { EntityKind, EntityMap, Vault } from '../vault/vault'
 
 export interface CommandContext {
   vault: Vault
   history: History
   now(): string
-  /** Loads an entity, applies `change` to a copy, and executes the swap as one undoable history entry. */
+  /** Applies `change` to a copy of an entity and executes the resulting field-level edit as one undoable history entry. */
   edit<K extends 'paper' | 'claim'>(
     kind: K,
     id: string,
@@ -31,11 +32,13 @@ export function createContext(vault: Vault, history: History, now: () => string)
       if (!before) throw new Error(`No ${kind} "${id}"`)
       const after = clone(before)
       change(after)
-      await history.execute({
-        label,
-        do: () => vault.write(kind, after),
-        undo: () => vault.write(kind, before),
-      })
+      // Only the touched fields are written, onto a fresh read, so later saves to the file survive undo and redo.
+      const changes = diff(before, after)
+      const apply = (side: 'old' | 'new') => async () => {
+        if (!(await vault.update(kind, id, (e) => applyChanges(e, changes, side))))
+          throw new Error(`No ${kind} "${id}"`)
+      }
+      await history.execute({ label, do: apply('new'), undo: apply('old') })
     },
     async freeId(kind, text) {
       return uniqueId(slugify(text, 40) || kind, new Set(await vault.ids(kind)))

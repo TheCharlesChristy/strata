@@ -142,7 +142,8 @@ export class Index {
         if (entity) this.insert(change.kind as EntityKind, entity, vault.manifest.dimensions)
       })
     } catch {
-      await this.recover(vault)
+      // A failed recovery must not poison the queue: later changes still get their own attempt.
+      await this.recover(vault).catch(() => undefined)
     }
   }
 

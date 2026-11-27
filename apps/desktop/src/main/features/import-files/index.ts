@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { applyImport, parseReferences, pdfMeta, planImport, type ImportRef } from '@strata/core'
 import type { Handlers } from '../../ipc'
 import type { StrataApi } from '../../../shared/api'
+import { removeAttachment, writeAttachment } from '../../attachments'
 import { session } from '../vault/session'
 import { watchBibliography } from './bibliography'
 
@@ -45,15 +44,21 @@ export const importFiles: StrataApi['importFiles'] = {
     return planImport(refs, await library())
   },
 
+  /** Dropped PDFs are stored with the import as one undo step; a paper's existing PDF is never replaced. */
   async apply(projectId, decisions) {
     const { vault, history, info } = session()
-    const result = await applyImport(vault, history, projectId, decisions)
-    const attachments = join(info.path, 'attachments')
-    await mkdir(attachments, { recursive: true })
-    for (const [i, { ref }] of decisions.entries()) {
-      const bytes = ref.pdf && stagedPdfs.get(ref.pdf)
-      if (bytes) await writeFile(join(attachments, `${result.ids[i]}.pdf`), bytes)
-    }
+    const pdfs = decisions.map(({ ref }) => (ref.pdf ? stagedPdfs.get(ref.pdf) : undefined))
+    const stored = new Set<string>()
+    const result = await applyImport(vault, history, projectId, decisions, undefined, {
+      async do(ids) {
+        for (const [i, bytes] of pdfs.entries())
+          if (bytes && (await writeAttachment(info.path, ids[i]!, bytes))) stored.add(ids[i]!)
+      },
+      async undo() {
+        for (const id of stored) await removeAttachment(info.path, id)
+        stored.clear()
+      },
+    })
     stagedPdfs = new Map()
     return result
   },

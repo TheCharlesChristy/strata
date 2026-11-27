@@ -1,3 +1,4 @@
+import { applyChanges, diff } from '../../commands/patch'
 import type { History } from '../../history'
 import { makeCitekey } from '../../model/citekey'
 import type { Paper, PaperProjectData } from '../../model/types'
@@ -34,6 +35,12 @@ function applyTags(
     paper.notes = paper.notes ? `${paper.notes}\n\n${line}` : line
 }
 
+/** A side effect that belongs to the same undo step as the import, e.g. storing dropped PDFs. */
+export interface ImportExtra {
+  do(ids: string[]): Promise<void>
+  undo(ids: string[]): Promise<void>
+}
+
 /**
  * Applies the confirmed decisions to the vault as ONE undoable step: new papers go to the
  * project's inbox (status to-read), merges keep the existing paper's id, notes and codings.
@@ -45,6 +52,7 @@ export async function applyImport(
   projectId: string,
   decisions: readonly ImportDecision[],
   now: () => string = () => new Date().toISOString(),
+  extra?: ImportExtra,
 ): Promise<ImportResult> {
   const rqs = vault.manifest.researchQuestions.filter((r) => r.projectId === projectId)
   const taken = new Set(await vault.ids('paper'))
@@ -81,14 +89,26 @@ export async function applyImport(
     ids.push(after.id)
   }
 
+  // Merged papers get field-level edits applied to a fresh read, so later saves survive undo and redo.
+  const run = (side: 'old' | 'new') => async () => {
+    for (const s of steps) {
+      if (!s.before) {
+        await (side === 'new' ? vault.write('paper', s.after) : vault.remove('paper', s.after.id))
+        continue
+      }
+      const changes = diff(s.before, s.after)
+      await vault.update('paper', s.after.id, (p) => applyChanges(p, changes, side))
+    }
+  }
   await history.execute({
     label: `Import ${steps.length} paper${steps.length === 1 ? '' : 's'}`,
     do: async () => {
-      for (const s of steps) await vault.write('paper', s.after)
+      await run('new')()
+      await extra?.do(ids)
     },
     undo: async () => {
-      for (const s of steps)
-        await (s.before ? vault.write('paper', s.before) : vault.remove('paper', s.after.id))
+      await extra?.undo(ids)
+      await run('old')()
     },
   })
   const added = steps.filter((s) => !s.before).length

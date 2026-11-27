@@ -1,6 +1,7 @@
 export { History, type HistoryEntry } from './history'
 export * from './model/types'
 export { makeCitekey } from './model/citekey'
+export { assertSafeId } from './model/safeId'
 export { slugify, uniqueId } from './model/slug'
 export {
   VAULT_DIRS,
@@ -37,3 +38,4 @@ export * from './import/net'
 export * from './import/files'
 export * from './expand'
 export * from './views'
+export { exportProjectData, type ProjectExportFormat } from './vault/export'

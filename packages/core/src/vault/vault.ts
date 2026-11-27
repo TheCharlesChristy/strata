@@ -1,4 +1,5 @@
 import type { Claim, Concept, Paper } from '../model/types'
+import { assertSafeId } from '../model/safeId'
 import {
   decodeClaim,
   decodeConcept,
@@ -40,7 +41,7 @@ export interface VaultChange {
 
 export type ChangeListener = (change: VaultChange) => void
 
-const pathOf = (kind: EntityKind, id: string) => `${CODECS[kind].dir}/${id}.md`
+const pathOf = (kind: EntityKind, id: string) => `${CODECS[kind].dir}/${assertSafeId(id)}.md`
 
 function classify(path: string): Pick<VaultChange, 'kind' | 'id'> | null {
   if (path === VAULT_FILE) return { kind: 'manifest', id: '' }
@@ -68,6 +69,8 @@ export class Vault {
   /** Last content we wrote per path (null = we deleted it), to recognise our own watcher echoes. */
   private readonly written = new Map<string, string | null>()
   private pending = new Set<string>()
+  /** Tail of the write queue per path: writes, removals and read-modify-writes of one file never overlap. */
+  private readonly queues = new Map<string, Promise<unknown>>()
   private stopWatching: () => void
 
   private constructor(
@@ -94,7 +97,7 @@ export class Vault {
   }
 
   async writeManifest(manifest: VaultManifest): Promise<void> {
-    await this.put(VAULT_FILE, JSON.stringify(manifest, null, 2))
+    await this.serial(VAULT_FILE, () => this.put(VAULT_FILE, JSON.stringify(manifest, null, 2)))
     this.current = manifest
     this.emit({ kind: 'manifest', id: '', op: 'upsert', origin: 'self' })
   }
@@ -104,17 +107,35 @@ export class Vault {
     return text === null ? null : CODECS[kind].decode(id, text)
   }
 
-  async write<K extends EntityKind>(kind: K, entity: EntityMap[K]): Promise<void> {
-    const codec = CODECS[kind] as Codec<EntityMap[K]>
-    await this.put(pathOf(kind, entity.id), codec.encode(entity))
-    this.emit({ kind, id: entity.id, op: 'upsert', origin: 'self' })
+  write<K extends EntityKind>(kind: K, entity: EntityMap[K]): Promise<void> {
+    return this.serial(pathOf(kind, entity.id), () => this.save(kind, entity))
   }
 
-  async remove(kind: EntityKind, id: string): Promise<void> {
+  /**
+   * Re-reads an entity and writes back what `change` made of it, as one step no other write to the
+   * same file can interleave with. Returns false when the entity does not exist.
+   */
+  update<K extends EntityKind>(
+    kind: K,
+    id: string,
+    change: (entity: EntityMap[K]) => void,
+  ): Promise<boolean> {
+    return this.serial(pathOf(kind, id), async () => {
+      const entity = await this.read(kind, id)
+      if (!entity) return false
+      change(entity)
+      await this.save(kind, entity)
+      return true
+    })
+  }
+
+  remove(kind: EntityKind, id: string): Promise<void> {
     const path = pathOf(kind, id)
-    this.written.set(path, null)
-    await this.fs.remove(path)
-    this.emit({ kind, id, op: 'remove', origin: 'self' })
+    return this.serial(path, async () => {
+      this.written.set(path, null)
+      await this.fs.remove(path)
+      this.emit({ kind, id, op: 'remove', origin: 'self' })
+    })
   }
 
   /** Ids of every file of a kind, e.g. to know which citekeys are taken. */
@@ -170,6 +191,20 @@ export class Vault {
   close(): void {
     this.stopWatching()
     this.listeners.clear()
+  }
+
+  private async save<K extends EntityKind>(kind: K, entity: EntityMap[K]): Promise<void> {
+    const codec = CODECS[kind] as Codec<EntityMap[K]>
+    await this.put(pathOf(kind, entity.id), codec.encode(entity))
+    this.emit({ kind, id: entity.id, op: 'upsert', origin: 'self' })
+  }
+
+  private serial<T>(path: string, task: () => Promise<T>): Promise<T> {
+    const run = (this.queues.get(path) ?? Promise.resolve()).then(task)
+    const tail = run.catch(() => undefined)
+    this.queues.set(path, tail)
+    void tail.then(() => this.queues.get(path) === tail && this.queues.delete(path))
+    return run
   }
 
   private async put(path: string, text: string): Promise<void> {
