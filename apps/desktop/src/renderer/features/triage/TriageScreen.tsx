@@ -116,17 +116,19 @@ export function TriageScreen() {
           {done} of {total} triaged
         </span>
         <progress value={done} max={total} aria-label="Triage progress" />
-        {project?.criteriaMd && (
-          <button
-            className="triage-link"
-            aria-expanded={criteria}
-            onClick={() => setCriteria(!criteria)}
-          >
-            Criteria
-          </button>
-        )}
+        <button
+          className="triage-link"
+          aria-expanded={criteria}
+          onClick={() => setCriteria(!criteria)}
+        >
+          Criteria
+        </button>
       </header>
-      {criteria && <pre className="triage-criteria">{project?.criteriaMd}</pre>}
+      {criteria && (
+        <pre className="triage-criteria">
+          {project?.criteriaMd ?? 'No criteria yet. Add them under Setup, in your project.'}
+        </pre>
+      )}
       <PaperCard card={current} rqs={rqs} onToggle={(rq) => toggle(rqs.indexOf(rq))} />
       {excluding ? (
         <div className="triage-actions" role="group" aria-label="Reason for excluding">
