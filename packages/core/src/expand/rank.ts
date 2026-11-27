@@ -1,27 +1,16 @@
-import type { Author, Edge, Paper } from '../model/types'
+import type { Edge, Paper } from '../model/types'
+import type { RelatedWork } from '../import/net/types'
 import type { GhostPaper, GraphData } from '../graph/types'
 
 export type Direction = 'references' | 'citedBy'
-
-/** A work found on OpenAlex, with the works it cites. */
-export interface RelatedWork {
-  openalexId: string
-  doi?: string
-  title: string
-  authors: Author[]
-  year?: number
-  venue?: string
-  references: string[]
-}
 
 type LibraryPaper = Pick<Paper, 'id' | 'title' | 'openalexId' | 'doi'>
 
 /** At most this many suggestions per expansion. */
 export const MAX_GHOSTS = 12
 
-export const shortOpenalexId = (id: string): string =>
-  id.replace(/^https?:\/\/openalex\.org\//i, '')
-export const shortDoi = (doi: string): string =>
+const shortOpenalexId = (id: string): string => id.replace(/^https?:\/\/openalex\.org\//i, '')
+const shortDoi = (doi: string): string =>
   doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').toLowerCase()
 
 /**

@@ -1,4 +1,4 @@
-import type { Paper } from '../../model/types'
+import type { Author, Paper } from '../../model/types'
 
 /** The slice of a fetch Response we use; core has no DOM lib, so the host adapts the real fetch. */
 export interface NetResponse {
@@ -48,8 +48,10 @@ export interface RelatedWork {
   title: string
   year?: number
   doi?: string
-  authors: string[]
+  authors: Author[]
   venue?: string
+  /** OpenAlex ids of the works it cites; ranking counts overlap with the library. */
+  references: string[]
 }
 
 /** Where an open-access PDF can be downloaded from. */

@@ -2,7 +2,7 @@ import type { Http } from './http'
 import { ok, type NetResult, type PaperMeta, type RelatedWork } from './types'
 
 const API = 'https://api.openalex.org'
-const LIST_FIELDS = 'id,doi,title,publication_year,authorships,primary_location'
+const LIST_FIELDS = 'id,doi,title,publication_year,authorships,primary_location,referenced_works'
 /** References are fetched in one request; the rest are left out rather than paging for them. */
 const MAX_REFERENCES = 50
 const MAX_CITED_BY = 25
@@ -58,17 +58,19 @@ function toRelated(w: OpenAlexWork): RelatedWork {
     year: w.publication_year ?? undefined,
     doi: shortDoi(w.doi),
     authors: (w.authorships ?? []).flatMap((a) =>
-      a.author?.display_name ? [a.author.display_name] : [],
+      a.author?.display_name ? [nameParts(a.author.display_name)] : [],
     ),
     venue: w.primary_location?.source?.display_name ?? undefined,
+    references: (w.referenced_works ?? []).map(shortId),
   }
 }
 
 export interface OpenAlex {
   /** `ref` is a work id ("W123") or "doi:10.x/y". */
   work(ref: string): Promise<NetResult<OpenAlexWork>>
-  references(id: string): Promise<NetResult<RelatedWork[]>>
-  citedBy(id: string): Promise<NetResult<RelatedWork[]>>
+  /** `ref` is a work id ("W123") or "doi:10.x/y". */
+  references(ref: string): Promise<NetResult<RelatedWork[]>>
+  citedBy(ref: string): Promise<NetResult<RelatedWork[]>>
 }
 
 export function createOpenAlex(http: Http, email: () => string): OpenAlex {
@@ -86,9 +88,9 @@ export function createOpenAlex(http: Http, email: () => string): OpenAlex {
     http.getJson<OpenAlexWork>(url(`works/${encodeURI(ref)}`, ''))
   return {
     work,
-    async references(id) {
+    async references(ref) {
       const res = await http.getJson<{ referenced_works?: string[] }>(
-        url(`works/${id}`, 'select=referenced_works'),
+        url(`works/${encodeURI(ref)}`, 'select=referenced_works'),
       )
       if (!res.ok) return res
       const ids = (res.value.referenced_works ?? []).slice(0, MAX_REFERENCES).map(shortId)
@@ -96,6 +98,11 @@ export function createOpenAlex(http: Http, email: () => string): OpenAlex {
         ? list(`filter=openalex:${ids.join('|')}&per-page=${MAX_REFERENCES}`)
         : ok([])
     },
-    citedBy: (id) => list(`filter=cites:${id}&sort=cited_by_count:desc&per-page=${MAX_CITED_BY}`),
+    async citedBy(ref) {
+      const self = await http.getJson<{ id: string }>(url(`works/${encodeURI(ref)}`, 'select=id'))
+      if (!self.ok) return self
+      const id = shortId(self.value.id)
+      return list(`filter=cites:${id}&sort=cited_by_count:desc&per-page=${MAX_CITED_BY}`)
+    },
   }
 }

@@ -1,17 +1,11 @@
-import { fetchRelated, rankRelated, type RelatedWork } from '@strata/core'
+import { rankRelated, type RelatedWork } from '@strata/core'
 import type { Handlers } from '../../ipc'
-import type { Settings, StrataApi } from '../../../shared/api'
-import { readJson } from '../../jsonStore'
+import type { StrataApi } from '../../../shared/api'
+import { net, refreshEmail } from '../import-net/net'
 import { session } from '../vault/session'
 
 /** Suggestions of the latest expansions, so "add to inbox" needs only an id. */
 const found = new Map<string, RelatedWork>()
-
-async function fetchJson(url: string): Promise<unknown> {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`OpenAlex answered ${res.status}`)
-  return res.json()
-}
 
 export const ghosts: StrataApi['ghosts'] = {
   async expand(projectId, paperId, direction) {
@@ -22,8 +16,15 @@ export const ghosts: StrataApi['ghosts'] = {
       .filter((p) => p.projects[projectId] && !p.projects[projectId].archived)
     const source = library.find((p) => p.id === paperId)
     if (!source) throw new Error(`No paper "${paperId}" in this project`)
-    const { contactEmail } = await readJson<Partial<Settings>>('settings.json', {})
-    const works = await fetchRelated(fetchJson, contactEmail ?? '', source, direction)
+    const ref = source.openalexId ?? (source.doi && `doi:${source.doi}`)
+    if (!ref)
+      throw new Error(
+        'This paper has no DOI or OpenAlex id yet, so its citations cannot be looked up',
+      )
+    await refreshEmail()
+    const res = await net[direction](ref)
+    if (!res.ok) throw new Error(res.error.message)
+    const works = res.value
     for (const w of works) found.set(w.openalexId, w)
     return rankRelated(works, library, source, direction)
   },

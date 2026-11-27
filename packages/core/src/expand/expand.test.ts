@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { fetchRelated, ghostLayer, rankRelated, type RelatedWork } from './index'
+import type { RelatedWork } from '../import/net/types'
+import { ghostLayer, rankRelated } from './index'
 
 const library = [
   {
@@ -62,54 +63,5 @@ describe('ghostLayer', () => {
       target: 'paper:a',
     })
     expect(refs.edges.every((e) => e.status === 'suggested')).toBe(true)
-  })
-})
-
-describe('fetchRelated', () => {
-  const calls: string[] = []
-  const fake = async (url: string) => {
-    calls.push(url)
-    if (url.includes('/works/'))
-      return { id: 'https://openalex.org/W1', referenced_works: ['https://openalex.org/W7'] }
-    return {
-      results: [
-        {
-          id: 'https://openalex.org/W7',
-          doi: 'https://doi.org/10.1/X',
-          title: 'Seven',
-          publication_year: 2015,
-          authorships: [{ author: { display_name: 'Ada Q. Fictional' } }],
-          primary_location: { source: { display_name: 'Journal of Tests' } },
-          referenced_works: ['https://openalex.org/W2'],
-        },
-      ],
-    }
-  }
-
-  it('looks up references in two requests and maps the fields', async () => {
-    const [w] = await fetchRelated(fake, 'me@example.test', { doi: '10.1/A' }, 'references')
-    expect(w).toEqual({
-      openalexId: 'W7',
-      doi: '10.1/x',
-      title: 'Seven',
-      authors: [{ family: 'Fictional', given: 'Ada Q.' }],
-      year: 2015,
-      venue: 'Journal of Tests',
-      references: ['W2'],
-    })
-    expect(calls[0]).toContain('/works/doi%3Ahttps%3A%2F%2Fdoi.org%2F10.1%2Fa')
-    expect(calls[0]).toContain('mailto=me%40example.test')
-    expect(calls[1]).toContain('filter=openalex%3AW7')
-  })
-
-  it('looks up citing works and omits mailto when no email is set', async () => {
-    calls.length = 0
-    await fetchRelated(fake, '', { openalexId: 'W1' }, 'citedBy')
-    expect(calls[1]).toContain('filter=cites%3AW1')
-    expect(calls.join()).not.toContain('mailto')
-  })
-
-  it('explains a paper without identifiers', async () => {
-    await expect(fetchRelated(fake, '', {}, 'citedBy')).rejects.toThrow('no DOI')
   })
 })

@@ -130,6 +130,7 @@ describe('related works', () => {
     const { env, calls } = fakeEnv({
       'filter=': { body: openalexList },
       'select=referenced_works': { body: openalexWork },
+      'W100?select=id': { body: openalexWork },
     })
     const net = createNetImporter(env, () => '')
     const refs = await net.references('W100')
@@ -141,7 +142,7 @@ describe('related works', () => {
           title: 'Marsh Accretion Revisited',
           year: 2019,
           doi: '10.9999/marsh.2019.7',
-          authors: ['Ines Varga'],
+          authors: [{ family: 'Varga', given: 'Ines' }],
         },
       ],
     })

@@ -1,19 +1,11 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createNetImporter, netFail, netOk, type LibraryPaper, type PaperPatch } from '@strata/core'
+import { netFail, netOk, type LibraryPaper, type PaperPatch } from '@strata/core'
 import type { StrataApi } from '../../../shared/api'
 import type { PdfProgress } from '../../../shared/api/importNet'
 import type { Handlers } from '../../ipc'
-import { readJson } from '../../jsonStore'
 import { session } from '../vault/session'
-import { nodeNetEnv } from './env'
-
-/** Contact email is read from settings.json per request so a change in Settings applies at once. */
-let contactEmail = ''
-const net = createNetImporter(nodeNetEnv, () => contactEmail)
-const refreshEmail = async () =>
-  void (contactEmail =
-    (await readJson<{ contactEmail?: string }>('settings.json', {})).contactEmail?.trim() ?? '')
+import { net, refreshEmail } from './net'
 
 const downloads = new Map<string, PdfProgress>()
 

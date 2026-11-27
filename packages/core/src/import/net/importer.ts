@@ -37,10 +37,10 @@ const TRANSIENT = new Set(['offline', 'timeout', 'rate-limited'])
 export interface NetImporter {
   /** DOI, arXiv id/URL or OpenAlex id/URL -> metadata ready for addPaper. */
   resolve(input: string): Promise<NetResult<PaperMeta>>
-  /** Works this one cites (for "expand node" ghosts). */
-  references(openalexId: string): Promise<NetResult<RelatedWork[]>>
+  /** Works this one cites (for "expand node" ghosts); `ref` is a work id ("W123") or "doi:10.x/y". */
+  references(ref: string): Promise<NetResult<RelatedWork[]>>
   /** Works citing this one, most cited first. */
-  citedBy(openalexId: string): Promise<NetResult<RelatedWork[]>>
+  citedBy(ref: string): Promise<NetResult<RelatedWork[]>>
   findPdf(paper: PdfTarget): Promise<NetResult<PdfSource>>
   downloadPdf(
     url: string,
