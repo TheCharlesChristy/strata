@@ -1,6 +1,7 @@
 import type { Axis, Dimension, PaperStatus, TableRow } from '@strata/core'
 import { cellText } from '@strata/core'
 import { mutate } from '../../lib/mutate'
+import { setPaperStatus } from '../../lib/paperStatus'
 
 interface Props {
   row: TableRow
@@ -27,11 +28,7 @@ export function Cell({ row, axis, dim, projectId }: Props) {
         className="cell-input"
         aria-label={label}
         value={keys[0]}
-        onChange={(e) =>
-          void mutate(`Mark as ${e.target.selectedOptions[0]!.text}`, () =>
-            api().setStatus(row.id, projectId, e.target.value as PaperStatus),
-          )
-        }
+        onChange={(e) => void setPaperStatus(row.id, projectId, e.target.value as PaperStatus)}
       >
         {axis.buckets.map((b) => (
           <option key={b.id} value={b.id}>
