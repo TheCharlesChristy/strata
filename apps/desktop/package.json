@@ -1,7 +1,7 @@
 {
   "name": "@strata/desktop",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -12,7 +12,9 @@
     "smoke": "electron-vite build && electron . --smoke",
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
     "test": "vitest run --passWithNoTests",
-    "e2e": "electron-vite build && playwright test"
+    "e2e": "electron-vite build && playwright test",
+    "dist": "electron-vite build && electron-builder --publish never",
+    "dist:linux": "electron-vite build && electron-builder --linux --publish never"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -37,7 +39,11 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.0",
     "electron": "latest",
+    "electron-builder": "^26.18.0",
     "electron-vite": "latest",
     "vite": "^6.0.0"
-  }
+  },
+  "description": "Graph-first desktop app for literature research",
+  "homepage": "https://github.com/TheCharlesChristy/strata",
+  "license": "MIT"
 }

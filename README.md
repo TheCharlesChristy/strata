@@ -34,7 +34,20 @@ claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vau
 
 Claude can then list and read papers (including PDF text), save a summary (kept apart from your notes) and suggest dimension values, which wait in the paper panel for you to accept. It runs locally over stdio only while Claude uses it.
 
-**Packaging:** no installer is configured yet. `pnpm build` produces the app bundle; the ADR names electron-builder or Electron Forge for installers, which is the next step (add it to `apps/desktop`, then run it after `pnpm build`).
+## Installing on Ubuntu
+
+Download the packages from a GitHub release, or from the **Release** workflow run in the Actions tab (artifact `strata-linux`). The `.deb` is recommended: it adds Strata to the app grid with its icon and puts `strata` on the PATH.
+
+```sh
+sudo apt install ./Strata-0.1.0-amd64.deb   # install
+sudo apt remove strata                       # uninstall
+```
+
+The `.AppImage` runs without installing (`chmod +x Strata-*.AppImage`, then run it). On Ubuntu 22.04 and later it needs `libfuse2` (`libfuse2t64` on 24.04). On 24.04 it may also stop with a sandbox error, because AppArmor limits unprivileged user namespaces; use the `.deb` there.
+
+The installed app keeps its settings in `~/.config/Strata`, apart from `pnpm dev` (`~/.config/@strata/desktop`).
+
+**Building packages:** `pnpm --filter @strata/desktop dist:linux` writes the `.deb` and `.AppImage` to `apps/desktop/release/` (electron-builder; config in `apps/desktop/electron-builder.yml`). **Releasing:** bump `version` in `apps/desktop/package.json`, then push a matching tag (`git tag v0.1.0 && git push origin v0.1.0`). `.github/workflows/release.yml` builds the packages and publishes a GitHub release. To add macOS or Windows, add an entry to that workflow's matrix and a `mac:` or `win:` block to `electron-builder.yml`.
 
 ## What works
 
