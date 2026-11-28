@@ -5,6 +5,8 @@ import { useCommands } from '../../commands/registry'
 import { setVault, useVault } from '../../lib/vault'
 import { useManifest } from '../../stores/manifest'
 import { toast } from '../../toasts/toasts'
+import { AiSettings } from './AiSettings'
+import { ConnectorSettings } from './ConnectorSettings'
 
 const looksLikeEmail = (s: string) => s === '' || /^\S+@\S+\.\S+$/.test(s)
 
@@ -161,13 +163,8 @@ export function SettingsView() {
         <small>A dark theme may come later.</small>
       </div>
 
-      <div className="settings-section settings-ai">
-        <h2>AI — coming later</h2>
-        <small>
-          Strata works fully without AI. If suggestions arrive, they will be optional, show their
-          reasoning and need your confirmation. Nothing here is active and nothing is sent anywhere.
-        </small>
-      </div>
+      <ConnectorSettings />
+      <AiSettings />
     </section>
   )
 }

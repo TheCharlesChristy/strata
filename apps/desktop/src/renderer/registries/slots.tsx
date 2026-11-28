@@ -7,6 +7,8 @@ export interface SlotProps {
   'reader.panel': { paperId: string }
   /** Built-in browser pane. Host: reader route, which reopens the paper as a PDF after `onSaved`. */
   'reader.webview': { paperId: string; url: string; onSaved: () => void }
+  /** Extra sections of a paper's side panel, after its coding. Host: graph-panel PaperPanel. */
+  'paper.panel': { paperId: string; projectId: string | null }
   /** Bottom-centre of the graph (inbox pill/tray). Host: graph route. */
   'graph.bottom': Record<never, never>
   /** Dialogs and overlays mounted once for the whole app. Host: GlobalUi. */
