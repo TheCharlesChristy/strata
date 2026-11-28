@@ -65,6 +65,27 @@ export interface DimensionValue extends Evidence {
   source?: 'ai'
 }
 
+/**
+ * A dimension value suggested by AI (Strata's own Claude calls, or Claude through the MCP
+ * connector). Stored on the paper until the user accepts or dismisses it; never a value by itself.
+ */
+export interface AiSuggestion {
+  projectId: string
+  dimensionId: string
+  /** Option id for choice dimensions, otherwise the literal value. */
+  value: string | number | boolean
+  /** Human-readable value (option label, or the value itself). */
+  label: string
+  /** Short passage from the paper that supports the value. */
+  quote: string
+  page?: number
+  /** One sentence on why this value fits. */
+  reason: string
+  /** Who suggested it, e.g. a model id or "Claude (connector)". */
+  model: string
+  createdAt: string
+}
+
 /** An AI-written summary of a paper; kept apart from the user's own notes and never merged in. */
 export interface AiSummary {
   text: string
@@ -114,6 +135,8 @@ export interface Paper {
   projects: Record<string, PaperProjectData>
   /** AI-written summary, if one was generated; separate from `notes`. */
   aiSummary?: AiSummary
+  /** AI-suggested dimension values waiting for the user to accept or dismiss them. */
+  aiSuggestions?: AiSuggestion[]
   /** Free-form markdown notes (the file body). */
   notes: string
 }

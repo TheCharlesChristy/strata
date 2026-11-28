@@ -1,14 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { describe, expect, it } from 'vitest'
-import type { Dimension, Paper } from '@strata/core'
+import { checkSuggestions, openDimensions, type Dimension, type Paper } from '@strata/core'
 import { extract, summarise } from './claude'
-import {
-  openDimensions,
-  paperBlocks,
-  suggestTask,
-  SuggestionsSchema,
-  toSuggestions,
-} from './prompts'
+import { paperBlocks, suggestTask, SuggestionsSchema } from './prompts'
 
 // Everything here is fictional; no request leaves the test (fetch is replaced).
 const paper: Paper = {
@@ -88,29 +82,27 @@ describe('prompts', () => {
   })
 
   it('keeps only suggestions that fit their dimension', () => {
-    const out = toSuggestions(
-      {
-        suggestions: [
-          {
-            dimensionId: 'method',
-            value: 'Interview study',
-            quote: 'We interview twelve archivists',
-            page: 1,
-            reason: 'Interviews.',
-          },
-          { dimensionId: 'method', value: 'case', quote: 'second pick', page: null, reason: 'x' },
-          {
-            dimensionId: 'n',
-            value: '12',
-            quote: 'twelve archivists',
-            page: null,
-            reason: 'Count.',
-          },
-          { dimensionId: 'n', value: 'twelve', quote: 'x', page: null, reason: 'x' },
-          { dimensionId: 'unknown', value: 'x', quote: 'x', page: null, reason: 'x' },
-          { dimensionId: 'method', value: 'survey', quote: 'x', page: null, reason: 'x' },
-        ],
-      },
+    const out = checkSuggestions(
+      [
+        {
+          dimensionId: 'method',
+          value: 'Interview study',
+          quote: 'We interview twelve archivists',
+          page: 1,
+          reason: 'Interviews.',
+        },
+        { dimensionId: 'method', value: 'case', quote: 'second pick', page: null, reason: 'x' },
+        {
+          dimensionId: 'n',
+          value: '12',
+          quote: 'twelve archivists',
+          page: null,
+          reason: 'Count.',
+        },
+        { dimensionId: 'n', value: 'twelve', quote: 'x', page: null, reason: 'x' },
+        { dimensionId: 'unknown', value: 'x', quote: 'x', page: null, reason: 'x' },
+        { dimensionId: 'method', value: 'survey', quote: 'x', page: null, reason: 'x' },
+      ],
       openDimensions(paper, 'p1', dims),
     )
     expect(out).toEqual([

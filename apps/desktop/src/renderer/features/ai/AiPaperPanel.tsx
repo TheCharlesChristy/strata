@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Paper } from '@strata/core'
+import { suggestionKey, type AiSuggestion, type Paper } from '@strata/core'
 import { Button } from '@strata/ui'
-import { AI_MODELS, type AiStatus, type ValueSuggestion } from '@shared/api/ai'
+import { AI_MODELS, type AiStatus } from '@shared/api/ai'
 import type { SlotProps } from '../../registries/slots'
 import { navigate } from '../../shell/router'
 import { edit } from '../../lib/edit'
@@ -12,8 +12,10 @@ import { toast } from '../../toasts/toasts'
 const modelName = (id: string) => AI_MODELS.find((m) => m.id === id)?.label ?? id
 
 /**
- * Claude in the paper panel: a summary kept apart from the user's notes, and suggested dimension
- * values that each wait for Accept. Hidden entirely while AI is off.
+ * AI in the paper panel: a summary kept apart from the user's notes, and suggested dimension values
+ * that each wait for Accept. Both can come from Strata's own Claude calls (API key) or from Claude
+ * Desktop / Claude Code through the Strata connector, so the section shows whenever there is AI
+ * content, and the buttons only when Strata's own Claude calls are set up.
  */
 export function AiPaperPanel({ paperId, projectId }: SlotProps['paper.panel']) {
   const revision = useRevision()
@@ -21,61 +23,43 @@ export function AiPaperPanel({ paperId, projectId }: SlotProps['paper.panel']) {
   const [status, setStatus] = useState<AiStatus | null>(null)
   const [paper, setPaper] = useState<Paper | null>(null)
   const [working, setWorking] = useState<'summary' | 'values' | null>(null)
-  const [suggestions, setSuggestions] = useState<ValueSuggestion[] | null>(null)
 
   useEffect(() => void window.strata.ai.status().then(setStatus), [])
   useEffect(() => void window.strata.papers.get(paperId).then(setPaper), [paperId, revision])
-  useEffect(() => setSuggestions(null), [paperId])
 
-  if (!status?.enabled) return null
-  if (!status.hasKey)
-    return (
-      <section className="gp-section ai-panel">
-        <h3>Claude</h3>
-        <p className="ai-hint">
-          Add your Anthropic API key in{' '}
-          <button onClick={() => navigate('settings')}>Settings</button> to summarise papers and get
-          suggested values.
-        </p>
-      </section>
-    )
+  const summary = paper?.aiSummary
+  const pending = (paper?.aiSuggestions ?? []).filter((s) => s.projectId === projectId)
+  const canCall = Boolean(status?.enabled && status.hasKey)
+  if (!status || (!status.enabled && !summary && !pending.length)) return null
 
-  const summarise = async () => {
-    setWorking('summary')
-    const r = await window.strata.ai
-      .summarise(paperId)
-      .catch((e: Error) => ({ ok: false as const, message: e.message }))
+  const run = async (kind: 'summary' | 'values') => {
+    setWorking(kind)
+    const r = await (
+      kind === 'summary'
+        ? window.strata.ai.summarise(paperId)
+        : window.strata.ai.suggestValues(paperId, projectId!)
+    ).catch((e: Error) => ({ ok: false as const, message: e.message }))
     setWorking(null)
     if (!r.ok) toast(r.message)
+    else if (kind === 'values' && r.value === 0)
+      toast('Claude found nothing it could support with a quote')
   }
-  const suggest = async () => {
-    if (!projectId) return
-    setWorking('values')
-    const r = await window.strata.ai
-      .suggestValues(paperId, projectId)
-      .catch((e: Error) => ({ ok: false as const, message: e.message }))
-    setWorking(null)
-    if (!r.ok) return toast(r.message)
-    setSuggestions(r.value)
-    if (!r.value.length) toast('Claude found nothing it could support with a quote')
-  }
-  const accept = async (s: ValueSuggestion) => {
-    if (!projectId) return
+  const accept = async (s: AiSuggestion) => {
     const name = dimensions.find((d) => d.id === s.dimensionId)?.name ?? 'value'
-    await edit(`Set ${name} to ${s.label}`, () =>
-      window.strata.papers.setValue(paperId, projectId, s.dimensionId, {
+    // Drop the suggestion first, so undoing the value does not bring the suggestion back.
+    await edit(`Set ${name} to ${s.label}`, async () => {
+      await window.strata.ai.dismissSuggestion(paperId, suggestionKey(s))
+      await window.strata.papers.setValue(paperId, s.projectId, s.dimensionId, {
         value: s.value,
         quote: s.quote,
         ...(s.page ? { page: s.page } : {}),
         source: 'ai',
-      }),
-    )
-    setSuggestions((list) => list?.filter((x) => x !== s) ?? null)
+      })
+    })
   }
-  const dismiss = (s: ValueSuggestion) =>
-    setSuggestions((list) => list?.filter((x) => x !== s) ?? null)
+  const dismiss = (s: AiSuggestion) =>
+    void window.strata.ai.dismissSuggestion(paperId, suggestionKey(s))
 
-  const summary = paper?.aiSummary
   return (
     <section className="gp-section ai-panel" aria-busy={working !== null}>
       <h3>
@@ -91,21 +75,31 @@ export function AiPaperPanel({ paperId, projectId }: SlotProps['paper.panel']) {
           </small>
         </div>
       ) : (
-        <p className="ai-hint">No summary yet. It is kept separate from your notes.</p>
+        canCall && <p className="ai-hint">No summary yet. It is kept separate from your notes.</p>
       )}
-      <div className="ai-actions">
-        <Button disabled={working !== null} onClick={() => void summarise()}>
-          {working === 'summary' ? 'Summarising…' : summary ? 'Regenerate summary' : 'Summarise'}
-        </Button>
-        <Button disabled={working !== null || !projectId} onClick={() => void suggest()}>
-          {working === 'values' ? 'Reading the paper…' : 'Suggest values'}
-        </Button>
-      </div>
 
-      {suggestions && suggestions.length > 0 && (
+      {canCall && (
+        <div className="ai-actions">
+          <Button disabled={working !== null} onClick={() => void run('summary')}>
+            {working === 'summary' ? 'Summarising…' : summary ? 'Regenerate summary' : 'Summarise'}
+          </Button>
+          <Button disabled={working !== null || !projectId} onClick={() => void run('values')}>
+            {working === 'values' ? 'Reading the paper…' : 'Suggest values'}
+          </Button>
+        </div>
+      )}
+      {status.enabled && !status.hasKey && (
+        <p className="ai-hint">
+          Add your Anthropic API key in{' '}
+          <button onClick={() => navigate('settings')}>Settings</button> to summarise from here, or
+          use the Strata connector in Claude Desktop or Claude Code.
+        </p>
+      )}
+
+      {pending.length > 0 && (
         <ul className="ai-suggestions" aria-label="Suggested values">
-          {suggestions.map((s) => (
-            <li key={`${s.dimensionId}:${String(s.value)}`}>
+          {pending.map((s) => (
+            <li key={suggestionKey(s)}>
               <div className="ai-suggestion-head">
                 <span>
                   {dimensions.find((d) => d.id === s.dimensionId)?.name}: <b>{s.label}</b>
@@ -120,14 +114,18 @@ export function AiPaperPanel({ paperId, projectId }: SlotProps['paper.panel']) {
               <blockquote>
                 “{s.quote}”{s.page ? ` (p. ${s.page})` : ''}
               </blockquote>
-              <small>{s.reason}</small>
+              <small>
+                {s.reason} · {modelName(s.model)}
+              </small>
             </li>
           ))}
         </ul>
       )}
-      <p className="ai-hint">
-        Sends this paper (title, abstract and PDF) to Anthropic using {modelName(status.model)}.
-      </p>
+      {canCall && (
+        <p className="ai-hint">
+          Sends this paper (title, abstract and PDF) to Anthropic using {modelName(status.model)}.
+        </p>
+      )}
     </section>
   )
 }

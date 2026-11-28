@@ -27,8 +27,8 @@ const csp = (): Plugin => ({
 })
 
 export default defineConfig({
-  main: { build: { externalizeDeps: { exclude: ['@strata/core'] } } },
-  preload: { build: { externalizeDeps: { exclude: ['@strata/core'] } } },
+  main: { build: { externalizeDeps: { exclude: ['@strata/core', '@strata/node'] } } },
+  preload: { build: { externalizeDeps: { exclude: ['@strata/core', '@strata/node'] } } },
   renderer: {
     resolve: { alias: { '@shared': resolve('src/shared') } },
     plugins: [react(), csp()],

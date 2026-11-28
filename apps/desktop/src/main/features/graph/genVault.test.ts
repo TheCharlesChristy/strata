@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildGraph, Vault } from '@strata/core'
-import { nodeFs } from '../vault/nodeFs'
+import { nodeFs } from '@strata/node'
 
 let dir: string
 beforeAll(async () => {

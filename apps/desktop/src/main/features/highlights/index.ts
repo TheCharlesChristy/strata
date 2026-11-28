@@ -2,7 +2,7 @@ import { BrowserWindow } from 'electron'
 import { createHighlights, type Highlights } from '@strata/core'
 import { CHANGE_CHANNEL, type StrataApi } from '../../../shared/api'
 import type { Handlers } from '../../ipc'
-import { nodeFiles } from '../vault/nodeFs'
+import { nodeFiles } from '@strata/node'
 import { session, type Session } from '../vault/session'
 
 const stores = new WeakMap<Session, Highlights>()

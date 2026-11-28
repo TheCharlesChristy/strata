@@ -1,0 +1,26 @@
+{
+  "name": "@strata/mcp",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Strata connector for Claude Desktop and Claude Code (MCP over stdio)",
+  "type": "module",
+  "bin": {
+    "strata-mcp": "./dist/strata-mcp.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@strata/core": "workspace:*",
+    "@strata/node": "workspace:*",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2"
+  }
+}

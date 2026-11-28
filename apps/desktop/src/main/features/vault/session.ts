@@ -1,8 +1,7 @@
 import { BrowserWindow } from 'electron'
 import { createCommands, History, Index, Vault, type Commands } from '@strata/core'
 import { CHANGE_CHANNEL, type VaultInfo } from '../../../shared/api'
-import { nodeFs } from './nodeFs'
-import { sqliteSource } from './sqliteSource'
+import { nodeFs, sqliteSource } from '@strata/node'
 
 /** Watcher events of a burst are processed together after this quiet period. */
 const FLUSH_DELAY_MS = 150

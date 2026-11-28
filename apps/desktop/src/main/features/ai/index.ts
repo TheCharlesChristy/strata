@@ -1,19 +1,20 @@
-import { readFile, stat } from 'node:fs/promises'
+import { access, readFile, stat } from 'node:fs/promises'
+import { join } from 'node:path'
+import { app } from 'electron'
 import type { z } from 'zod'
-import type { Paper } from '@strata/core'
+import {
+  checkSuggestions,
+  mergeSuggestions,
+  openDimensions,
+  suggestionKey,
+  type Paper,
+} from '@strata/core'
 import type { Handlers } from '../../ipc'
 import type { StrataApi } from '../../../shared/api'
 import { attachmentFile } from '../../attachments'
-import { session } from '../vault/session'
+import { openVault, session } from '../vault/session'
 import { client, extract, ping, summarise } from './claude'
-import {
-  openDimensions,
-  paperBlocks,
-  suggestTask,
-  SuggestionsSchema,
-  SUMMARY_TASK,
-  toSuggestions,
-} from './prompts'
+import { paperBlocks, suggestTask, SuggestionsSchema, SUMMARY_TASK } from './prompts'
 import * as store from './store'
 
 /** The API accepts PDFs up to 32 MB per request; larger ones fall back to title and abstract. */
@@ -64,7 +65,7 @@ export const ai: StrataApi['ai'] = {
     const { c, model } = await ready()
     const paper = await paperOf(paperId)
     const open = openDimensions(paper, projectId, session().vault.manifest.dimensions)
-    if (!open.length) return { ok: true, value: [] }
+    if (!open.length) return { ok: true, value: 0 }
     const result = await extract<z.infer<typeof SuggestionsSchema>>(
       c,
       model,
@@ -72,7 +73,36 @@ export const ai: StrataApi['ai'] = {
       suggestTask(open),
       SuggestionsSchema,
     )
-    return result.ok ? { ok: true, value: toSuggestions(result.value, open) } : result
+    if (!result.ok) return result
+    const createdAt = new Date().toISOString()
+    const fresh = checkSuggestions(result.value.suggestions, open).map((s) => ({
+      ...s,
+      projectId,
+      model,
+      createdAt,
+    }))
+    await session().vault.update('paper', paperId, (p) => {
+      p.aiSuggestions = mergeSuggestions(p, fresh)
+    })
+    return { ok: true, value: fresh.length }
+  },
+
+  async connector() {
+    // Built next to the desktop app in the repo (pnpm --filter @strata/mcp build).
+    const script = join(app.getAppPath(), '..', 'mcp', 'dist', 'strata-mcp.mjs')
+    const built = await access(script).then(
+      () => true,
+      () => false,
+    )
+    return { script: built ? script : null, vault: openVault()?.path ?? null }
+  },
+
+  async dismissSuggestion(paperId, key) {
+    await session().vault.update('paper', paperId, (p) => {
+      const left = (p.aiSuggestions ?? []).filter((s) => suggestionKey(s) !== key)
+      if (left.length) p.aiSuggestions = left
+      else delete p.aiSuggestions
+    })
   },
 }
 

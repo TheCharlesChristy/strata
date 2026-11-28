@@ -1,5 +1,5 @@
 import { bibliography } from '@strata/core'
-import { nodeFs } from '../vault/nodeFs'
+import { nodeFs } from '@strata/node'
 import { onSessionOpen, openVault } from '../vault/session'
 
 const DEBOUNCE_MS = 800

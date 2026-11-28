@@ -6,6 +6,7 @@ import { setVault, useVault } from '../../lib/vault'
 import { useManifest } from '../../stores/manifest'
 import { toast } from '../../toasts/toasts'
 import { AiSettings } from './AiSettings'
+import { ConnectorSettings } from './ConnectorSettings'
 
 const looksLikeEmail = (s: string) => s === '' || /^\S+@\S+\.\S+$/.test(s)
 
@@ -162,6 +163,7 @@ export function SettingsView() {
         <small>A dark theme may come later.</small>
       </div>
 
+      <ConnectorSettings />
       <AiSettings />
     </section>
   )

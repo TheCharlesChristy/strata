@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createManifest, Index, Vault } from '@strata/core'
-import { nodeFs } from './nodeFs'
-import { sqliteSource } from './sqliteSource'
+import { nodeFs } from './fs'
+import { sqliteSource } from './sqlite'
 
 let dir: string
 beforeEach(async () => void (dir = await mkdtemp(join(tmpdir(), 'strata-test-'))))

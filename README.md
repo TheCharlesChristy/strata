@@ -26,6 +26,14 @@ Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces 
 
 **Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open vault".
 
+**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example:
+
+```sh
+claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vault /path/to/vault
+```
+
+Claude can then list and read papers (including PDF text), save a summary (kept apart from your notes) and suggest dimension values, which wait in the paper panel for you to accept. It runs locally over stdio only while Claude uses it.
+
 **Packaging:** no installer is configured yet. `pnpm build` produces the app bundle; the ADR names electron-builder or Electron Forge for installers, which is the next step (add it to `apps/desktop`, then run it after `pnpm build`).
 
 ## What works
@@ -37,6 +45,7 @@ Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces 
 - Inbox and triage mode with suggestions that show their reason
 - Reader with PDF.js and a sandboxed web pane, highlights, selection actions to claims
 - Table and matrix lenses, citation output, settings
+- Strata connector for Claude Desktop and Claude Code (MCP), so Claude works on your vault under your own Claude plan
 - Optional Claude integration (off by default, your own Anthropic API key stored encrypted): paper summaries kept apart from your notes, and suggested dimension values with a supporting quote that you accept one by one
 
 ## What's next

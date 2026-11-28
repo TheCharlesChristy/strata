@@ -19,18 +19,12 @@ export interface AiStatus {
   secureStorage: boolean
 }
 
-/** A suggested dimension value, waiting for the user to accept, edit or reject it. */
-export interface ValueSuggestion {
-  dimensionId: string
-  /** Option id for choice dimensions, otherwise the literal value. */
-  value: string | number | boolean
-  /** Human-readable value (option label, or the value itself). */
-  label: string
-  /** Short passage from the paper that supports the value. */
-  quote: string
-  page?: number
-  /** One sentence on why this value fits. */
-  reason: string
+/** How Claude Desktop / Claude Code can start the Strata connector for the open vault. */
+export interface ConnectorInfo {
+  /** Absolute path of the connector script, or null when it has not been built yet. */
+  script: string | null
+  /** Folder of the open vault, or null when none is open. */
+  vault: string | null
 }
 
 export type AiResult<T> = { ok: true; value: T } | { ok: false; message: string }
@@ -44,8 +38,15 @@ export interface AiApi {
   test(): Promise<AiResult<null>>
   /** Writes a short summary into the paper's separate AI summary (not its notes). */
   summarise(paperId: string): Promise<AiResult<string>>
-  /** Proposes values for the project's dimensions the paper has no value for yet. Nothing is saved. */
-  suggestValues(paperId: string, projectId: string): Promise<AiResult<ValueSuggestion[]>>
+  /**
+   * Proposes values for the project's dimensions the paper has no value for yet and stores them on
+   * the paper as pending suggestions (no value changes); returns how many were added.
+   */
+  suggestValues(paperId: string, projectId: string): Promise<AiResult<number>>
+  /** Removes one pending suggestion (by `suggestionKey`), after it was accepted or dismissed. */
+  dismissSuggestion(paperId: string, key: string): Promise<void>
+  /** Where the connector lives, for the setup instructions in Settings. */
+  connector(): Promise<ConnectorInfo>
 }
 
 export const aiMethods: Methods<AiApi> = {
@@ -55,4 +56,6 @@ export const aiMethods: Methods<AiApi> = {
   test: true,
   summarise: true,
   suggestValues: true,
+  dismissSuggestion: true,
+  connector: true,
 }
