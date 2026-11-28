@@ -6,6 +6,8 @@ node_modules/
 dist/
 out/
 build/
+# electron-builder resources (the app icon), not build output
+!apps/desktop/build/
 release/
 *.tsbuildinfo
 

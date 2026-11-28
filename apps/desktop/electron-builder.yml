@@ -1,0 +1,51 @@
+# Packaging for the desktop app. Linux (Ubuntu) is the first target; adding macOS or Windows means
+# adding a `mac:` / `win:` block below and a runner to .github/workflows/release.yml, nothing else.
+appId: app.strata.desktop
+productName: Strata
+copyright: Copyright © 2026 Charles Christy
+directories:
+  output: release
+  buildResources: build
+# electron-vite bundles every dependency into out/, so the app ships no node_modules.
+files:
+  - out/**
+  - package.json
+  - '!**/node_modules/**'
+asar: true
+# Name the installed app "Strata" (window class, ~/.config/Strata), apart from dev's @strata/desktop.
+extraMetadata:
+  name: strata
+  productName: Strata
+  desktopName: strata.desktop
+artifactName: ${productName}-${version}-${arch}.${ext}
+publish: null
+
+linux:
+  target:
+    - deb
+    - AppImage
+  icon: build/icon.png
+  category: Education
+  executableName: strata
+  synopsis: Graph-first desktop app for literature research
+  description: Map research questions, papers, dimensions and claims as an interactive knowledge graph.
+  maintainer: Charles Christy
+  desktop:
+    entry:
+      Name: Strata
+      Comment: Graph-first literature research
+      Keywords: research;papers;literature;citations;knowledge graph;
+      StartupWMClass: Strata
+
+deb:
+  # Electron's runtime libraries on Ubuntu; the sandbox helper is set up by electron-builder.
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0

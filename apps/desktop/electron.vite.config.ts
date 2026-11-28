@@ -26,9 +26,14 @@ const csp = (): Plugin => ({
     ),
 })
 
+/**
+ * Main and preload bundle every dependency (electron and Node built-ins stay external), so the
+ * packaged app needs no node_modules: electron-builder ships only `out/`. This keeps packaging
+ * independent of pnpm's symlinked layout and identical on every platform.
+ */
 export default defineConfig({
-  main: { build: { externalizeDeps: { exclude: ['@strata/core', '@strata/node'] } } },
-  preload: { build: { externalizeDeps: { exclude: ['@strata/core', '@strata/node'] } } },
+  main: { build: { externalizeDeps: false } },
+  preload: { build: { externalizeDeps: false } },
   renderer: {
     resolve: { alias: { '@shared': resolve('src/shared') } },
     plugins: [react(), csp()],
