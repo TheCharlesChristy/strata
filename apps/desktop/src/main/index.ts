@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, Menu, shell } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import { registerFeatures } from './features'
 import { isSmoke, runSmokeTest } from './smoke'
 
@@ -10,7 +10,7 @@ function createWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 600,
     show: false,
-    backgroundColor: '#F6F6F3',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171A' : '#F6F6F3',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

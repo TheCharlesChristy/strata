@@ -46,11 +46,11 @@
   border-radius: 6px;
   border: 1px solid transparent;
   cursor: pointer;
-  background: color-mix(in srgb, var(--accent) var(--heat), white);
+  background: color-mix(in srgb, var(--accent) var(--heat), var(--surface));
   color: var(--text);
 }
 .cell[data-strong] {
-  color: #fff;
+  color: var(--on-accent);
 }
 .cell.gap {
   background: var(--warn-bg);

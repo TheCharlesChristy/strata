@@ -1,22 +1,100 @@
 import type { VaultManifest } from '@strata/core'
 
-export const CATEGORICAL = ['#3451C6', '#D9480F', '#0B7A75', '#B7791F', '#7048B6'] as const
-export const INK = '#1A1C1F'
-export const MUTED = '#5C6066'
-export const SURFACE = '#FFFFFF'
-export const BORDER = '#E4E4DF'
-export const ACCENT = '#3451C6'
-export const ACCENT_SOFT = '#E8ECFB'
-export const AI = '#7048B6'
-export const AI_SOFT = '#F6F2FC'
-export const WARN = '#D9480F'
-export const WARN_SOFT = '#FDF1E7'
-export const CONCEPT = '#FFF4C2'
-export const CONCEPT_BORDER = '#D9B63C'
-export const GOOD = '#1B6333'
+// The canvas cannot read CSS variables cheaply per frame, so it keeps its own copy of the theme
+// (mirroring packages/ui/src/tokens.css). The exports are live bindings: `setDark` swaps them, and
+// everything reads them when it paints.
+const LIGHT = {
+  categorical: ['#3451C6', '#D9480F', '#0B7A75', '#B7791F', '#7048B6'],
+  ink: '#1A1C1F',
+  muted: '#5C6066',
+  surface: '#FFFFFF',
+  border: '#E4E4DF',
+  accent: '#3451C6',
+  accentSoft: '#E8ECFB',
+  ai: '#7048B6',
+  aiSoft: '#F6F2FC',
+  warn: '#D9480F',
+  warnSoft: '#FDF1E7',
+  concept: '#FFF4C2',
+  conceptBorder: '#D9B63C',
+  good: '#1B6333',
+  neutral: '#8A8F98',
+  qualifies: '#B7791F',
+  value: '#B4B8C0',
+  cites: '#C9CCD2',
+  contains: '#E1E1DC',
+}
+type Palette = typeof LIGHT
+const DARK: Palette = {
+  categorical: ['#7B93F0', '#F0895C', '#3FBFB7', '#E0B04F', '#AB8CE3'],
+  ink: '#E6E7E9',
+  muted: '#9BA1A9',
+  surface: '#1E2125',
+  border: '#2F333A',
+  accent: '#7B93F0',
+  accentSoft: '#252E52',
+  ai: '#B9A1F2',
+  aiSoft: '#29223F',
+  warn: '#F0895C',
+  warnSoft: '#3A2318',
+  concept: '#3A3218',
+  conceptBorder: '#B8952A',
+  good: '#5CC384',
+  neutral: '#7D838C',
+  qualifies: '#E0B04F',
+  value: '#5F656E',
+  cites: '#474C54',
+  contains: '#33373D',
+}
 
+export let CATEGORICAL: readonly string[] = LIGHT.categorical
+export let INK = LIGHT.ink
+export let MUTED = LIGHT.muted
+export let SURFACE = LIGHT.surface
+export let BORDER = LIGHT.border
+export let ACCENT = LIGHT.accent
+export let ACCENT_SOFT = LIGHT.accentSoft
+export let AI = LIGHT.ai
+export let AI_SOFT = LIGHT.aiSoft
+export let WARN = LIGHT.warn
+export let WARN_SOFT = LIGHT.warnSoft
+export let CONCEPT = LIGHT.concept
+export let CONCEPT_BORDER = LIGHT.conceptBorder
+export let GOOD = LIGHT.good
 /** Colour for items that have no colour-by value. */
-export const NEUTRAL = '#8A8F98'
+export let NEUTRAL = LIGHT.neutral
+/** Edge colours that exist only on the canvas. */
+export let EDGE_TONES = {
+  qualifies: LIGHT.qualifies,
+  value: LIGHT.value,
+  cites: LIGHT.cites,
+  contains: LIGHT.contains,
+}
+
+const listeners = new Set<() => void>()
+/** Runs `fn` after every palette swap (for tables built from the palette). */
+export const onPalette = (fn: () => void): void => void listeners.add(fn)
+
+export function setDark(dark: boolean): void {
+  const p = dark ? DARK : LIGHT
+  CATEGORICAL = p.categorical
+  INK = p.ink
+  MUTED = p.muted
+  SURFACE = p.surface
+  BORDER = p.border
+  ACCENT = p.accent
+  ACCENT_SOFT = p.accentSoft
+  AI = p.ai
+  AI_SOFT = p.aiSoft
+  WARN = p.warn
+  WARN_SOFT = p.warnSoft
+  CONCEPT = p.concept
+  CONCEPT_BORDER = p.conceptBorder
+  GOOD = p.good
+  NEUTRAL = p.neutral
+  EDGE_TONES = { qualifies: p.qualifies, value: p.value, cites: p.cites, contains: p.contains }
+  listeners.forEach((fn) => fn())
+}
 
 /**
  * Maps the colour keys of the active colour-by (option ids of a dimension, or RQ ids) to palette

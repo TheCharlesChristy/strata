@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   --bg: #f6f6f3;
   --surface: #ffffff;
   --border: #e4e4df;
@@ -7,6 +8,7 @@
   --accent: #3451c6;
   --accent-hover: #22389a;
   --accent-soft: #e8ecfb;
+  --on-accent: #ffffff;
 
   --read-bg: #ddf1e3;
   --read-fg: #1b6333;
@@ -27,11 +29,55 @@
   --ai-bg: #f6f2fc;
   --warn-fg: #d9480f;
   --warn-bg: #fdf1e7;
+  --warn-text: #a83a0a;
+  --toast-action: #c9d3fa;
+  --page-bg: #e9e9e4;
 
   --radius: 8px;
   --shadow: 0 4px 16px rgb(26 28 31 / 12%);
   --font-body: 'Inter', system-ui, sans-serif;
   --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+/* Dark theme: the same roles, lighter accents for contrast on dark surfaces. The graph canvas
+   mirrors these in apps/desktop/.../graph-canvas/model/palette.ts. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --surface: #1e2125;
+    --border: #2f333a;
+    --text: #e6e7e9;
+    --muted: #9ba1a9;
+    --accent: #7b93f0;
+    --accent-hover: #9cadf5;
+    --accent-soft: #252e52;
+  --on-accent: #0f1430;
+
+    --read-bg: #1c3a27;
+    --read-fg: #8fd6a6;
+    --reading-bg: #252e52;
+    --reading-fg: #aab9f7;
+    --toread-bg: #2a2d32;
+    --toread-fg: #babec4;
+
+    --cat-1: #7b93f0;
+    --cat-2: #f0895c;
+    --cat-3: #3fbfb7;
+    --cat-4: #e0b04f;
+    --cat-5: #ab8ce3;
+
+    --concept-bg: #3a3218;
+    --concept-border: #b8952a;
+    --ai-fg: #b9a1f2;
+    --ai-bg: #29223f;
+    --warn-fg: #f0895c;
+    --warn-bg: #3a2318;
+    --warn-text: #f4a37f;
+    --toast-action: #3451c6;
+    --page-bg: #101214;
+
+    --shadow: 0 4px 16px rgb(0 0 0 / 45%);
+  }
 }
 
 :focus-visible {

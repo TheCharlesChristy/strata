@@ -1,4 +1,4 @@
-import { access, readFile, stat } from 'node:fs/promises'
+import { access, copyFile, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app } from 'electron'
 import type { z } from 'zod'
@@ -88,13 +88,23 @@ export const ai: StrataApi['ai'] = {
   },
 
   async connector() {
-    // Built next to the desktop app in the repo (pnpm --filter @strata/mcp build).
+    const vault = openVault()?.path ?? null
+    if (app.isPackaged) {
+      // Shipped as a resource and run by Strata's own Electron as plain Node, so Node.js need not
+      // be installed. Copied to userData because an AppImage's resources move on every launch.
+      const script = join(app.getPath('userData'), 'strata-mcp.mjs')
+      await copyFile(join(process.resourcesPath, 'strata-mcp.mjs'), script)
+      const command = process.env['APPIMAGE'] ?? process.execPath
+      return { script, command, env: { ELECTRON_RUN_AS_NODE: '1' }, vault }
+    }
+    // In the repo it is built next to the desktop app (pnpm --filter @strata/mcp build).
     const script = join(app.getAppPath(), '..', 'mcp', 'dist', 'strata-mcp.mjs')
     const built = await access(script).then(
       () => true,
       () => false,
     )
-    return { script: built ? script : null, vault: openVault()?.path ?? null }
+    const env: Record<string, string> = {}
+    return { script: built ? script : null, command: 'node', env, vault }
   },
 
   async dismissSuggestion(paperId, key) {

@@ -125,7 +125,7 @@
 .pv-project {
   align-self: flex-start;
   background: var(--text);
-  color: #fff;
+  color: var(--surface);
   border-radius: 999px;
   padding: 6px 14px;
   font-family: var(--font-heading);

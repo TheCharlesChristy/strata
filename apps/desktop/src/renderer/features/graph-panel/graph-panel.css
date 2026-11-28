@@ -141,7 +141,7 @@
 }
 .gp-segmented button[aria-pressed='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 .gp-bar {
@@ -179,7 +179,7 @@
 }
 .gp-warn {
   background: var(--warn-bg);
-  color: #a83a0a;
+  color: var(--warn-text);
 }
 .gp-ai {
   background: var(--ai-bg);
@@ -197,5 +197,5 @@
 .gp-badge[data-status='contested'],
 .gp-badge[data-status='thin'] {
   background: var(--warn-bg);
-  color: #a83a0a;
+  color: var(--warn-text);
 }

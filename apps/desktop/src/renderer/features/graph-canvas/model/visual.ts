@@ -13,6 +13,8 @@ import {
   WARN,
   WARN_SOFT,
   ACCENT,
+  EDGE_TONES,
+  onPalette,
   withAlpha,
 } from './palette'
 
@@ -136,18 +138,27 @@ export const KIND_LABEL: Record<GraphNode['kind'], string> = {
   concept: 'Concept',
 }
 
-export const EDGE_COLOUR: Record<string, string> = {
+const edgeColours = (): Record<string, string> => ({
   supports: GOOD,
   opposes: WARN,
-  qualifies: '#B7791F',
-  informs: '#8A8F98',
-  answers: '#8A8F98',
-  value: '#B4B8C0',
-  cites: '#C9CCD2',
-  link: '#D9B63C',
-  contains: '#E1E1DC',
-  option: '#E1E1DC',
-}
+  qualifies: EDGE_TONES.qualifies,
+  informs: NEUTRAL,
+  answers: NEUTRAL,
+  value: EDGE_TONES.value,
+  cites: EDGE_TONES.cites,
+  link: CONCEPT_BORDER,
+  contains: EDGE_TONES.contains,
+  option: EDGE_TONES.contains,
+})
+export const EDGE_COLOUR: Record<string, string> = edgeColours()
+
+// Keep the tables above in step with the theme.
+onPalette(() => {
+  Object.assign(EDGE_COLOUR, edgeColours())
+  CLAIM.consensus.colour = GOOD
+  CLAIM.contested.colour = WARN
+  CLAIM['single-source'].colour = MUTED
+})
 
 export const EDGE_SIZE: Record<string, number> = {
   supports: 2,

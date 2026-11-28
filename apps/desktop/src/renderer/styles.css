@@ -190,13 +190,13 @@ kbd {
   padding: 10px 16px;
   border-radius: var(--radius);
   background: var(--text);
-  color: #fff;
+  color: var(--surface);
   box-shadow: var(--shadow);
 }
 .toast button {
   background: none;
   border: 0;
-  color: #c9d3fa;
+  color: var(--toast-action);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

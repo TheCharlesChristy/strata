@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@strata/ui'
-import { CITATION_STYLES, type CitationStyle, type Settings } from '@shared/api/settings'
+import {
+  CITATION_STYLES,
+  THEMES,
+  type CitationStyle,
+  type Settings,
+  type Theme,
+} from '@shared/api/settings'
 import { useCommands } from '../../commands/registry'
 import { setVault, useVault } from '../../lib/vault'
 import { useManifest } from '../../stores/manifest'
@@ -159,8 +165,18 @@ export function SettingsView() {
 
       <div className="settings-section">
         <h2>Appearance</h2>
-        <p className="settings-value">Light</p>
-        <small>A dark theme may come later.</small>
+        <select
+          aria-label="Theme"
+          value={settings?.theme ?? 'system'}
+          onChange={(e) => void save({ theme: e.target.value as Theme })}
+        >
+          {THEMES.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        <small>Light or dark, or follow your system setting.</small>
       </div>
 
       <ConnectorSettings />

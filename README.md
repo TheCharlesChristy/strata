@@ -26,7 +26,7 @@ Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces 
 
 **Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open vault".
 
-**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example:
+**Use Strata from Claude Desktop or Claude Code (your Claude plan):** the Strata connector (`apps/mcp`, an MCP server) is built by `pnpm build` and ships inside the installed app, which runs it itself, so Node.js is not needed there. Settings → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example (from the repo):
 
 ```sh
 claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vault /path/to/vault

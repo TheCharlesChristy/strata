@@ -8,11 +8,21 @@ export const CITATION_STYLES = [
 
 export type CitationStyle = (typeof CITATION_STYLES)[number]['id']
 
+export const THEMES = [
+  { id: 'system', label: 'Match the system' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+] as const
+
+export type Theme = (typeof THEMES)[number]['id']
+
 export interface Settings {
   /** Sent to OpenAlex/Unpaywall "polite pool" requests. Never hardcoded. */
   contactEmail: string
   /** Format used when copying a reference to the clipboard. */
   citationStyle: CitationStyle
+  /** Colour theme; 'system' follows the OS light/dark setting. */
+  theme: Theme
 }
 
 export interface SettingsApi {
