@@ -13,6 +13,7 @@ import { useManifest } from '../../stores/manifest'
 import { toast } from '../../toasts/toasts'
 import { AiSettings } from './AiSettings'
 import { ConnectorSettings } from './ConnectorSettings'
+import { ReadAloudSettings } from './ReadAloudSettings'
 
 const looksLikeEmail = (s: string) => s === '' || /^\S+@\S+\.\S+$/.test(s)
 
@@ -179,6 +180,7 @@ export function SettingsView() {
         <small>Light or dark, or follow your system setting.</small>
       </div>
 
+      <ReadAloudSettings settings={settings} save={save} />
       <ConnectorSettings />
       <AiSettings />
     </section>

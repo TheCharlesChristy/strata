@@ -1,0 +1,46 @@
+.ra {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ra-buttons {
+  display: flex;
+  gap: 8px;
+}
+.ra-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ra-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.ra-mini {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(560px, 80vw);
+  padding: 6px 8px 6px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.ra-mini-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}

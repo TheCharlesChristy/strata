@@ -1,3 +1,4 @@
+import type { Voice } from './speech'
 import type { Methods } from './util'
 
 export const CITATION_STYLES = [
@@ -23,6 +24,9 @@ export interface Settings {
   citationStyle: CitationStyle
   /** Colour theme; 'system' follows the OS light/dark setting. */
   theme: Theme
+  /** Read-aloud voice and speaking rate (1 = normal). */
+  voice: Voice
+  speechRate: number
 }
 
 export interface SettingsApi {

@@ -18,6 +18,7 @@ import { readerMethods, type ReaderApi } from './api/reader'
 import { readerWebMethods, type ReaderWebApi } from './api/readerWeb'
 import { searchMethods, type SearchApi } from './api/search'
 import { settingsMethods, type SettingsApi } from './api/settings'
+import { speechMethods, type SpeechApi } from './api/speech'
 import { triageMethods, type TriageApi } from './api/triage'
 import type { Methods } from './api/util'
 import { vaultMethods, type VaultApi } from './api/vault'
@@ -38,6 +39,7 @@ export * from './api/papers'
 export * from './api/claims'
 export * from './api/concepts'
 export * from './api/settings'
+export * from './api/speech'
 export * from './api/vault'
 
 export interface StrataApi {
@@ -58,6 +60,7 @@ export interface StrataApi {
   triage: TriageApi
   views: ViewsApi
   ai: AiApi
+  speech: SpeechApi
 }
 
 /** Push notifications from main (not request/response), exposed next to the API on window.strata. */
@@ -87,6 +90,7 @@ export const API_METHODS: { [N in Namespace]: Methods<StrataApi[N]> } = {
   triage: triageMethods,
   views: viewsMethods,
   ai: aiMethods,
+  speech: speechMethods,
 }
 
 export const channel = (ns: string, method: string) => `${ns}:${method}`

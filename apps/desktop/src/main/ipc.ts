@@ -1,13 +1,14 @@
 import { app, ipcMain } from 'electron'
 import { channel, type Namespace, type StrataApi } from '../shared/api'
+import { APP_ORIGIN } from './schemes'
 
 /** What a main feature folder's index.ts exports as `handlers`: the namespaces it implements. */
 export type Handlers = { [N in Namespace]?: StrataApi[N] }
 
-/** Only the app's own page may call the API: the packaged file, or the dev server when unpackaged. */
+/** Only the app's own page may call the API: app://strata, or the dev server when unpackaged. */
 function fromApp(url: string): boolean {
   const dev = process.env['ELECTRON_RENDERER_URL']
-  return dev && !app.isPackaged ? url.startsWith(dev) : url.startsWith('file://')
+  return dev && !app.isPackaged ? url.startsWith(dev) : url.startsWith(`${APP_ORIGIN}/`)
 }
 
 /** Registers every method of a feature's implementation as an IPC handler. */

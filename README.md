@@ -34,6 +34,8 @@ claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vau
 
 Claude can then list and read papers (including PDF text), save a summary (kept apart from your notes) and suggest dimension values, which wait in the paper panel for you to accept. It runs locally over stdio only while Claude uses it.
 
+**Read aloud:** Listen in the reader (from the page you are on, stopping at the references) and in the inbox (title and abstract, key L). Speech comes from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), running on your computer through kokoro-js and ONNX Runtime WebAssembly in a worker. The first Listen downloads the model (about 90 MB) from Hugging Face through the main process, which caches it in the app's user data folder; after that it works offline, and no text leaves the computer. Voice and speed are in Settings. Generation speed depends on the CPU: on a laptop in power-saver mode it can fall behind playback, which gives pauses between sentences. The app's page is served from `app://strata` with cross-origin isolation headers, so the model can use WebAssembly threads.
+
 ## Installing on Ubuntu
 
 Download the packages from a GitHub release, or from the **Release** workflow run in the Actions tab (artifact `strata-linux`). The `.deb` is recommended: it adds Strata to the app grid with its icon and puts `strata` on the PATH.
