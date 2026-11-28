@@ -1,6 +1,7 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, Menu, shell } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import { registerFeatures } from './features'
+import { APP_ORIGIN, serveApp } from './schemes'
 import { isSmoke, runSmokeTest } from './smoke'
 
 function createWindow(): BrowserWindow {
@@ -10,7 +11,7 @@ function createWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 600,
     show: false,
-    backgroundColor: '#F6F6F3',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171A' : '#F6F6F3',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -30,13 +31,14 @@ function createWindow(): BrowserWindow {
   if (isSmoke) runSmokeTest(win)
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (devUrl && !app.isPackaged) void win.loadURL(devUrl)
-  else void win.loadFile(join(__dirname, '../renderer/index.html'))
+  else void win.loadURL(`${APP_ORIGIN}/index.html`)
   return win
 }
 
 app.whenReady().then(() => {
   // Keep the macOS menu (copy/paste); elsewhere it would swallow Ctrl+Z before the app sees it.
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
+  serveApp(join(__dirname, '../renderer'))
   registerFeatures()
   createWindow()
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())

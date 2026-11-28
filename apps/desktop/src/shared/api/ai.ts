@@ -23,6 +23,10 @@ export interface AiStatus {
 export interface ConnectorInfo {
   /** Absolute path of the connector script, or null when it has not been built yet. */
   script: string | null
+  /** Program that runs the script: `node` in the repo, Strata itself (as plain Node) when installed. */
+  command: string
+  /** Environment the command needs (ELECTRON_RUN_AS_NODE for the installed app). */
+  env: Record<string, string>
   /** Folder of the open vault, or null when none is open. */
   vault: string | null
 }

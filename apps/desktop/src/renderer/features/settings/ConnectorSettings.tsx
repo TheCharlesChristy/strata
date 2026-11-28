@@ -20,16 +20,20 @@ export function ConnectorSettings() {
       () => toast('Could not copy; select the text instead'),
     )
   const ready = info.script && info.vault
+  const env = Object.entries(info.env)
   const code = ready
-    ? `claude mcp add strata -- node ${quote(info.script!)} --vault ${quote(info.vault!)}`
+    ? [
+        'claude mcp add strata',
+        ...env.map(([k, v]) => `-e ${k}=${quote(v)}`),
+        `-- ${quote(info.command)} ${quote(info.script!)} --vault ${quote(info.vault!)}`,
+      ].join(' ')
     : ''
-  const desktop = ready
-    ? JSON.stringify(
-        { mcpServers: { strata: { command: 'node', args: [info.script, '--vault', info.vault] } } },
-        null,
-        2,
-      )
-    : ''
+  const server = {
+    command: info.command,
+    args: [info.script, '--vault', info.vault],
+    ...(env.length ? { env: info.env } : {}),
+  }
+  const desktop = ready ? JSON.stringify({ mcpServers: { strata: server } }, null, 2) : ''
 
   return (
     <div className="settings-section settings-ai">
@@ -68,7 +72,8 @@ export function ConnectorSettings() {
           </label>
           <small>
             Then ask Claude things like “Summarise the papers I haven’t read in my Strata vault” or
-            “Suggest Methodology values for uncoded papers”. Node.js must be installed.
+            “Suggest Methodology values for uncoded papers”.
+            {info.command === 'node' && ' Node.js must be installed.'}
           </small>
         </>
       )}

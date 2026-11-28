@@ -1,5 +1,6 @@
 import type { ResearchQuestion } from '@strata/core'
 import type { TriageCard } from '@shared/api/triage'
+import { Slot } from '../../registries/slots'
 
 const authorList = (card: TriageCard) => {
   const names = card.authors.map((a) => (a.given ? `${a.given[0]}. ${a.family}` : a.family))
@@ -19,6 +20,12 @@ export function PaperCard({ card, rqs, onToggle }: Props) {
     <article className="triage-card" aria-label={card.title}>
       <h1>{card.title}</h1>
       {meta && <p className="triage-meta">{meta}</p>}
+      <Slot
+        name="triage.card"
+        paperId={card.id}
+        title={card.title}
+        text={[card.title, card.abstract].filter(Boolean).join('. ')}
+      />
       <p className="triage-abstract">
         {card.abstract ??
           'No abstract was imported for this paper. Open it in the reader to judge it.'}

@@ -23,9 +23,9 @@ import {
   type LensSpec,
 } from './model/lens'
 import { nextInDirection } from './model/navigate'
-import { colourKeys, withAlpha } from './model/palette'
+import { colourKeys, NEUTRAL, withAlpha } from './model/palette'
 import { EDGE_COLOUR, EDGE_SIZE, KIND_LABEL } from './model/visual'
-import { controller, groupBy, setController, showAllLinks, statusFilter } from './state'
+import { controller, darkTheme, groupBy, setController, showAllLinks, statusFilter } from './state'
 import { Legend, ZoomControls } from './ui/chrome'
 import { applyConnection } from './ui/connect'
 import { EvidencePicker, HoverCard, NodeMenu, type At } from './ui/overlays'
@@ -87,6 +87,8 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
   const status = useStore(statusFilter)
   const allLinks = useStore(showAllLinks)
   const grouping = useStore(groupBy) ?? undefined
+  // Colours are read from the palette while painting; a theme change only needs a repaint.
+  const dark = useStore(darkTheme)
   const loadStatus = useGraphStatus()
 
   const lens = useMemo<LensSpec>(
@@ -159,7 +161,8 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         colourBy ?? (lens.kind === 'dimension' ? (lens.dimensionId ?? undefined) : undefined),
       ),
     }
-  }, [data, lens, nodeIds, manifest, projectId, colourBy])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `dark` swaps the palette colourKeys reads
+  }, [data, lens, nodeIds, manifest, projectId, colourBy, dark])
 
   const repaint = () => {
     const s = sigma.current
@@ -205,7 +208,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         const ends = [v.byId.get(src), v.byId.get(dst)]
         if (a.suggested || (v.collapsed && ends.some((n) => n?.kind === 'paper')))
           return { ...a, hidden: true }
-        const colour = EDGE_COLOUR[a.kind as string] ?? '#C9CCD2'
+        const colour = EDGE_COLOUR[a.kind as string] ?? EDGE_COLOUR['cites']!
         const size = EDGE_SIZE[a.kind as string] ?? 1
         // Lines on demand: only the hovered or selected node's, unless "Show all links" is on.
         const focus = (id: string) => v.selected.has(id) || v.hovered === id
@@ -213,7 +216,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
         if (on) return { ...a, color: colour, size: size + 0.8 }
         if (!showAllLinks.get() && !v.linksAtRest) return { ...a, hidden: true }
         return v.related
-          ? { ...a, color: withAlpha('#8A8F98', 0.08), size: 1 }
+          ? { ...a, color: withAlpha(NEUTRAL, 0.08), size: 1 }
           : { ...a, color: colour, size }
       },
     })

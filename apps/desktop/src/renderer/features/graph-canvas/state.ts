@@ -1,5 +1,18 @@
 import type { PaperStatus } from '@strata/core'
 import { createStore } from '../../lib/store'
+import { setDark } from './model/palette'
+
+/**
+ * Whether the dark theme is showing. It follows prefers-color-scheme, which main drives from the
+ * Appearance setting (nativeTheme), so the canvas palette switches with the CSS.
+ */
+const scheme = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
+setDark(Boolean(scheme?.matches))
+export const darkTheme = createStore(Boolean(scheme?.matches))
+scheme?.addEventListener('change', (e) => {
+  setDark(e.matches)
+  darkTheme.set(e.matches)
+})
 
 /** The dimension the By-dimension view groups papers by; null = the default choice dimension. */
 export const groupBy = createStore<string | null>(null)

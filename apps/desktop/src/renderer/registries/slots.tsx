@@ -9,6 +9,8 @@ export interface SlotProps {
   'reader.webview': { paperId: string; url: string; onSaved: () => void }
   /** Extra sections of a paper's side panel, after its coding. Host: graph-panel PaperPanel. */
   'paper.panel': { paperId: string; projectId: string | null }
+  /** Under the byline of the inbox card being triaged; `text` is its title and abstract. Host: PaperCard. */
+  'triage.card': { paperId: string; title: string; text: string }
   /** Bottom-centre of the graph (inbox pill/tray). Host: graph route. */
   'graph.bottom': Record<never, never>
   /** Dialogs and overlays mounted once for the whole app. Host: GlobalUi. */

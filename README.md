@@ -26,13 +26,15 @@ Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces 
 
 **Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open vault".
 
-**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example:
+**Use Strata from Claude Desktop or Claude Code (your Claude plan):** the Strata connector (`apps/mcp`, an MCP server) is built by `pnpm build` and ships inside the installed app, which runs it itself, so Node.js is not needed there. Settings → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example (from the repo):
 
 ```sh
 claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vault /path/to/vault
 ```
 
 Claude can then list and read papers (including PDF text), save a summary (kept apart from your notes) and suggest dimension values, which wait in the paper panel for you to accept. It runs locally over stdio only while Claude uses it.
+
+**Read aloud:** Listen in the reader (from the page you are on, stopping at the references) and in the inbox (title and abstract, key L). Speech comes from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), running on your computer through kokoro-js and ONNX Runtime WebAssembly in a worker. The first Listen downloads the model (about 90 MB) from Hugging Face through the main process, which caches it in the app's user data folder; after that it works offline, and no text leaves the computer. Voice and speed are in Settings. The player shows the sentence being read (highlighted in the PDF or inbox card), what is generated ahead, and lets you skip between sentences. Up to four workers generate in parallel so a slow CPU can keep up; the first Listen of a session is slower while they load the model, and a heavily throttled CPU can still fall behind and pause between sentences. The app's page is served from `app://strata` with cross-origin isolation headers, so the model can use WebAssembly threads.
 
 ## Installing on Ubuntu
 

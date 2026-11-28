@@ -12,6 +12,10 @@ files:
   - package.json
   - '!**/node_modules/**'
 asar: true
+# The Strata connector (apps/mcp, one bundled file); Settings shows how Claude starts it.
+extraResources:
+  - from: ../mcp/dist/strata-mcp.mjs
+    to: strata-mcp.mjs
 # Name the installed app "Strata" (window class, ~/.config/Strata), apart from dev's @strata/desktop.
 extraMetadata:
   name: strata
