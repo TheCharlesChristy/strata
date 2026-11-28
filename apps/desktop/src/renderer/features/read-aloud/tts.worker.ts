@@ -18,6 +18,8 @@ env.useBrowserCache = false
 const onnx = env.backends.onnx.wasm!
 onnx.wasmPaths = { wasm, mjs }
 onnx.proxy = false
+// The page runs several of these workers; it gives each its share of the cores in the name.
+onnx.numThreads = Number(self.name.split(':')[1]) || 1
 
 // Routes Hub URLs (kokoro-js fetches voices from a fixed one) through the cache, and counts the
 // bytes of each file so the first use can show download progress.
@@ -53,12 +55,12 @@ self.fetch = async (input, init) => {
 
 let model: Promise<KokoroTTS> | null = null
 const load = () =>
-  (model ??= KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: KOKORO_DTYPE, device: 'wasm' }).catch(
-    (e: unknown) => {
+  (model ??= KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: KOKORO_DTYPE, device: 'wasm' })
+    .then((tts) => (post({ type: 'loaded' }), tts))
+    .catch((e: unknown) => {
       model = null // let the next request try again (e.g. after going back online)
       throw e
-    },
-  ))
+    }))
 
 self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
   try {

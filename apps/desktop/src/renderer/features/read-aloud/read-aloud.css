@@ -1,25 +1,91 @@
+/* The sentence being read, in the PDF text layer or the inbox card. */
+::highlight(read-aloud) {
+  background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
 .ra {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-.ra-buttons {
-  display: flex;
   gap: 8px;
+}
+.ra-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+}
+.ra-player {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ra-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ra-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.ra-icon:hover {
+  background: var(--accent-soft);
+}
+.ra-main {
+  width: 40px;
+  height: 40px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ra-main:hover {
+  background: var(--accent-hover);
+}
+.ra-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ra-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  overflow: hidden;
+}
+.ra-bar.ra-thin {
+  height: 4px;
+}
+.ra-bar > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+.ra-ready {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.ra-played {
+  background: var(--accent);
 }
 .ra-status {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  font-style: italic;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: 12px;
 }
 .ra-note {
   display: block;
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--muted);
 }
 .ra-mini {
@@ -29,16 +95,22 @@
   transform: translateX(-50%);
   z-index: 20;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(560px, 80vw);
-  padding: 6px 8px 6px 16px;
+  flex-direction: column;
+  gap: 6px;
+  width: min(440px, 80vw);
+  padding: 8px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
 }
+.ra-mini-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .ra-mini-title {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

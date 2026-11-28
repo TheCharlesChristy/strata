@@ -7,6 +7,11 @@ const PATHS = {
   setup: 'M4 6h10M18 6h2M4 12h2m4 0h10M4 18h12m4 0h0M16 4v4m-8 2v4m8 2v4',
   settings:
     'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1',
+  play: 'M7 4.5v15L19 12 7 4.5Z',
+  pause: 'M8 5v14M16 5v14',
+  stop: 'M6.5 6.5h11v11h-11z',
+  previous: 'M18 6v12l-9-6 9-6ZM6 6v12',
+  next: 'M6 6v12l9-6-9-6ZM18 6v12',
 } as const
 
 export type IconName = keyof typeof PATHS

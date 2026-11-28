@@ -3,7 +3,9 @@ import type { Highlight } from '@strata/core'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { useCommands } from '../../../commands/registry'
 import { mutate } from '../../../lib/mutate'
+import { useStore } from '../../../lib/store'
 import { useRevision } from '../../../lib/vault'
+import { showPage } from '../follow'
 import { MEANING } from '../meaning'
 import { loadPosition, savePosition } from '../position'
 import { readSelection, type PdfSelection } from '../selection/readSelection'
@@ -169,6 +171,14 @@ export function PdfViewer({ paperId, data }: { paperId: string; data: Uint8Array
     if (layout && (activeHit.page - 1 < first || activeHit.page - 1 > last)) goTo(activeHit.page)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new active hit moves the view
   }, [activeHit, layout])
+
+  // Another feature (read aloud) asks for a page of this paper: scroll there if it is off screen.
+  const wanted = useStore(showPage)
+  useEffect(() => {
+    if (!layout || wanted?.paperId !== paperId) return
+    if (wanted.page - 1 < first || wanted.page - 1 > last) goTo(wanted.page)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new request moves the view
+  }, [wanted, layout])
 
   const step = (by: number) => hits.length && setActive((a) => (a + by + hits.length) % hits.length)
   const openFind = () => {
