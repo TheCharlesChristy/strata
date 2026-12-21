@@ -13,8 +13,8 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
     "test": "vitest run --passWithNoTests",
     "e2e": "electron-vite build && playwright test",
-    "dist": "electron-vite build && electron-builder --publish never",
-    "dist:linux": "electron-vite build && electron-builder --linux --publish never"
+    "dist": "pnpm --filter @strata/mcp build:standalone && electron-vite build && electron-builder --publish never",
+    "dist:linux": "pnpm --filter @strata/mcp build:standalone && electron-vite build && electron-builder --linux --publish never"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -42,8 +42,9 @@ export function ConnectorSettings() {
       {!info.vault && <p className="settings-value">Open a project first.</p>}
       {!info.script && (
         <p className="settings-value">
-          Build the connector once: <code>pnpm --filter @strata/mcp build</code>, then reopen
-          Settings.
+          The connector is not part of this copy of Strata. Install a newer package, or when running
+          from the source folder build it with <code>pnpm --filter @strata/mcp build</code> and
+          reopen Settings.
         </p>
       )}
       {ready && (
