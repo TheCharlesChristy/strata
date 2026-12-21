@@ -57,5 +57,5 @@ export interface RelatedWork {
 /** Where an open-access PDF can be downloaded from. */
 export interface PdfSource {
   url: string
-  source: 'arxiv' | 'unpaywall' | 'openalex'
+  source: 'arxiv' | 'unpaywall' | 'openalex' | 'semanticscholar' | 'arxiv-title'
 }

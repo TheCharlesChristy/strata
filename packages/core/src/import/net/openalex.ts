@@ -16,6 +16,8 @@ export interface OpenAlexWork {
   authorships?: { author?: { display_name?: string } }[]
   primary_location?: { source?: { display_name?: string } | null } | null
   best_oa_location?: { pdf_url?: string | null } | null
+  /** Every known copy (publisher, repositories, preprint servers); only some have a PDF link. */
+  locations?: { pdf_url?: string | null }[]
   abstract_inverted_index?: Record<string, number[]> | null
   referenced_works?: string[]
 }

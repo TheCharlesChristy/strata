@@ -163,12 +163,83 @@ describe('pdf', () => {
     })
   })
 
-  it('asks for the contact email when it is missing', async () => {
+  it('asks for the contact email when it is missing and email-free sources found nothing', async () => {
     const { env, calls } = fakeEnv({})
     expect(await createNetImporter(env, () => '').findPdf(doi)).toMatchObject({
       error: { kind: 'needs-email' },
     })
-    expect(calls).toEqual([])
+    expect(calls.some((c) => /unpaywall|openalex/.test(c))).toBe(false)
+  })
+
+  it('collects every copy, best first, from all sources', async () => {
+    const { env } = fakeEnv({
+      'api.unpaywall.org': {
+        body: {
+          best_oa_location: { url_for_pdf: 'https://oa.example.org/up.pdf' },
+          oa_locations: [
+            { url_for_pdf: 'https://oa.example.org/up.pdf' },
+            { url_for_pdf: 'https://repo.example.org/accepted.pdf' },
+          ],
+        },
+      },
+      'api.openalex.org': {
+        body: {
+          id: 'W1',
+          locations: [{ pdf_url: null }, { pdf_url: 'https://uni.example.org/x.pdf' }],
+        },
+      },
+      'api.semanticscholar.org': {
+        body: {
+          openAccessPdf: { url: 'https://s2.example.org/y.pdf' },
+          externalIds: { ArXiv: '2101.00009' },
+        },
+      },
+    })
+    const res = await createNetImporter(env, () => 'me@example.org').findPdfs(doi)
+    expect(res.ok && res.value.map((s) => `${s.source} ${s.url}`)).toEqual([
+      'unpaywall https://oa.example.org/up.pdf',
+      'unpaywall https://repo.example.org/accepted.pdf',
+      'openalex https://uni.example.org/x.pdf',
+      'semanticscholar https://s2.example.org/y.pdf',
+      'arxiv https://arxiv.org/pdf/2101.00009',
+    ])
+  })
+
+  it('finds an arXiv preprint by its title', async () => {
+    const feed = `<feed><entry><id>http://arxiv.org/abs/2202.00002v3</id>
+      <title>Tidal Patterns in
+        Fictional Harbours</title></entry></feed>`
+    const { env, calls } = fakeEnv({ 'export.arxiv.org': { body: feed } })
+    const res = await createNetImporter(env, () => 'me@example.org').findPdfs({
+      title: 'Tidal patterns in fictional harbours',
+    })
+    expect(res).toMatchObject({
+      ok: true,
+      value: [{ source: 'arxiv-title', url: 'https://arxiv.org/pdf/2202.00002' }],
+    })
+    expect(calls.at(-1)).toContain('search_query=ti:tidal+AND+ti:patterns')
+
+    const other = fakeEnv({ 'export.arxiv.org': { body: feed.replace('Tidal', 'Lunar') } })
+    expect(
+      await createNetImporter(other.env, () => 'me@example.org').findPdfs({
+        title: 'Tidal patterns in fictional harbours',
+      }),
+    ).toMatchObject({ error: { kind: 'no-open-access' } })
+  })
+
+  it('skips links that lead to a login page and downloads the next one', async () => {
+    const { env } = fakeEnv({
+      'wall.example.org': { body: '<html>Sign in</html>' },
+      'oa.example.org': { body: pdf },
+    })
+    const res = await createNetImporter(env, () => '').downloadFirstPdf(
+      [
+        { url: 'https://wall.example.org/a.pdf', source: 'openalex' },
+        { url: 'https://oa.example.org/a.pdf', source: 'unpaywall' },
+      ],
+      () => {},
+    )
+    expect(res).toMatchObject({ ok: true, value: { source: { source: 'unpaywall' } } })
   })
 
   it('prefers Unpaywall, then OpenAlex best_oa_location, then reports none', async () => {

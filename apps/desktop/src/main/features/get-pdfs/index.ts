@@ -96,13 +96,13 @@ export const getPdfs: StrataApi['getPdfs'] = {
         if (stopRequested || session() !== started) break
         run.current = item.title
         const paper = byId.get(item.id)!
-        const found = await net.findPdf(paper)
+        const found = await net.findPdfs(paper)
         let error: NetError | null = found.ok ? null : found.error
         if (found.ok) {
-          const pdf = await net.downloadPdf(found.value.url, () => undefined)
-          if (pdf.ok && (await writeAttachment(started.info.path, item.id, pdf.value, false)))
+          const pdf = await net.downloadFirstPdf(found.value, () => undefined)
+          if (pdf.ok && (await writeAttachment(started.info.path, item.id, pdf.value.bytes, false)))
             run.found++
-          else if (!pdf.ok) error = pdf.error
+          else if (!pdf.ok && pdf.error.kind === 'offline') error = pdf.error
         }
         run.done++
         if (error && STOPPERS.has(error.kind)) {

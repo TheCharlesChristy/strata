@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Icon } from '@strata/ui'
 import type { FreeFindProgress, MissingPdf, WatchState } from '../../../shared/api/getPdfs'
+import { Slot } from '../../registries/slots'
 import { goBack, navigate } from '../../shell/router'
 import { useSelection } from '../../stores/selection'
 import { toast } from '../../toasts/toasts'
@@ -10,8 +11,9 @@ const api = () => window.strata.getPdfs
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
 /**
- * Fills in missing PDFs: free legal copies automatically, then the rest one at a time through the
- * user's own browser and university login, with Strata watching the Downloads folder.
+ * Fills in missing PDFs: free legal copies automatically, then the rest one at a time with the user's
+ * university login, either in Strata's own browser (one click per paper, then on to the next) or in
+ * their own browser with Strata watching the Downloads folder.
  */
 export function GetPdfsScreen() {
   const { projectId } = useSelection()
@@ -19,6 +21,7 @@ export function GetPdfsScreen() {
   const [free, setFree] = useState<FreeFindProgress | null>(null)
   const [watch, setWatch] = useState<WatchState | null>(null)
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set())
+  const [browsing, setBrowsing] = useState(false)
   const attachedCount = useRef(0)
 
   const refresh = useCallback(async () => {
@@ -100,6 +103,53 @@ export function GetPdfsScreen() {
   const current = todo.find((p) => !skipped.has(p.id) && p.page) ?? null
   const rest = todo.filter((p) => p !== current)
   const unmatched = watch?.unmatched ?? []
+  const skip = (id: string) => setSkipped((s) => new Set([...s, id]))
+
+  if (browsing) {
+    const left = todo.filter((p) => p.page && !skipped.has(p.id)).length
+    return (
+      <section className="get-pdfs-browse">
+        <header className="get-pdfs-browse-bar">
+          <Button variant="quiet" onClick={() => setBrowsing(false)}>
+            <Icon name="back" size={14} /> List
+          </Button>
+          {current ? (
+            <>
+              <span className="get-pdfs-browse-title" title={current.title}>
+                <strong>{current.title}</strong>
+                <span className="get-pdfs-why">
+                  {' '}
+                  · {left} left{current.why ? ` · ${current.why}` : ''}
+                </span>
+              </span>
+              <Button variant="quiet" onClick={() => skip(current.id)}>
+                Skip
+              </Button>
+            </>
+          ) : (
+            <span className="get-pdfs-browse-title">
+              {todo.length ? 'No more papers to open.' : 'Every paper has a PDF.'}
+            </span>
+          )}
+        </header>
+        <p className="get-pdfs-hint">
+          Sign in once with your university login; Strata remembers it. Then click <b>Get PDF</b>{' '}
+          (or the page's own PDF button). Strata saves it to this paper and opens the next one.
+        </p>
+        {current?.page && (
+          <div className="get-pdfs-browse-pane">
+            <Slot
+              name="reader.webview"
+              paperId={current.id}
+              url={current.page}
+              autoSave
+              onSaved={() => void refresh()}
+            />
+          </div>
+        )}
+      </section>
+    )
+  }
 
   return (
     <section className="get-pdfs">
@@ -118,7 +168,8 @@ export function GetPdfsScreen() {
       <div className="get-pdfs-card">
         <h2>1. Free copies</h2>
         <p className="get-pdfs-note">
-          Strata looks for free, legal copies (Unpaywall, OpenAlex, arXiv) and attaches them.
+          Strata looks for free, legal copies (Unpaywall, OpenAlex, Semantic Scholar, arXiv,
+          including preprints with the same title) and attaches them.
         </p>
         {free?.running ? (
           <div className="get-pdfs-progress">
@@ -158,15 +209,22 @@ export function GetPdfsScreen() {
       <div className="get-pdfs-card">
         <h2>2. The rest, with your university login</h2>
         <p className="get-pdfs-note">
+          Fastest: go through them in Strata. Each paper opens in Strata's browser; sign in once,
+          click <b>Get PDF</b>, and the next paper opens.
+        </p>
+        <div className="get-pdfs-row">
+          <Button variant="primary" disabled={!current} onClick={() => setBrowsing(true)}>
+            Go through them in Strata
+          </Button>
+        </div>
+        <h3>Or use your own browser</h3>
+        <p className="get-pdfs-note">
           Open a paper, sign in with your university login, and save the PDF. Strata watches{' '}
           <code>{watch?.folder || 'your Downloads folder'}</code>, works out which paper it is and
           attaches it. Strata never signs in or downloads from publishers for you.
         </p>
         <div className="get-pdfs-row">
-          <Button
-            variant={watch?.watching ? 'ghost' : 'primary'}
-            onClick={() => void toggleWatch()}
-          >
+          <Button onClick={() => void toggleWatch()}>
             {watch?.watching ? 'Stop watching' : 'Start watching Downloads'}
           </Button>
           <Button variant="quiet" onClick={async () => setWatch(await api().chooseFolder())}>
@@ -188,13 +246,8 @@ export function GetPdfsScreen() {
               {[current.year, current.why].filter(Boolean).join(' · ')}
             </span>
             <div className="get-pdfs-row">
-              <Button variant="primary" onClick={() => void open(current)}>
-                Open paper page
-              </Button>
-              <Button
-                variant="quiet"
-                onClick={() => setSkipped((s) => new Set([...s, current.id]))}
-              >
+              <Button onClick={() => void open(current)}>Open in my browser</Button>
+              <Button variant="quiet" onClick={() => skip(current.id)}>
                 Skip for now
               </Button>
             </div>

@@ -1,3 +1,4 @@
+import { normTitle, titleSimilarity } from '../files/dedupe'
 import { requestError, statusError, type Http } from './http'
 import type { OpenAlex } from './openalex'
 import { fail, ok, type NetEnv, type NetResult, type PdfSource } from './types'
@@ -9,49 +10,143 @@ interface Unpaywall {
   best_oa_location?: UnpaywallLocation | null
   oa_locations?: UnpaywallLocation[]
 }
+interface SemanticScholar {
+  openAccessPdf?: { url?: string | null } | null
+  externalIds?: { ArXiv?: string | null } | null
+}
 
 export interface PdfTarget {
   doi?: string
   arxivId?: string
   openalexId?: string
+  /** Used to find an arXiv copy of a paper that has no arXiv id. */
+  title?: string
 }
 
 const DOWNLOAD_TIMEOUT_MS = 120_000
+/** An arXiv title search hit must be this close to the paper's title. */
+const ARXIV_TITLE_MATCH = 0.9
+
+const arxivPdf = (id: string) => `https://arxiv.org/pdf/${id}`
+
+/** Squashes whitespace and turns arXiv's XML entities back into text. */
+const text = (s: string) =>
+  s
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** The arXiv id of a preprint with (almost) the same title, if there is one. */
+async function arxivByTitle(http: Http, title: string): Promise<string | null> {
+  const words = normTitle(title)
+    .split(' ')
+    .filter((w) => w.length > 2)
+    .slice(0, 12)
+  if (words.length < 3) return null
+  const query = words.map((w) => `ti:${w}`).join('+AND+')
+  const res = await http.get(
+    `https://export.arxiv.org/api/query?search_query=${query}&max_results=5`,
+  )
+  if (!res.ok) return null
+  for (const [, entry] of res.value.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const t = /<title>([\s\S]*?)<\/title>/.exec(entry!)?.[1]
+    const id = /<id>https?:\/\/arxiv\.org\/abs\/([^<]+?)(?:v\d+)?<\/id>/.exec(entry!)?.[1]
+    if (t && id && titleSimilarity(text(t), title) >= ARXIV_TITLE_MATCH) return id
+  }
+  return null
+}
 
 /**
- * Finds a legal open-access PDF: arXiv directly; otherwise Unpaywall (needs the user's contact email,
- * so a missing one is a typed "needs-email" result for the UI to turn into a prompt), then OpenAlex.
+ * Every legal open-access PDF link we can find for a paper, best first: arXiv by id; Unpaywall (all
+ * of its copies); OpenAlex (best copy, then every location with a PDF); Semantic Scholar; and an
+ * arXiv preprint with the same title. Unpaywall and OpenAlex need the user's contact email, so with
+ * none the result is a typed "needs-email" unless the email-free sources found something.
  */
+export async function findPdfSources(
+  http: Http,
+  openalex: OpenAlex,
+  paper: PdfTarget,
+  email: string,
+): Promise<NetResult<PdfSource[]>> {
+  const out: PdfSource[] = []
+  const add = (url: string | null | undefined, source: PdfSource['source']) => {
+    if (url && /^https?:\/\//i.test(url) && !out.some((s) => s.url === url))
+      out.push({ url, source })
+  }
+  if (paper.arxivId) add(arxivPdf(paper.arxivId), 'arxiv')
+  const ref = paper.doi ? `doi:${paper.doi}` : paper.openalexId
+  if (!ref && !paper.title && !out.length)
+    return fail('no-open-access', 'This paper has no DOI to look up')
+
+  if (email && paper.doi) {
+    const res = await http.getJson<Unpaywall>(
+      `https://api.unpaywall.org/v2/${encodeURI(paper.doi)}?email=${encodeURIComponent(email)}`,
+    )
+    if (res.ok) {
+      add(res.value.best_oa_location?.url_for_pdf, 'unpaywall')
+      for (const l of res.value.oa_locations ?? []) add(l.url_for_pdf, 'unpaywall')
+    } else if (res.error.kind !== 'not-found' && !out.length) return res
+  }
+  if (email && ref) {
+    const work = await openalex.work(ref)
+    if (work.ok) {
+      add(work.value.best_oa_location?.pdf_url, 'openalex')
+      for (const l of work.value.locations ?? []) add(l.pdf_url, 'openalex')
+    } else if (work.error.kind !== 'not-found' && !out.length) return work
+  }
+  const s2ref = paper.doi ? `DOI:${paper.doi}` : paper.arxivId ? `ARXIV:${paper.arxivId}` : null
+  if (s2ref) {
+    const res = await http.getJson<SemanticScholar>(
+      `https://api.semanticscholar.org/graph/v1/paper/${encodeURI(s2ref)}?fields=openAccessPdf,externalIds`,
+    )
+    if (res.ok) {
+      add(res.value.openAccessPdf?.url, 'semanticscholar')
+      const arxiv = res.value.externalIds?.ArXiv
+      if (arxiv) add(arxivPdf(arxiv), 'arxiv')
+    }
+  }
+  if (!out.some((s) => s.source.startsWith('arxiv')) && paper.title) {
+    const id = await arxivByTitle(http, paper.title)
+    if (id) add(arxivPdf(id), 'arxiv-title')
+  }
+  if (out.length) return ok(out)
+  return email
+    ? fail('no-open-access', 'No open-access copy found')
+    : fail('needs-email', 'Set your contact email in Settings to look for open-access PDFs')
+}
+
+/** The best open-access PDF link (see `findPdfSources`). */
 export async function findPdfSource(
   http: Http,
   openalex: OpenAlex,
   paper: PdfTarget,
   email: string,
 ): Promise<NetResult<PdfSource>> {
-  if (paper.arxivId) return ok({ url: `https://arxiv.org/pdf/${paper.arxivId}`, source: 'arxiv' })
-  const ref = paper.doi ? `doi:${paper.doi}` : paper.openalexId
-  if (!ref) return fail('no-open-access', 'This paper has no DOI to look up')
-  if (!email)
-    return fail('needs-email', 'Set your contact email in Settings to look for open-access PDFs')
+  const res = await findPdfSources(http, openalex, paper, email)
+  return res.ok ? ok(res.value[0]!) : res
+}
 
-  if (paper.doi) {
-    const res = await http.getJson<Unpaywall>(
-      `https://api.unpaywall.org/v2/${encodeURI(paper.doi)}?email=${encodeURIComponent(email)}`,
-    )
-    if (res.ok) {
-      const url =
-        res.value.best_oa_location?.url_for_pdf ??
-        res.value.oa_locations?.find((l) => l.url_for_pdf)?.url_for_pdf
-      if (url) return ok({ url, source: 'unpaywall' })
-    } else if (res.error.kind !== 'not-found') return res
+/**
+ * Tries each link in turn and returns the first real PDF: many "PDF" links lead to a landing page
+ * or a login wall, which `downloadPdf` rejects.
+ */
+export async function downloadFirstPdf(
+  env: NetEnv,
+  sources: readonly PdfSource[],
+  onProgress: (received: number, total: number | null) => void,
+): Promise<NetResult<{ bytes: Uint8Array; source: PdfSource }>> {
+  let last: NetResult<never> = fail('no-open-access', 'No open-access copy found')
+  for (const source of sources) {
+    const res = await downloadPdf(env, source.url, onProgress)
+    if (res.ok) return ok({ bytes: res.value, source })
+    last = res
+    if (res.error.kind === 'offline') break
   }
-  const work = await openalex.work(ref)
-  if (!work.ok)
-    return work.error.kind === 'not-found'
-      ? fail('no-open-access', 'No open-access copy found')
-      : work
-  const url = work.value.best_oa_location?.pdf_url
-  return url ? ok({ url, source: 'openalex' }) : fail('no-open-access', 'No open-access copy found')
+  return last
 }
 
 /** Downloads a PDF, reporting bytes as they arrive; rejects landing pages that are not PDFs. */

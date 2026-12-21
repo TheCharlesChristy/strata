@@ -16,6 +16,8 @@ export interface WebState {
   canGoForward: boolean
   /** The page is a PDF or has downloaded one that "Save PDF to library" can store. */
   hasPdf: boolean
+  /** The page's own link to its PDF (publishers' `citation_pdf_url` tag), if it has one. */
+  pdfLink: string | null
   /** A new-window request the page made; opens in the system browser only if the user asks. */
   popup: string | null
 }
@@ -32,6 +34,8 @@ export interface ReaderWebApi {
   state(): Promise<WebState>
   control(action: 'back' | 'forward' | 'reload' | 'stop'): Promise<void>
   openExternal(url: string): Promise<void>
+  /** Opens `pdfLink` in the pane, as a click on the page's PDF button would; false when there is none. */
+  openPdfLink(): Promise<boolean>
   /** Stores the page's PDF as `attachments/<paperId>.pdf` in the open vault. */
   savePdf(paperId: string): Promise<SavePdfResult>
 }
@@ -43,5 +47,6 @@ export const readerWebMethods: Methods<ReaderWebApi> = {
   state: true,
   control: true,
   openExternal: true,
+  openPdfLink: true,
   savePdf: true,
 }

@@ -5,8 +5,11 @@ import { createRegistry } from '../lib/registry'
 export interface SlotProps {
   /** Reader side panel for the open paper. Host: reader route. */
   'reader.panel': { paperId: string }
-  /** Built-in browser pane. Host: reader route, which reopens the paper as a PDF after `onSaved`. */
-  'reader.webview': { paperId: string; url: string; onSaved: () => void }
+  /**
+   * Built-in browser pane. Hosts: reader route, which reopens the paper as a PDF after `onSaved`, and
+   * get-pdfs, which sets `autoSave` so a PDF the page delivers is stored without another click.
+   */
+  'reader.webview': { paperId: string; url: string; onSaved: () => void; autoSave?: boolean }
   /** Extra sections of a paper's side panel, after its coding. Host: graph-panel PaperPanel. */
   'paper.panel': { paperId: string; projectId: string | null }
   /** Bottom-centre of the graph (inbox pill/tray). Host: graph route. */

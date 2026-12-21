@@ -4,7 +4,7 @@ import { crossrefByDoi } from './crossref'
 import { createHttp, type HttpOptions } from './http'
 import { parseIdentifier } from './ids'
 import { createOpenAlex, shortId, workToMeta } from './openalex'
-import { downloadPdf, findPdfSource, type PdfTarget } from './pdf'
+import { downloadFirstPdf, downloadPdf, findPdfSource, findPdfSources, type PdfTarget } from './pdf'
 import {
   fail,
   ok,
@@ -42,6 +42,13 @@ export interface NetImporter {
   /** Works citing this one, most cited first. */
   citedBy(ref: string): Promise<NetResult<RelatedWork[]>>
   findPdf(paper: PdfTarget): Promise<NetResult<PdfSource>>
+  /** Every open-access PDF link found, best first. */
+  findPdfs(paper: PdfTarget): Promise<NetResult<PdfSource[]>>
+  /** Downloads the first link that really is a PDF. */
+  downloadFirstPdf(
+    sources: readonly PdfSource[],
+    onProgress: (received: number, total: number | null) => void,
+  ): Promise<NetResult<{ bytes: Uint8Array; source: PdfSource }>>
   downloadPdf(
     url: string,
     onProgress: (received: number, total: number | null) => void,
@@ -95,7 +102,9 @@ export function createNetImporter(
     references: openalex.references,
     citedBy: openalex.citedBy,
     findPdf: (paper) => findPdfSource(http, openalex, paper, email()),
+    findPdfs: (paper) => findPdfSources(http, openalex, paper, email()),
     downloadPdf: (url, onProgress) => downloadPdf(env, url, onProgress),
+    downloadFirstPdf: (sources, onProgress) => downloadFirstPdf(env, sources, onProgress),
 
     async enrich(targets, library) {
       const fetched: {
