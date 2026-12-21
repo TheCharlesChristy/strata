@@ -10,6 +10,7 @@ const readerWeb: StrataApi['readerWeb'] = {
   state: web.state,
   control: web.control,
   openExternal: web.openExternal,
+  openPdfLink: web.openPdfLink,
   savePdf: (paperId) => web.savePdf(paperId, openVault()?.path ?? null),
 }
 

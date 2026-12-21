@@ -1,4 +1,6 @@
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron as electron, expect, test } from '@playwright/test'
@@ -56,4 +58,70 @@ test('get missing PDFs: watch Downloads, match, attach, ask', async () => {
   if (process.env['STRATA_E2E_SHOT'])
     await page.screenshot({ path: process.env['STRATA_E2E_SHOT'] })
   await app.close()
+})
+
+test("get missing PDFs in Strata's browser: Get PDF saves and opens the next paper", async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'strata-e2e-browse-'))
+  // A fake publisher: each paper page carries the citation_pdf_url tag publishers add.
+  const server = createServer((req, res) => {
+    const m = /^\/(paper|pdf)\/(\w+)/.exec(req.url ?? '')
+    if (m?.[1] === 'pdf') {
+      res.writeHead(200, { 'content-type': 'application/pdf' })
+      return res.end(pdf(`Paper ${m[2]}`))
+    }
+    res.writeHead(m ? 200 : 404, { 'content-type': 'text/html' })
+    res.end(
+      `<html><head><title>${m?.[2]}</title><meta name="citation_pdf_url" content="/pdf/${m?.[2]}"></head><body>Paper ${m?.[2]}</body></html>`,
+    )
+  })
+  await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
+  const port = (server.address() as AddressInfo).port
+  const bibFile = join(dir, 'web.bib')
+  writeFileSync(
+    bibFile,
+    ['one', 'two', 'three']
+      .map(
+        (k, i) =>
+          `@article{${k}, title={Fictional web paper ${k}}, author={Doe, Jo}, year={${2020 + i}}, url={http://127.0.0.1:${port}/paper/${k}}}`,
+      )
+      .join('\n'),
+  )
+
+  const app = await electron.launch({
+    args: [
+      resolve(__dirname, '..'),
+      `--user-data-dir=${join(dir, 'user-data')}`,
+      ...(process.env['STRATA_E2E_NO_SANDBOX'] ? ['--no-sandbox'] : []),
+    ],
+    env: { ...process.env, STRATA_E2E_PICK: dir, HOME: dir },
+  })
+  const page = await app.firstWindow()
+  await page.getByLabel('Project name').fill('Browse test')
+  await page.getByRole('button', { name: 'Create project' }).click()
+  await page.keyboard.press('Control+n')
+  await page.locator('input[type=file]').setInputFiles(bibFile)
+  await expect(page.getByText('Added 3 papers')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Get missing PDFs' }).click()
+  await page.getByRole('button', { name: 'Go through them in Strata' }).click()
+  // Newest first: three, then two.
+  await expect(page.getByText('Fictional web paper three')).toBeVisible()
+  await page.getByRole('button', { name: 'Get PDF' }).click()
+  await expect(page.getByText('Fictional web paper two')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('2 left')).toBeVisible()
+  const attachments = () => readdirSync(join(dir, 'Browse test', 'attachments'))
+  expect(attachments()).toHaveLength(1)
+  // The next paper's page must not inherit the previous page's PDF.
+  await page.waitForTimeout(2000)
+  expect(attachments()).toHaveLength(1)
+  await page.getByRole('button', { name: 'Get PDF' }).click()
+  await expect(page.getByText('Fictional web paper one')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('1 left')).toBeVisible()
+  expect(attachments()).toHaveLength(2)
+
+  if (process.env['STRATA_E2E_SHOT_BROWSE'])
+    await page.screenshot({ path: process.env['STRATA_E2E_SHOT_BROWSE'] })
+  await app.close()
+  server.close()
 })

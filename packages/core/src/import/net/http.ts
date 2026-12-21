@@ -16,8 +16,9 @@ export interface Http {
 
 const hostOf = (url: string) => /^https?:\/\/([^/]+)/.exec(url)?.[1] ?? url
 
-/** arXiv asks for one request every 3 s; the others tolerate a few per second. */
-const defaultInterval = (host: string) => (host.endsWith('arxiv.org') ? 3000 : 150)
+/** arXiv asks for one request every 3 s, Semantic Scholar (without a key) one a second; the others tolerate a few per second. */
+const defaultInterval = (host: string) =>
+  host.endsWith('arxiv.org') ? 3000 : host.endsWith('semanticscholar.org') ? 1100 : 150
 
 /** Maps a failed request to a typed error. Shared with the PDF download. */
 export function requestError(e: unknown): NetResult<never> {

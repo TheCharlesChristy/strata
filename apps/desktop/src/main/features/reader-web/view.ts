@@ -16,12 +16,18 @@ const EMPTY: WebState = {
   canGoBack: false,
   canGoForward: false,
   hasPdf: false,
+  pdfLink: null,
   popup: null,
 }
 
 let view: WebContentsView | null = null
 let requested = ''
 let popup: string | null = null
+/** The page's own "PDF" link (`citation_pdf_url`, which publishers add for Google Scholar). */
+let pdfLink: string | null = null
+/** Pages whose server said they are PDFs (publishers' PDF links often have no ".pdf" in them). */
+const pdfPages = new Set<string>()
+const isPdfPage = (url: string) => looksLikePdf(url) || pdfPages.has(url)
 /** Resolves to the path of the latest PDF the page downloaded. */
 let captured: Promise<string> | null = null
 let capturedReady = false
@@ -40,6 +46,18 @@ function lockDownSession(): void {
   ses.setPermissionRequestHandler((_wc, _perm, done) => done(false))
   ses.setPermissionCheckHandler(() => false)
   ses.setDevicePermissionHandler(() => false)
+  ses.webRequest.onHeadersReceived({ urls: ['http://*/*', 'https://*/*'] }, (details, done) => {
+    if (details.resourceType === 'mainFrame') {
+      const type = Object.entries(details.responseHeaders ?? {}).find(
+        ([k]) => k.toLowerCase() === 'content-type',
+      )?.[1]?.[0]
+      if (type?.toLowerCase().startsWith('application/pdf')) {
+        pdfPages.add(details.url)
+        if (pdfPages.size > 100) pdfPages.delete(pdfPages.values().next().value!)
+      }
+    }
+    done({})
+  })
   ses.on('will-download', (_e, item, wc) => {
     if (wc !== view?.webContents) return item.cancel() // only the reader page, not other contents
     if (item.getMimeType() !== 'application/pdf' && !looksLikePdf(item.getURL()))
@@ -81,15 +99,33 @@ function create(win: BrowserWindow): WebContentsView {
     popup = httpUrl(url)
     return { action: 'deny' }
   })
+  wc.on('did-stop-loading', () => void readPdfLink(wc))
   wc.on('did-start-navigation', (e) => {
     if (e.isMainFrame && !e.isSameDocument) {
       popup = null
+      pdfLink = null
       discardCapture() // a download belongs to the page that started it
     }
   })
   win.contentView.addChildView(v)
   win.once('closed', () => (view = null))
   return v
+}
+
+/** Reads the page's citation_pdf_url in an isolated world, so page scripts cannot interfere. */
+async function readPdfLink(wc: Electron.WebContents): Promise<void> {
+  try {
+    const value: unknown = await wc.executeJavaScriptInIsolatedWorld(1001, [
+      {
+        code: "document.querySelector('meta[name=\"citation_pdf_url\"]')?.content ?? ''",
+      },
+    ])
+    const link =
+      typeof value === 'string' && value ? httpUrl(new URL(value, wc.getURL()).href) : null
+    pdfLink = link && link !== wc.getURL() ? link : null
+  } catch {
+    pdfLink = null // page gone, or a URL that does not parse
+  }
 }
 
 const rect = (b: WebBounds): Electron.Rectangle => ({
@@ -127,7 +163,8 @@ export async function state(): Promise<WebState> {
     loading: wc.isLoading(),
     canGoBack: wc.navigationHistory.canGoBack(),
     canGoForward: wc.navigationHistory.canGoForward(),
-    hasPdf: capturedReady || looksLikePdf(url),
+    hasPdf: capturedReady || isPdfPage(url),
+    pdfLink,
     popup,
   }
 }
@@ -139,6 +176,14 @@ export async function control(action: 'back' | 'forward' | 'reload' | 'stop'): P
   else if (action === 'forward') wc.navigationHistory.goForward()
   else if (action === 'reload') wc.reload()
   else wc.stop()
+}
+
+/** Follows the page's own PDF link, as if the user clicked it; the download is captured as usual. */
+export async function openPdfLink(): Promise<boolean> {
+  const wc = view?.webContents
+  if (!wc || !pdfLink) return false
+  wc.loadURL(pdfLink).catch(() => undefined) // a PDF "navigation" turns into a download
+  return true
 }
 
 export async function openExternal(url: string): Promise<void> {
@@ -156,7 +201,13 @@ export async function savePdf(paperId: string, vaultPath: string | null): Promis
   const wc = view?.webContents
   if (!wc || !vaultPath) return { ok: false, reason: 'Open a paper and a project first' }
   try {
-    if (!capturedReady && looksLikePdf(wc.getURL())) wc.downloadURL(wc.getURL())
+    if (!capturedReady && wc.isLoading())
+      return { ok: false, reason: 'The page is still loading; try again in a moment' }
+    if (!capturedReady && isPdfPage(wc.getURL())) {
+      wc.downloadURL(wc.getURL())
+      // 'will-download' fires a moment later; wait for it rather than report "no download".
+      for (let i = 0; i < 50 && !captured; i++) await new Promise((r) => setTimeout(r, 100))
+    }
     if (!captured)
       return { ok: false, reason: 'Download the PDF from this page first, then save it' }
     const source = await Promise.race([captured, timeout(DOWNLOAD_WAIT_MS)])

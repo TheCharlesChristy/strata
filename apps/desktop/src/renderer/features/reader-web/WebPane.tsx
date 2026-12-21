@@ -14,12 +14,14 @@ const sameBounds = (a: WebBounds | null, b: WebBounds) =>
 const control = (action: Parameters<ReaderWebApi['control']>[0]) => () => void api().control(action)
 
 /** The built-in browser: a toolbar plus a placeholder the main process fills with a native view. */
-export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) {
+export function WebPane({ paperId, url, onSaved, autoSave }: SlotProps['reader.webview']) {
   const slot = useRef<HTMLDivElement>(null)
   const sent = useRef<WebBounds | null>(null)
   const [web, setWeb] = useState<WebState | null>(null)
   const [dismissed, setDismissed] = useState<string | null>(null)
   const covered = useRef(false)
+  /** The page `web` describes: null until the first state of the current `url` arrives. */
+  const webFor = useRef<string | null>(null)
 
   const measure = useCallback((): WebBounds => {
     const r = slot.current!.getBoundingClientRect()
@@ -36,7 +38,12 @@ export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) 
 
   useEffect(() => {
     sent.current = measure()
-    void api().show(url, sent.current)
+    setWeb(null) // never act on the previous page's state
+    webFor.current = null
+    let shown = false
+    void api()
+      .show(url, sent.current)
+      .then(() => (shown = true))
     const observer = new ResizeObserver(sync)
     observer.observe(slot.current!)
     window.addEventListener('resize', sync)
@@ -50,7 +57,13 @@ export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) 
         else void api().show(url, measure())
       }
       sync()
-      void api().state().then(setWeb)
+      if (shown)
+        void api()
+          .state()
+          .then((st) => {
+            webFor.current = url
+            setWeb(st)
+          })
     }, POLL_MS)
     return () => {
       clearInterval(timer)
@@ -62,12 +75,28 @@ export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) 
     }
   }, [url, measure, sync])
 
+  const saving = useRef(false)
   const savePdf = useCallback(async () => {
+    if (saving.current) return
+    saving.current = true
     toast('Saving PDF…')
-    const r = await api().savePdf(paperId)
-    toast(r.ok ? `Saved ${r.path}` : r.reason)
-    if (r.ok) onSaved()
+    try {
+      const r = await api().savePdf(paperId)
+      toast(r.ok ? `Saved ${r.path}` : r.reason)
+      if (r.ok) onSaved()
+    } finally {
+      saving.current = false
+    }
   }, [paperId, onSaved])
+
+  // With autoSave, a PDF the page delivers (a click on its PDF button) is stored at once, once per paper.
+  const autoSaved = useRef<string | null>(null)
+  useEffect(() => {
+    if (!autoSave || !web?.hasPdf || web.loading || webFor.current !== url) return
+    if (autoSaved.current === paperId) return
+    autoSaved.current = paperId
+    void savePdf()
+  }, [autoSave, web, url, paperId, savePdf])
 
   const commands: Command[] = [
     {
@@ -134,8 +163,17 @@ export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) 
         >
           Open externally
         </Button>
+        {web?.pdfLink && !web.hasPdf && (
+          <Button
+            variant="primary"
+            onClick={() => void api().openPdfLink()}
+            title="Open this page's own PDF link"
+          >
+            Get PDF
+          </Button>
+        )}
         <Button
-          variant="primary"
+          variant={web?.pdfLink && !web.hasPdf ? 'ghost' : 'primary'}
           onClick={() => void savePdf()}
           disabled={!web?.hasPdf}
           title="Save PDF to project (Ctrl+Shift+S)"

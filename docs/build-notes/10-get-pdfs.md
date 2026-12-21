@@ -4,19 +4,26 @@
 A screen (Papers → _Get missing PDFs_, or "Get missing PDFs…" in Ctrl+K) that lists the project's papers
 without a PDF, most important first, and fills them in two steps:
 
-1. **Free copies.** For every missing paper, the existing open-access lookup (arXiv, Unpaywall, OpenAlex)
-   finds and downloads a legal PDF. Sequential and throttled by the shared `Http` (150 ms per host, 3 s arXiv).
+1. **Free copies.** For every missing paper, `findPdfSources` collects every legal open-access link (arXiv
+   id, all Unpaywall copies, OpenAlex best copy and all locations, Semantic Scholar `openAccessPdf` and its
+   arXiv id, then an arXiv title search, ≥0.9 similarity) and `downloadFirstPdf` takes the first link that
+   really is a PDF (many lead to landing pages). Sequential and throttled by the shared `Http` (150 ms per host, 3 s arXiv).
    Stops early on `needs-email`, `offline` or `rate-limited`; other misses just move on.
-2. **The rest, by hand.** The user starts watching a folder (system Downloads by default, changeable), then
+2. **The rest, in Strata's browser (fastest).** _Go through them in Strata_ opens each paper's page in the
+   built-in pane (`persist:reader` partition, so the university sign-in is remembered). Publishers tag their
+   pages with `citation_pdf_url`; the pane reads it (isolated world) and shows **Get PDF**. One click loads it
+   as the user's own navigation; the pane's `autoSave` stores the PDF on that paper and the next paper opens.
+   A PDF is also recognised by its `content-type`, since publisher PDF URLs rarely end in `.pdf`.
+3. **The rest, in the user's own browser.** The user starts watching a folder (system Downloads by default, changeable), then
    opens each paper's page (DOI link, else its URL, arXiv or OpenAlex) **in their own browser**, signs in
    with their university login and saves the PDF. Strata matches each new PDF to a paper, attaches it as
    `attachments/<id>.pdf` and moves it out of Downloads. When it is not sure, it asks, preselecting the
    paper whose page was opened last.
 
-## Why not automate step 2
+## Why not automate steps 2 and 3 fully
 Publishers forbid scripted downloads through institutional access and can block a whole university's
-access for it. So Strata only opens one page per click and reacts to files the user saved; it never
-signs in, scrapes or follows download links. The built-in web pane (reader) is a second manual route.
+access for it. So every publisher download is one click by the user, one paper at a time: Strata never
+signs in, never follows a PDF link by itself and never loops over papers on a publisher site.
 
 ## Files
 - `packages/core/src/pdfs/missing.ts` `missingPdfQueue` (priority: high RQ relevance, medium, included in

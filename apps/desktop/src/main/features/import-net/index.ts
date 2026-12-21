@@ -49,13 +49,13 @@ export const importNet: StrataApi['importNet'] = {
       return netFail('http', 'A download for this paper is already running')
     downloads.set(paperId, { received: 0, total: null })
     try {
-      const found = await net.findPdf(paper)
+      const found = await net.findPdfs(paper)
       if (!found.ok) return found
-      const res = await net.downloadPdf(found.value.url, (received, total) =>
+      const res = await net.downloadFirstPdf(found.value, (received, total) =>
         downloads.set(paperId, { received, total }),
       )
       if (!res.ok) return res
-      await writeAttachment(info.path, paperId, res.value, true) // an explicit fetch replaces the old file
+      await writeAttachment(info.path, paperId, res.value.bytes, true) // an explicit fetch replaces the old file
       return netOk({ path: attachmentRel(paperId) })
     } finally {
       downloads.delete(paperId)
