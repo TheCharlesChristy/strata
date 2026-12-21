@@ -39,7 +39,7 @@ Claude can then list and read papers (including PDF text), save a summary (kept 
 Download the packages from a GitHub release, or from the **Release** workflow run in the Actions tab (artifact `strata-linux`). The `.deb` is recommended: it adds Strata to the app grid with its icon and puts `strata` on the PATH.
 
 ```sh
-sudo apt install ./Strata-0.1.0-amd64.deb   # install
+sudo apt install ./Strata-0.2.0-amd64.deb   # install
 sudo apt remove strata                       # uninstall
 ```
 
