@@ -133,6 +133,8 @@
   background: var(--surface);
   outline: 1px solid var(--border-strong);
 }
+.cell-input[data-empty],
+.cell-input::placeholder,
 .cell-empty {
   color: var(--faint);
 }
@@ -155,4 +157,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.papers-how {
+  margin: -4px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Show the whole value instead of cutting it off. */
+select.cell-input {
+  field-sizing: content;
+  padding-right: 14px;
+  max-width: 240px;
 }

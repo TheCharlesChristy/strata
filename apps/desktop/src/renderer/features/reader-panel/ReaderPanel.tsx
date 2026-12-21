@@ -3,11 +3,11 @@ import { nid, type Paper } from '@strata/core'
 import { EmptyState } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
 import { useRevision } from '../../lib/vault'
-import { useColourBy, useGraph } from '../../stores/graph'
+import { useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
 import { selectNodes, useSelection } from '../../stores/selection'
 import { setPaperStatus, STATUSES } from '../../lib/paperStatus'
-import { codingFor } from './coding'
+import { allCodings } from './coding'
 import { ChoiceButtons } from './ChoiceButtons'
 import { NotesEditor } from './NotesEditor'
 
@@ -40,10 +40,9 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
   const paper = usePaper(paperId)
   const graph = useGraph()
   const manifest = useManifest()
-  const colourBy = useColourBy()
-  const coding = useMemo(
-    () => (manifest && projectId ? codingFor(manifest, projectId, colourBy) : null),
-    [manifest, projectId, colourBy],
+  const codings = useMemo(
+    () => (manifest && projectId ? allCodings(manifest, projectId) : []),
+    [manifest, projectId],
   )
   const me = nid.paper(paperId)
   const claims = useMemo(() => {
@@ -91,14 +90,27 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
           save={(notes) => window.strata.papers.setNotes(paper.id, notes)}
         />
       </section>
-      <section aria-labelledby="rp-code">
-        <h3 id="rp-code">{coding ? coding.name : 'Coding'}</h3>
-        {coding?.choices.length ? (
+      {codings.length === 0 && (
+        <section aria-labelledby="rp-code">
+          <h3 id="rp-code">Tags</h3>
+          <p className="rp-hint">
+            Add research questions or categories in Project, then tag papers here.
+          </p>
+        </section>
+      )}
+      {codings.map((coding) => (
+        <section key={coding.id} aria-labelledby={`rp-code-${coding.id}`}>
+          <h3 id={`rp-code-${coding.id}`}>{coding.name}</h3>
+          <p className="rp-hint rp-ask">
+            {coding.id === 'rq'
+              ? 'Which questions does this paper help answer?'
+              : coding.multi
+                ? 'Pick all that apply.'
+                : 'Pick one.'}
+          </p>
           <ChoiceButtons paper={paper} projectId={projectId} coding={coding} />
-        ) : (
-          <p className="rp-hint">Add a category with options in Project to code papers here.</p>
-        )}
-      </section>
+        </section>
+      ))}
 
       <section aria-labelledby="rp-claims">
         <h3 id="rp-claims">Claims</h3>
@@ -120,7 +132,7 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
             })}
           </ul>
         ) : (
-          <p className="rp-hint">No claims yet. Select a passage in the paper to make one.</p>
+          <p className="rp-hint">No claims yet. Select text in the paper, then choose New claim.</p>
         )}
       </section>
     </aside>

@@ -1,6 +1,6 @@
-import type { NodeKind, VaultManifest } from '@strata/core'
+import { THIN_RQ_PAPERS, type NodeKind, type VaultManifest } from '@strata/core'
 import { controller } from '../state'
-import { AI, CONCEPT, CONCEPT_BORDER, MUTED } from '../model/palette'
+import { AI, CONCEPT, CONCEPT_BORDER, MUTED, WARN, WARN_SOFT } from '../model/palette'
 import type { LensSpec } from '../model/lens'
 import { CLAIM } from '../model/visual'
 
@@ -48,7 +48,7 @@ export function Legend({
     }
   }
   return (
-    <details className="gc-legend">
+    <details className="gc-legend" open>
       <summary>Key</summary>
       {colours.size > 0 && lens !== 'dimension' && (
         <>
@@ -102,13 +102,29 @@ export function Legend({
           </li>
         </ul>
       )}
+      {lens === 'rq' && (
+        <>
+          <div className="gc-legend-title">Questions</div>
+          <ul>
+            <li>
+              <i
+                className="gc-dot gc-ring gc-dashed"
+                style={{ borderColor: WARN, background: WARN_SOFT }}
+              />{' '}
+              Gap: fewer than {THIN_RQ_PAPERS} papers
+            </li>
+          </ul>
+        </>
+      )}
       {AREA[lens] && <p className="gc-legend-hint">{AREA[lens]}</p>}
       {lens === 'citations' ? (
         <p className="gc-legend-hint">
           Lines are citations. Bigger papers are cited more by papers in this project.
         </p>
       ) : (
-        <p className="gc-legend-hint">Hover or select a node to see its links</p>
+        <p className="gc-legend-hint">
+          Click a dot to see what it is. Double-click a paper to read it. Right-click for more.
+        </p>
       )}
     </details>
   )

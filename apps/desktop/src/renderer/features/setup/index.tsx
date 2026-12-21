@@ -35,6 +35,7 @@ function SetupRoute() {
 export const route: RouteDef = {
   id: 'setup',
   label: 'Project',
+  hint: 'Your research questions and the categories you sort papers by',
   icon: 'setup',
   component: SetupRoute,
   order: 30,

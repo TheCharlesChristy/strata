@@ -114,6 +114,7 @@ function GraphRoute() {
 export const route: RouteDef = {
   id: 'graph',
   label: 'Map',
+  hint: 'See how your papers group around your questions, claims and categories',
   icon: 'graph',
   component: GraphRoute,
   order: 20,

@@ -120,11 +120,12 @@ export function PapersScreen() {
             ))}
           </div>
           <span className="grow" />
-          <Button variant="quiet" onClick={() => navigate('get-pdfs')}>
-            Get missing PDFs
-          </Button>
+          <Button onClick={() => navigate('get-pdfs')}>Get missing PDFs</Button>
           <ExportControls scope={`${rows.length} papers`} file="papers" output={output} />
         </div>
+        <p className="papers-how">
+          Click a paper to see its details. Double-click to read it. Click any cell to change it.
+        </p>
         <div className="papers-scroll">
           <table>
             <thead>

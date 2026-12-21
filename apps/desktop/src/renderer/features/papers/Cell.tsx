@@ -80,6 +80,7 @@ export function Cell({ row, axis, dim, projectId }: Props) {
       <select
         className="cell-input"
         aria-label={label}
+        data-empty={!keys.length || undefined}
         value={keys[0] ?? ''}
         onChange={(e) =>
           void mutate('Set dimension value', () =>
@@ -89,7 +90,7 @@ export function Cell({ row, axis, dim, projectId }: Props) {
           )
         }
       >
-        <option value="">-</option>
+        <option value="">{keys.length ? 'Clear' : 'Add'}</option>
         {axis.buckets.map((b) => (
           <option key={b.id} value={b.id}>
             {b.label}
@@ -106,6 +107,7 @@ export function Cell({ row, axis, dim, projectId }: Props) {
         aria-label={label}
         type={dim.type === 'number' ? 'number' : 'text'}
         defaultValue={text}
+        placeholder="Add"
         onBlur={(e) => {
           const v = e.target.value.trim()
           if (v === text) return

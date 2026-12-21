@@ -1,6 +1,6 @@
 import { createManifest, type Paper } from '@strata/core'
 import { expect, it } from 'vitest'
-import { codingFor, selectedKeys } from './coding'
+import { allCodings, codingFor, selectedKeys } from './coding'
 
 const dim = (id: string, type: 'single' | 'multi' | 'number', order: number, more = {}) => ({
   id,
@@ -61,4 +61,13 @@ it("reads the paper's selected keys", () => {
   expect([...selectedKeys(paper, 'p', codingFor(manifest, 'p', 'tags')!)]).toEqual(['a'])
   expect([...selectedKeys(paper, 'p', codingFor(manifest, 'p', 'rq')!)]).toEqual(['rq1'])
   expect(selectedKeys(paper, 'zzz', codingFor(manifest, 'p', 'rq')!).size).toBe(0)
+})
+
+it('lists the questions, then every choice category that has options', () => {
+  expect(allCodings(manifest, 'p').map((c) => c.id)).toEqual(['rq', 'method', 'tags'])
+  expect(allCodings({ ...manifest, researchQuestions: [] }, 'p').map((c) => c.id)).toEqual([
+    'method',
+    'tags',
+  ])
+  expect(allCodings(manifest, 'other')).toEqual([])
 })
