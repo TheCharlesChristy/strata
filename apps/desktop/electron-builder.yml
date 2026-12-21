@@ -12,6 +12,11 @@ files:
   - package.json
   - '!**/node_modules/**'
 asar: true
+# The Claude connector, bundled with everything it needs, lands in resources/mcp/dist (outside the
+# asar archive so Node can run it). Build it first with `pnpm --filter @strata/mcp build:standalone`.
+extraResources:
+  - from: ../mcp/dist-standalone
+    to: mcp/dist
 # Name the installed app "Strata" (window class, ~/.config/Strata), apart from dev's @strata/desktop.
 extraMetadata:
   name: strata

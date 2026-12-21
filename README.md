@@ -26,7 +26,7 @@ Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces 
 
 **Sample project:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic project folder to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open a project folder".
 
-**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → Advanced → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open project, for example:
+**Use Strata from Claude Desktop or Claude Code (your Claude plan):** the installed packages (`.deb`, AppImage) ship the Strata connector (`apps/mcp`, an MCP server, bundled into one file; Node.js 22 or newer must be installed). From a source checkout, `pnpm build` builds it. Settings → Advanced → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open project, for example:
 
 ```sh
 claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vault /path/to/vault
@@ -39,7 +39,7 @@ Claude can then list and read papers (including PDF text), save a summary (kept 
 Download the packages from a GitHub release, or from the **Release** workflow run in the Actions tab (artifact `strata-linux`). The `.deb` is recommended: it adds Strata to the app grid with its icon and puts `strata` on the PATH.
 
 ```sh
-sudo apt install ./Strata-0.1.0-amd64.deb   # install
+sudo apt install ./Strata-0.2.0-amd64.deb   # install
 sudo apt remove strata                       # uninstall
 ```
 

@@ -88,7 +88,7 @@ export const ai: StrataApi['ai'] = {
   },
 
   async connector() {
-    // Built next to the desktop app in the repo (pnpm --filter @strata/mcp build).
+    // Installed app: resources/mcp/dist. Repo checkout: apps/mcp/dist (pnpm --filter @strata/mcp build).
     const script = join(app.getAppPath(), '..', 'mcp', 'dist', 'strata-mcp.mjs')
     const built = await access(script).then(
       () => true,
