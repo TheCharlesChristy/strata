@@ -4,12 +4,13 @@
 // connector works from an installed copy with nothing but Node.js.
 import { build } from 'esbuild'
 import { readFileSync } from 'node:fs'
+import { argv } from 'node:process'
 import { URL } from 'node:url'
 
 const { dependencies } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 )
-const standalone = process.argv.includes('--standalone')
+const standalone = argv.includes('--standalone')
 await build({
   entryPoints: ['src/main.ts'],
   outfile: standalone ? 'dist-standalone/strata-mcp.mjs' : 'dist/strata-mcp.mjs',
