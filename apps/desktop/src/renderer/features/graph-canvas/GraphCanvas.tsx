@@ -476,7 +476,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
               </button>
             }
           >
-            Something went wrong reading your library. Try again.
+            Something went wrong reading your project. Try again.
           </EmptyState>
         </div>
       )}

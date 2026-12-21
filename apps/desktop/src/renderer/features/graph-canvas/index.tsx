@@ -6,7 +6,6 @@ import { NodePanelHost } from '../../registries/nodePanels'
 import { registerNodeAction } from '../../registries/nodeActions'
 import { Slot, registerSlot } from '../../registries/slots'
 import { getSelection, openPaper, useSelection } from '../../stores/selection'
-import { FirstRun } from '../setup/FirstRun'
 import { GraphCanvas } from './GraphCanvas'
 import { controller, showAllLinks } from './state'
 import { ConnectPicker, openConnectPicker } from './ui/ConnectPicker'
@@ -31,12 +30,6 @@ registerLens({
   order: 20,
   component: () => <GraphCanvas kind="dimension" />,
 })
-registerLens({
-  id: 'graph-citations',
-  label: 'Citations',
-  order: 25,
-  component: () => <GraphCanvas kind="citations" />,
-})
 
 registerNodeAction({
   id: 'graph.open-reader',
@@ -57,16 +50,6 @@ registerNodeAction({
   run: openConnectPicker,
 })
 registerSlot('app.overlay', 'connect-picker', ConnectPicker)
-
-register({
-  id: 'graph.jump',
-  title: 'Find on the map',
-  shortcut: 'Mod+J',
-  run: () => {
-    navigate('graph')
-    setTimeout(() => document.getElementById('graph-jump')?.focus())
-  },
-})
 
 register({
   id: 'graph.show-selection',
@@ -113,12 +96,7 @@ function GraphRoute() {
   const active = useActiveLens()
   const Lens = (lenses.find((l) => l.id === active) ?? lenses[0])?.component
   const { projectId } = useSelection()
-  if (!projectId)
-    return (
-      <section className="route">
-        <FirstRun />
-      </section>
-    )
+  if (!projectId) return null
   return (
     <section className="gc-route">
       <TopBar />

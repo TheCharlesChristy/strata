@@ -26,7 +26,7 @@ export function PaperPanel({ node }: NodePanelProps) {
           {node.year && <p className="gp-meta">{node.year}</p>}
         </Header>
         <p className="gp-ai">
-          Not in your library. It is linked to papers you already have; add it from the graph menu
+          Not in your project. It is linked to papers you already have; add it from the graph menu
           to keep it.
         </p>
       </>

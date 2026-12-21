@@ -90,7 +90,7 @@ export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) 
     },
     {
       id: 'reader-web.save-pdf',
-      title: 'Save PDF to library',
+      title: 'Save PDF to project',
       shortcut: 'Mod+Shift+S',
       run: () => void savePdf(),
     },
@@ -138,9 +138,9 @@ export function WebPane({ paperId, url, onSaved }: SlotProps['reader.webview']) 
           variant="primary"
           onClick={() => void savePdf()}
           disabled={!web?.hasPdf}
-          title="Save PDF to library (Ctrl+Shift+S)"
+          title="Save PDF to project (Ctrl+Shift+S)"
         >
-          Save PDF to library
+          Save PDF to project
         </Button>
       </div>
       {popup && (

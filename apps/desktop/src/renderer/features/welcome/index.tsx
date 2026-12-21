@@ -7,7 +7,7 @@ import { toast } from '../../toasts/toasts'
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
-/** Shown until a library is open: name a new one, or open one you already have. */
+/** Shown until a project is open: name a new one, or open one you already have. */
 export function Welcome() {
   const [name, setName] = useState('')
   const [recent, setRecent] = useState<VaultInfo[]>([])
@@ -33,7 +33,7 @@ export function Welcome() {
     })
 
   useCommands([
-    { id: 'vault.open', title: 'Open library…', shortcut: 'Mod+O', run: () => void open() },
+    { id: 'vault.open', title: 'Open project folder…', shortcut: 'Mod+O', run: () => void open() },
   ])
 
   return (
@@ -42,8 +42,8 @@ export function Welcome() {
         <div>
           <h1>Strata</h1>
           <p>
-            Keep track of the papers you read and how they answer your questions. Everything is
-            saved in a plain folder on your computer.
+            Keep track of the papers you read and how they answer your questions. Each project is a
+            plain folder on your computer.
           </p>
         </div>
         <form
@@ -53,21 +53,21 @@ export function Welcome() {
           }}
         >
           <label>
-            Name your library
+            Name your project
             <input
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. My research"
-              aria-label="Library name"
+              placeholder="e.g. LLMs in code review"
+              aria-label="Project name"
             />
           </label>
           <Button variant="primary" type="submit" disabled={!name.trim()}>
-            Choose a folder and start
+            Create project
           </Button>
         </form>
         {recent.length > 0 && (
-          <section aria-label="Recent libraries">
+          <section aria-label="Recent projects">
             <h2>Recent</h2>
             <ul>
               {recent.map((v) => (
@@ -84,7 +84,7 @@ export function Welcome() {
         <p>
           Already have one?{' '}
           <button className="link-btn" onClick={() => void open()}>
-            Open an existing library
+            Open a project folder
           </button>
         </p>
       </div>

@@ -17,7 +17,7 @@ const questionLinks = (page: Page) =>
     return graph.edges.filter((e) => e.kind === 'informs').length
   })
 
-test('library, project, import, link, undo, review, papers', async () => {
+test('project, import, link, undo, review, papers', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'strata-e2e-'))
   const app = await electron.launch({
     args: [
@@ -32,17 +32,14 @@ test('library, project, import, link, undo, review, papers', async () => {
   page.on('crash', () => console.error('RENDERER CRASH'))
   page.on('pageerror', (e) => console.error('PAGEERROR', e))
 
-  // Library: the native folder picker is replaced by STRATA_E2E_PICK.
-  await page.getByLabel('Library name').fill('Fictional library')
-  await page.getByRole('button', { name: 'Choose a folder and start' }).click()
-
-  // First run: one project with its first question.
+  // Welcome: name the project; the native folder picker is replaced by STRATA_E2E_PICK.
   await page.getByLabel('Project name').fill('Reading tools review')
-  await page.getByLabel(/^Research question/).fill('How do people map reading lists?')
-  await page.getByRole('button', { name: 'Start project' }).click()
+  await page.getByRole('button', { name: 'Create project' }).click()
 
-  // Project: a second question and a Methodology category with one option.
+  // Project: two questions and a Methodology category with one option.
   await tab(page, 'Project')
+  await page.getByLabel('New research question').fill('How do people map reading lists?')
+  await page.keyboard.press('Enter')
   await expect(page.getByLabel('Text of RQ1')).toBeVisible()
   await page.getByLabel('New research question').fill('Which tools help note taking?')
   await page.keyboard.press('Enter')
@@ -53,20 +50,15 @@ test('library, project, import, link, undo, review, papers', async () => {
   await page.keyboard.press('Enter')
   await expect(page.getByLabel('Name of option Case study')).toBeVisible()
 
-  // Import the BibTeX fixture (enrichment finds no network and stays silent).
-  await tab(page, 'Map')
+  // Import the BibTeX fixture: papers are added at once (enrichment finds no network and stays silent).
+  await tab(page, 'Papers')
   await page.keyboard.press('Control+n')
   await page.locator('input[type=file]').setInputFiles(bib)
-  await expect(page.getByText('5 papers found')).toBeVisible()
-  await page.getByRole('button', { name: 'Add 5 papers' }).click()
-  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByText('Added 5 papers')).toBeVisible()
 
-  // Paper nodes are on the graph: jump-to-node finds them and selecting opens the side panel.
-  await expect(page.getByText('5 new papers to review')).toBeVisible()
-  await page.keyboard.press('Control+j')
-  await page.getByLabel('Find on the map').fill('Lantern')
-  await page.getByRole('option', { name: new RegExp(PAPER) }).click()
-  await expect(page.getByRole('complementary', { name: 'Details' })).toContainText(PAPER)
+  // Select a paper in the list.
+  await expect(page.getByText('5 new papers')).toBeVisible()
+  await page.getByText(PAPER, { exact: true }).first().click()
 
   // Link it to RQ1 with the coding palette, then undo.
   expect(await questionLinks(page)).toBe(0)
@@ -78,8 +70,6 @@ test('library, project, import, link, undo, review, papers', async () => {
   await expect.poll(() => questionLinks(page)).toBe(0)
 
   // Review: include the first paper.
-  await tab(page, 'Papers')
-  await expect(page.getByText('5 new papers')).toBeVisible()
   await page.getByRole('button', { name: 'Review', exact: true }).click()
   await expect(page.getByText('0 of 5 reviewed')).toBeVisible()
   await page.keyboard.press('i')

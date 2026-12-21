@@ -1,8 +1,6 @@
 import type { PaperStatus } from '@strata/core'
 import { register } from '../commands/registry'
-import { registerSlot } from '../registries/slots'
 import { edit } from './edit'
-import { askExcludeReason, ExcludeReason } from './ExcludeReason'
 import { getSelection } from '../stores/selection'
 
 export const STATUSES: readonly { id: Exclude<PaperStatus, 'excluded'>; label: string }[] = [
@@ -11,16 +9,8 @@ export const STATUSES: readonly { id: Exclude<PaperStatus, 'excluded'>; label: s
   { id: 'read', label: 'Read' },
 ]
 
-registerSlot('app.overlay', 'exclude-reason', ExcludeReason)
-
-/** Excluding always asks for a reason (L-5); cancelling the question changes nothing. */
-export async function setPaperStatus(paperId: string, projectId: string, status: PaperStatus) {
-  const reason = status === 'excluded' ? await askExcludeReason() : undefined
-  if (reason === null) return
-  await edit(`Mark as ${status}`, () =>
-    window.strata.papers.setStatus(paperId, projectId, status, reason),
-  )
-}
+export const setPaperStatus = (paperId: string, projectId: string, status: PaperStatus) =>
+  edit(`Mark as ${status}`, () => window.strata.papers.setStatus(paperId, projectId, status))
 
 /** The selected paper node, else the paper open in the reader. */
 function currentPaper(): string | undefined {

@@ -11,7 +11,7 @@ export async function fetchOpenAccessPdf(paperId: string): Promise<void> {
   const res = await window.strata.importNet.fetchPdf(paperId)
   toast(
     res.ok
-      ? 'PDF saved to your library. Double-click the paper to read it'
+      ? 'PDF saved to your project. Double-click the paper to read it'
       : res.error.kind === 'no-open-access'
         ? 'No open-access PDF found. Add one by dropping the file into the window'
         : `Could not fetch the PDF: ${res.error.message}`,

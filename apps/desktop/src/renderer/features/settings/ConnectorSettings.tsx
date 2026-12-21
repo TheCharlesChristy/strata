@@ -35,11 +35,11 @@ export function ConnectorSettings() {
     <div className="block settings-ai">
       <h2>Use Strata from Claude Desktop or Claude Code</h2>
       <p className="hint">
-        The Strata connector lets Claude, signed in with your own Claude plan, read this library and
+        The Strata connector lets Claude, signed in with your own Claude plan, read this project and
         write summaries and suggested values back. Suggestions wait for you in the paper panel, and
         nothing touches your notes. It runs on this computer only while Claude uses it.
       </p>
-      {!info.vault && <p className="settings-value">Open a library first.</p>}
+      {!info.vault && <p className="settings-value">Open a project first.</p>}
       {!info.script && (
         <p className="settings-value">
           Build the connector once: <code>pnpm --filter @strata/mcp build</code>, then reopen
@@ -67,7 +67,7 @@ export function ConnectorSettings() {
             </p>
           </label>
           <p className="hint">
-            Then ask Claude things like “Summarise the papers I haven’t read in my Strata library”
+            Then ask Claude things like “Summarise the papers I haven’t read in my Strata project”
             or “Suggest Methodology values for uncoded papers”. Node.js must be installed.
           </p>
         </>

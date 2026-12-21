@@ -4,7 +4,7 @@ A local-first desktop app for literature research, built around an interactive *
 
 Research questions, papers, dimension values (methodology, dataset, metrics…), claims and your own concept notes are all nodes. Linking them is how you do research: connecting a paper to _◆ Case study_ records its methodology, and connecting it to a claim as _supports_ or _opposes_ builds the argument for your literature review. Tables, matrices and charts are secondary views of the same graph.
 
-> **Status:** MVP in progress. The graph, import, triage, reader, setup, table and matrix lenses all work in the desktop app; see "What works" below.
+> **Status:** MVP in progress. The graph, import, review, reader, project setup and papers list all work in the desktop app; see "What works" below.
 
 ## Getting started
 
@@ -20,13 +20,13 @@ pnpm build       # production build into apps/desktop/out
 pnpm e2e         # build, then a Playwright (Electron) smoke test
 ```
 
-`pnpm e2e` drives the built app through: create a library in a temp folder, start a project with a first question, add a second question and a Methodology category, import a fictional BibTeX file, find a paper on the map, link it to a question and undo, include a paper in review, and open the papers list. It uses a temp user-data directory and needs no network. On a machine without a display run `xvfb-run -a pnpm e2e`.
+`pnpm e2e` drives the built app through: create a project in a temp folder, add two questions and a Methodology category, import a fictional BibTeX file, select a paper and link it to a question and undo, include a paper in review, and open the papers list. It uses a temp user-data directory and needs no network. On a machine without a display run `xvfb-run -a pnpm e2e`.
 
 Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces the native folder picker, and also makes enrichment requests fail offline. Neither is set in normal use. On this project's Linux CI-like box Electron's sandbox launched fine, so the sandbox stays on. If your kernel restricts unprivileged user namespaces and Electron aborts with a "sandbox" error, set `STRATA_E2E_NO_SANDBOX=1` to pass `--no-sandbox` to the test launch only (or fix the system, for example `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0`). Production code never disables the sandbox.
 
-**Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open an existing library".
+**Sample project:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic project folder to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open a project folder".
 
-**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → Advanced → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example:
+**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → Advanced → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open project, for example:
 
 ```sh
 claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vault /path/to/vault
@@ -52,14 +52,14 @@ The installed app keeps its settings in `~/.config/Strata`, apart from `pnpm dev
 ## What works
 
 - A simple three-place layout: **Papers** (the home list), **Map** and **Project**, with Review, the reader and Settings reached from them. See [the UI redesign note](docs/design/ui-redesign.md)
-- Libraries (the vault) as plain folders (Markdown/JSON, rebuildable index), recent libraries, backup, export and repair
+- A project is one plain folder (Markdown/JSON, rebuildable index) with recent projects; backup and repair are in the command palette (Ctrl+K)
 - Projects with research questions and categories (the Project screen, undoable)
 - Import from DOI, BibTeX/RIS/CSL files and PDFs, with dedupe, OpenAlex enrichment and expand (references and cited-by)
-- Map with question, claim, category and citation views plus a matrix, side panel per node type, claims, keyboard coding palette, undo
+- Map with question, claim and category views, side panel per node type, claims, keyboard coding palette, undo
 - Review mode for new papers, with suggestions that show their reason
 - Reader with PDF.js and a sandboxed web pane, highlights, selection actions to claims
-- Papers list (editable in place), matrix, citation output, settings
-- Strata connector for Claude Desktop and Claude Code (MCP), so Claude works on your vault under your own Claude plan
+- Papers list (editable in place), citation output, settings
+- Strata connector for Claude Desktop and Claude Code (MCP), so Claude works on your project under your own Claude plan
 - Optional Claude integration (off by default, your own Anthropic API key stored encrypted): paper summaries kept apart from your notes, and suggested dimension values with a supporting quote that you accept one by one
 
 ## What's next

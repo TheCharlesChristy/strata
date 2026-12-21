@@ -154,7 +154,7 @@ const timeout = (ms: number) =>
 /** Stores the page's PDF in the vault: a finished download, else the current URL if it is a PDF. */
 export async function savePdf(paperId: string, vaultPath: string | null): Promise<SavePdfResult> {
   const wc = view?.webContents
-  if (!wc || !vaultPath) return { ok: false, reason: 'Open a paper and a library first' }
+  if (!wc || !vaultPath) return { ok: false, reason: 'Open a paper and a project first' }
   try {
     if (!capturedReady && looksLikePdf(wc.getURL())) wc.downloadURL(wc.getURL())
     if (!captured)

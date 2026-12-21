@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { nid, type GraphNode, type Paper } from '@strata/core'
-import { EmptyState, LocalGraph } from '@strata/ui'
+import { nid, type Paper } from '@strata/core'
+import { EmptyState } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
 import { useRevision } from '../../lib/vault'
 import { useColourBy, useGraph } from '../../stores/graph'
 import { useManifest } from '../../stores/manifest'
-import { openPaper, selectNodes, useSelection } from '../../stores/selection'
+import { selectNodes, useSelection } from '../../stores/selection'
 import { setPaperStatus, STATUSES } from '../../lib/paperStatus'
 import { codingFor } from './coding'
 import { ChoiceButtons } from './ChoiceButtons'
@@ -34,7 +34,7 @@ function showInGraph(id: string): void {
   runCommand('graph.show-selection')
 }
 
-/** Reader side panel: status, local graph, colour-by palette, claims and notes of the open paper. */
+/** Reader side panel: status, notes, coding and claims of the open paper. */
 export function ReaderPanel({ paperId }: { paperId: string }) {
   const { projectId } = useSelection()
   const paper = usePaper(paperId)
@@ -61,13 +61,6 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
       </aside>
     )
 
-  const colours = new Map(coding?.choices.map((c) => [c.key, c.colour]))
-  const colourOf = (n: GraphNode) =>
-    n.kind === 'paper'
-      ? colours.get(n.colourKey ?? '')
-      : n.kind === 'value' && coding && n.dimensionId === coding.id
-        ? colours.get(n.id.slice(`value:${coding.id}:`.length))
-        : undefined
   const status = paper.projects[projectId]?.status ?? 'to-read'
   const authors = paper.authors.map((a) => a.family).join(', ')
 
@@ -130,16 +123,6 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
           <p className="rp-hint">No claims yet. Select a passage in the paper to make one.</p>
         )}
       </section>
-
-      <details className="rp-more">
-        <summary>Connections</summary>
-        <LocalGraph
-          graph={graph}
-          centreId={me}
-          colourOf={colourOf}
-          onSelect={(id) => (id.startsWith('paper:') ? openPaper(id.slice(6)) : showInGraph(id))}
-        />
-      </details>
     </aside>
   )
 }

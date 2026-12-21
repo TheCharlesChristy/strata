@@ -7,42 +7,27 @@
 .spacer {
   flex: 1;
 }
-.reader-tabs {
+.reader-top {
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  padding: 6px 12px 0;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.reader-tabs .btn {
-  margin-bottom: 6px;
-  align-self: center;
+.reader-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
 }
 .reader-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-right: 8px;
   margin-left: -4px;
 }
-.reader-tab {
-  display: flex;
-  align-items: center;
-  max-width: 220px;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  color: var(--muted);
-}
-.reader-tab[aria-selected='true'] {
-  background: var(--bg);
-  border-color: var(--border);
-  color: var(--text);
-  font-weight: 500;
-  margin-bottom: -1px;
-}
-.reader-tab button,
 .pdf-bar button,
 .find-bar button,
 .sel-bar button,
@@ -54,17 +39,6 @@
   border: 0;
   cursor: pointer;
 }
-.reader-tab-title {
-  padding: 8px 4px 8px 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.reader-tab-close {
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-.reader-tab-close:hover,
 .pdf-bar button:hover,
 .find-bar button:hover {
   background: var(--accent-soft);
