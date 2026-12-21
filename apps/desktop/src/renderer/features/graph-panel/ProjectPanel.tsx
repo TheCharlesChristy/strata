@@ -46,12 +46,12 @@ export function ProjectPanel({ node }: NodePanelProps) {
             })}
           </ul>
         ) : (
-          <Empty>No research questions yet. Add them in Setup.</Empty>
+          <Empty>No research questions yet. Add them in Project.</Empty>
         )}
       </Section>
       {papers.length > 0 && (
         <Section title={`Uncoded papers (${uncoded.length})`}>
-          <PaperList papers={uncoded} empty="Every paper has at least one dimension value." />
+          <PaperList papers={uncoded} empty="Every paper has at least one category value." />
         </Section>
       )}
     </>

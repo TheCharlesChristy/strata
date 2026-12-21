@@ -1,15 +1,19 @@
+/* Buttons: primary (one per screen), default, and quiet. */
 .btn {
   font: inherit;
-  font-weight: 600;
-  padding: 8px 16px;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 6px 12px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 .btn:hover {
-  background: var(--accent-soft);
+  background: var(--surface-sunken);
 }
 .btn-primary {
   background: var(--accent);
@@ -18,28 +22,110 @@
 }
 .btn-primary:hover {
   background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn-quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+.btn-quiet:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
 }
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
+}
+.btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+/* Form controls share one look everywhere. */
+input[type='checkbox'],
+input[type='radio'],
+progress {
+  accent-color: var(--accent);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='range']),
+select,
+textarea {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Segmented control: a small set of exclusive choices. */
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius);
+}
+.seg button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.seg button:hover {
+  color: var(--text);
+}
+.seg button[aria-pressed='true'],
+.seg button[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
 }
 
 .empty {
-  max-width: 420px;
+  max-width: 400px;
   margin: auto;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 24px;
 }
 .empty h2 {
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 18px;
+  font-weight: 600;
 }
 .empty p {
   margin: 0;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
+}
+.empty > :last-child:not(h2, p) {
+  margin-top: 6px;
 }

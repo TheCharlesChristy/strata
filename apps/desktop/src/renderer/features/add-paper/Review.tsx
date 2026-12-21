@@ -5,6 +5,7 @@ import { mutate } from '../../lib/mutate'
 import { toast } from '../../toasts/toasts'
 import { enrichInBackground } from './followUp'
 import { undo } from '../../lib/history'
+import { navigate } from '../../shell/router'
 
 type Choice = 'add' | 'merge' | 'skip'
 
@@ -54,7 +55,7 @@ export function Review({
       })
       setResult(res!)
       void enrichInBackground(res!.ids)
-      toast(`Imported ${res!.added} new, merged ${res!.merged}`, { label: 'Undo', run: undo })
+      toast(`Added ${res!.added} paper${res!.added === 1 ? '' : 's'}`, { label: 'Undo', run: undo })
     } catch (err) {
       toast(`Import failed: ${err instanceof Error ? err.message : String(err)}`)
       setDone(null)
@@ -75,12 +76,13 @@ export function Review({
     return (
       <div className="addp-body">
         <h3>
-          {result.added} added to the inbox{result.merged ? `, ${result.merged} merged` : ''}
+          {result.added} paper{result.added === 1 ? '' : 's'} added
+          {result.merged ? `, ${result.merged} merged` : ''}
         </h3>
-        {result.suggestions.length > 0 ? (
+        {result.suggestions.length > 0 && (
           <>
             <p className="addp-hint">
-              Suggested research questions. Nothing is linked until you accept.
+              These look like they answer your questions. Nothing is linked until you accept.
             </p>
             <ul className="addp-list">
               {result.suggestions.map((s) => {
@@ -107,13 +109,22 @@ export function Review({
               })}
             </ul>
           </>
-        ) : (
-          <p className="addp-hint">Open the inbox to triage the new papers.</p>
         )}
         <div className="addp-actions">
-          <Button variant="primary" autoFocus onClick={onClose}>
+          <Button autoFocus onClick={onClose}>
             Done
           </Button>
+          {result.added > 0 && (
+            <Button
+              variant="primary"
+              onClick={() => {
+                onClose()
+                navigate('triage')
+              }}
+            >
+              Review new papers
+            </Button>
+          )}
         </div>
       </div>
     )
@@ -121,7 +132,7 @@ export function Review({
   return (
     <div className="addp-body">
       <h3>
-        {proposal.items.length} reference{proposal.items.length === 1 ? '' : 's'} found
+        {proposal.items.length} paper{proposal.items.length === 1 ? '' : 's'} found
       </h3>
       {proposal.folded > 0 && (
         <p className="addp-hint">{proposal.folded} duplicate(s) inside the file were combined.</p>
@@ -134,26 +145,39 @@ export function Review({
       <ul className="addp-list">
         {proposal.items.map((item, i) => (
           <li key={i} data-skipped={choices[i] === 'skip'}>
+            <input
+              type="checkbox"
+              aria-label={`Add ${item.ref.meta.title}`}
+              checked={choices[i] !== 'skip'}
+              onChange={(e) =>
+                setChoices((c) =>
+                  c.map((x, j) =>
+                    j === i ? (e.target.checked ? (item.match ? 'merge' : 'add') : 'skip') : x,
+                  ),
+                )
+              }
+            />
             <span className="addp-title">
               {item.ref.meta.title}
               <small>{byline(item.ref) || 'No author or year'}</small>
               {item.match && (
                 <small className="addp-dup">
-                  {item.match.reason}: {item.match.title}
+                  Already in your library ({item.match.reason}): {item.match.title}
                 </small>
               )}
             </span>
-            <select
-              aria-label={`Action for ${item.ref.meta.title}`}
-              value={choices[i]}
-              onChange={(e) =>
-                setChoices((c) => c.map((x, j) => (j === i ? (e.target.value as Choice) : x)))
-              }
-            >
-              {item.match && <option value="merge">Merge (prefers published)</option>}
-              <option value="add">{item.match ? 'Add as new' : 'Add to inbox'}</option>
-              <option value="skip">Skip</option>
-            </select>
+            {item.match && choices[i] !== 'skip' && (
+              <select
+                aria-label={`Action for ${item.ref.meta.title}`}
+                value={choices[i]}
+                onChange={(e) =>
+                  setChoices((c) => c.map((x, j) => (j === i ? (e.target.value as Choice) : x)))
+                }
+              >
+                <option value="merge">Merge with it</option>
+                <option value="add">Add as new</option>
+              </select>
+            )}
           </li>
         ))}
       </ul>
@@ -165,7 +189,7 @@ export function Review({
           Cancel
         </Button>
         <Button variant="primary" disabled={!chosen || done !== null} onClick={() => void run()}>
-          {done !== null ? 'Importing…' : `Import ${chosen} (Ctrl+Enter)`}
+          {done !== null ? 'Adding…' : `Add ${chosen} paper${chosen === 1 ? '' : 's'}`}
         </Button>
       </div>
     </div>

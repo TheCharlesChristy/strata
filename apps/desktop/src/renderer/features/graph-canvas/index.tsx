@@ -5,7 +5,8 @@ import { registerLens, useActiveLens, useLenses } from '../../registries/lenses'
 import { NodePanelHost } from '../../registries/nodePanels'
 import { registerNodeAction } from '../../registries/nodeActions'
 import { Slot, registerSlot } from '../../registries/slots'
-import { getSelection, openPaper } from '../../stores/selection'
+import { getSelection, openPaper, useSelection } from '../../stores/selection'
+import { FirstRun } from '../setup/FirstRun'
 import { GraphCanvas } from './GraphCanvas'
 import { controller, showAllLinks } from './state'
 import { ConnectPicker, openConnectPicker } from './ui/ConnectPicker'
@@ -20,13 +21,13 @@ registerLens({
 })
 registerLens({
   id: 'graph-argument',
-  label: 'Argument',
+  label: 'Claims',
   order: 15,
   component: () => <GraphCanvas kind="argument" />,
 })
 registerLens({
   id: 'graph-dimension',
-  label: 'By dimension',
+  label: 'Categories',
   order: 20,
   component: () => <GraphCanvas kind="dimension" />,
 })
@@ -59,7 +60,7 @@ registerSlot('app.overlay', 'connect-picker', ConnectPicker)
 
 register({
   id: 'graph.jump',
-  title: 'Jump to node',
+  title: 'Find on the map',
   shortcut: 'Mod+J',
   run: () => {
     navigate('graph')
@@ -69,7 +70,7 @@ register({
 
 register({
   id: 'graph.show-selection',
-  title: 'Show selection in graph',
+  title: 'Show selection on the map',
   run: () => {
     navigate('graph')
     const id = getSelection().nodeIds[0]
@@ -87,19 +88,19 @@ const viewCommands = [
   },
   {
     id: 'graph.fit',
-    title: 'Fit graph to window',
+    title: 'Fit map to window',
     shortcut: 'Mod+0',
     run: () => controller()?.fit(),
   },
   {
     id: 'graph.zoom-in',
-    title: 'Zoom graph in',
+    title: 'Zoom map in',
     shortcut: 'Mod+=',
     run: () => controller()?.zoomIn(),
   },
   {
     id: 'graph.zoom-out',
-    title: 'Zoom graph out',
+    title: 'Zoom map out',
     shortcut: 'Mod+-',
     run: () => controller()?.zoomOut(),
   },
@@ -111,12 +112,21 @@ function GraphRoute() {
   const lenses = useLenses()
   const active = useActiveLens()
   const Lens = (lenses.find((l) => l.id === active) ?? lenses[0])?.component
+  const { projectId } = useSelection()
+  if (!projectId)
+    return (
+      <section className="route">
+        <FirstRun />
+      </section>
+    )
   return (
     <section className="gc-route">
-      {Lens && <Lens />}
       <TopBar />
-      <div className="gc-bottom">
-        <Slot name="graph.bottom" />
+      <div className="gc-lens">
+        {Lens && <Lens />}
+        <div className="gc-bottom">
+          <Slot name="graph.bottom" />
+        </div>
       </div>
       <NodePanelHost />
     </section>
@@ -125,8 +135,9 @@ function GraphRoute() {
 
 export const route: RouteDef = {
   id: 'graph',
-  label: 'Graph',
+  label: 'Map',
   icon: 'graph',
   component: GraphRoute,
-  order: 10,
+  order: 20,
+  nav: true,
 }

@@ -14,6 +14,9 @@ export function Header({
 }) {
   return (
     <header className="gp-header">
+      <button className="gp-close" aria-label="Close details" onClick={() => selectNodes([])}>
+        ×
+      </button>
       <small>{eyebrow}</small>
       <h2>{title}</h2>
       {children}

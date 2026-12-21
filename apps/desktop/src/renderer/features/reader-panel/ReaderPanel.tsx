@@ -57,9 +57,7 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
   if (!paper || !projectId)
     return (
       <aside className="rp">
-        <EmptyState title="No paper open">
-          Open a paper to see its notes, claims and connections.
-        </EmptyState>
+        <EmptyState title="No paper open">Open a paper to see its notes and claims.</EmptyState>
       </aside>
     )
 
@@ -92,24 +90,20 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
         </div>
       </header>
 
-      <section aria-labelledby="rp-graph">
-        <h3 id="rp-graph">Connections</h3>
-        <LocalGraph
-          graph={graph}
-          centreId={me}
-          colourOf={colourOf}
-          onSelect={(id) => (id.startsWith('paper:') ? openPaper(id.slice(6)) : showInGraph(id))}
+      <section aria-labelledby="rp-notes">
+        <h3 id="rp-notes">Notes</h3>
+        <NotesEditor
+          key={paper.id}
+          saved={paper.notes}
+          save={(notes) => window.strata.papers.setNotes(paper.id, notes)}
         />
       </section>
-
       <section aria-labelledby="rp-code">
         <h3 id="rp-code">{coding ? coding.name : 'Coding'}</h3>
         {coding?.choices.length ? (
           <ChoiceButtons paper={paper} projectId={projectId} coding={coding} />
         ) : (
-          <p className="rp-hint">
-            Add a dimension with options in Setup to connect papers to its values.
-          </p>
+          <p className="rp-hint">Add a category with options in Project to code papers here.</p>
         )}
       </section>
 
@@ -133,18 +127,19 @@ export function ReaderPanel({ paperId }: { paperId: string }) {
             })}
           </ul>
         ) : (
-          <p className="rp-hint">No claims yet. Highlight a passage and turn it into a claim.</p>
+          <p className="rp-hint">No claims yet. Select a passage in the paper to make one.</p>
         )}
       </section>
 
-      <section aria-labelledby="rp-notes">
-        <h3 id="rp-notes">Notes</h3>
-        <NotesEditor
-          key={paper.id}
-          saved={paper.notes}
-          save={(notes) => window.strata.papers.setNotes(paper.id, notes)}
+      <details className="rp-more">
+        <summary>Connections</summary>
+        <LocalGraph
+          graph={graph}
+          centreId={me}
+          colourOf={colourOf}
+          onSelect={(id) => (id.startsWith('paper:') ? openPaper(id.slice(6)) : showInGraph(id))}
         />
-      </section>
+      </details>
     </aside>
   )
 }

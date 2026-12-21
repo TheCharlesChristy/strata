@@ -1,40 +1,32 @@
-.settings {
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.settings-section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.settings-section h2 {
-  margin: 0;
-  font-size: 15px;
-}
-.settings-section input,
-.settings-section select {
-  width: 100%;
-}
-.settings-section small {
-  color: var(--muted);
-}
 .settings-value {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.settings-ai {
-  background: var(--ai-bg);
-  border-color: var(--ai-fg);
+.settings .row select {
+  min-width: 220px;
 }
-.settings-ai h2 {
-  color: var(--ai-fg);
+.settings input[type='email'],
+.settings input[type='password'] {
+  width: 100%;
+}
+.advanced {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.advanced > summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+.advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 20px;
+}
+.settings-ai {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
 }
 .settings-row {
   display: flex;
@@ -44,17 +36,6 @@
 .settings-row select {
   flex: 1;
 }
-.settings-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  margin-top: 6px;
-}
-.settings-field > span:first-child {
-  font-size: 13px;
-  font-weight: 600;
-}
 .settings-row input {
   flex: 1;
 }
@@ -62,24 +43,28 @@
   flex: 1;
   align-self: center;
 }
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.settings-field > span:first-child {
+  font-size: 13px;
+  font-weight: 500;
+}
 .settings-check {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
-  font-weight: 600;
-}
-.settings-section .settings-check input {
-  width: auto;
+  font-weight: 500;
 }
 .settings-code {
   margin: 0;
   width: 100%;
-  box-sizing: border-box;
   padding: 8px 10px;
   border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-sunken);
   font-size: 12px;
   white-space: pre-wrap;
   word-break: break-all;

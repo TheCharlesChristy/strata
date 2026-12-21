@@ -166,7 +166,7 @@ export function SelectionToolbar({
       {(mode === 'evidence' || mode === 'rq') && (
         <Picker
           items={items()}
-          placeholder={mode === 'rq' ? 'Research question…' : 'Dimension value or claim…'}
+          placeholder={mode === 'rq' ? 'Research question…' : 'Category value or claim…'}
         />
       )}
       {mode !== 'bar' && <p className="sel-hint">Esc goes back</p>}

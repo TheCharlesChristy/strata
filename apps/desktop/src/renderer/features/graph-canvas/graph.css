@@ -3,14 +3,19 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
   overflow: hidden;
+}
+.gc-lens {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
 .gc {
   position: relative;
   flex: 1;
   min-width: 0;
-  /* Start below the floating top bar, so "fit" never puts nodes under it. */
-  margin-top: calc(var(--gc-bar-h, 56px) + 12px);
   background: var(--bg);
   outline-offset: -2px;
 }
@@ -25,65 +30,29 @@
   pointer-events: none;
 }
 
-/* Floating top bar */
+/* The row above the map: view, find, options. */
 .gc-bar {
-  position: absolute;
-  z-index: 5;
-  top: 12px;
-  left: 16px;
-  right: 16px;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 12px;
+  padding: 8px 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
 }
-.gc-bar select,
-.gc-bar input {
+.gc-bar .menu-btn {
+  border: 1px solid var(--border-strong);
+  height: 30px;
+  font-weight: 400;
+  font-size: 13px;
+}
+.menu-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 6px 10px;
   font-size: 13px;
-}
-.gc-bar .btn {
-  padding: 6px 14px;
-  margin-left: auto;
-}
-.gc-colour {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.gc-seg {
-  display: flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.gc-seg button {
-  font: inherit;
-  font-size: 13px;
-  padding: 6px 12px;
-  border: 0;
-  background: var(--surface);
-  color: var(--muted);
   cursor: pointer;
-}
-.gc-seg button + button {
-  border-left: 1px solid var(--border);
-}
-.gc-seg button:hover {
-  background: var(--accent-soft);
-}
-.gc-seg button[aria-selected='true'],
-.gc-seg button[aria-pressed='true'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
 }
 .gc-search {
   position: relative;
@@ -95,18 +64,19 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
+  z-index: 30;
   width: 360px;
   margin: 0;
   padding: 4px;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 .gc-results li {
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -114,7 +84,7 @@
 }
 .gc-results li[aria-selected='true'],
 .gc-results li:hover {
-  background: var(--accent-soft);
+  background: var(--surface-sunken);
 }
 .gc-kind {
   display: inline-block;
@@ -144,10 +114,11 @@
   font-size: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .gc-legend summary {
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--muted);
   cursor: pointer;
 }
 .gc-legend ul {
@@ -195,8 +166,9 @@
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 .gc-zoom button {
   width: 100%;
@@ -229,7 +201,7 @@
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 .gc-loading {
@@ -244,7 +216,7 @@
 .gc-note-banner {
   position: absolute;
   z-index: 2;
-  top: 84px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 12px;

@@ -21,11 +21,11 @@ export function PaperCard({ card, rqs, onToggle }: Props) {
       {meta && <p className="triage-meta">{meta}</p>}
       <p className="triage-abstract">
         {card.abstract ??
-          'No abstract was imported for this paper. Open it in the reader to judge it.'}
+          'No abstract was imported for this paper. Open it to read it before you decide.'}
       </p>
       <h2 className="triage-sub">Research questions</h2>
       {rqs.length === 0 && (
-        <p className="triage-meta">Add research questions in Setup to link papers here.</p>
+        <p className="triage-meta">Add research questions in Project to link papers here.</p>
       )}
       <ul className="triage-rqs">
         {rqs.slice(0, 9).map((rq, i) => {

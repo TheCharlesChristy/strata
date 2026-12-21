@@ -36,14 +36,14 @@ export function AiSettings() {
 
   if (!status) return null
   return (
-    <div className="settings-section settings-ai">
+    <div className="block settings-ai">
       <h2>AI: Claude</h2>
-      <small>
-        Optional. When on, Claude can summarise a paper and suggest dimension values with a
+      <p className="hint">
+        Optional. When on, Claude can summarise a paper and suggest category values with a
         supporting quote. Only the paper you ask about is sent to Anthropic: its title, authors,
         abstract and PDF. Summaries are kept apart from your notes, and every suggestion waits for
         you to accept it.
-      </small>
+      </p>
 
       <label className="settings-check">
         <input
@@ -86,12 +86,12 @@ export function AiSettings() {
             </Button>
           </span>
         )}
-        <small>
+        <p className="hint">
           Create one at console.anthropic.com. Usage is billed to your Anthropic account.{' '}
           {status.secureStorage
             ? 'The key is stored encrypted with your system keychain.'
             : 'This system has no keychain, so the key is stored only lightly protected on this computer.'}
-        </small>
+        </p>
       </label>
 
       <label className="settings-field">

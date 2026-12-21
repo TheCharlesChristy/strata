@@ -62,16 +62,20 @@ export function PaperPanel({ node }: NodePanelProps) {
             </button>
           ))}
         </div>
-        <Button
-          variant="primary"
-          onClick={() => {
-            openPaper(id)
-            navigate('reader')
-          }}
-        >
-          Open paper
-        </Button>
-        <Button onClick={() => void copyCitation(id)}>Copy citation</Button>
+        <div className="row">
+          <Button
+            variant="primary"
+            onClick={() => {
+              openPaper(id)
+              navigate('reader')
+            }}
+          >
+            Open paper
+          </Button>
+          <Button variant="quiet" onClick={() => void copyCitation(id)}>
+            Copy citation
+          </Button>
+        </div>
       </Header>
 
       <Section title="Research questions">
@@ -98,7 +102,7 @@ export function PaperPanel({ node }: NodePanelProps) {
             ))}
           </ul>
         ) : (
-          <Empty>Not linked to a research question yet. Triage it from the Inbox.</Empty>
+          <Empty>Not linked to a research question yet. Review it to link one.</Empty>
         )}
       </Section>
 
@@ -116,7 +120,7 @@ export function PaperPanel({ node }: NodePanelProps) {
       ))}
       {!byDimension.length && (
         <Section title="Coding">
-          <Empty>No dimension values yet. Open the paper and code it from the reader.</Empty>
+          <Empty>Nothing coded yet. Open the paper to code it.</Empty>
         </Section>
       )}
 

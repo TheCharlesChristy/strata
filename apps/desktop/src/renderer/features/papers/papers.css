@@ -1,0 +1,163 @@
+.papers {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+.papers-review {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--accent-soft);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+}
+.papers-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.papers-bar input[type='search'] {
+  width: 280px;
+}
+.papers-scroll {
+  flex: 1;
+  overflow: auto;
+  margin: 0 -24px;
+  padding: 0 24px 24px;
+}
+.papers table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.papers th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+  padding: 0 12px 0 0;
+}
+.papers th button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.papers th button:hover {
+  color: var(--text);
+}
+.papers td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.papers tbody tr {
+  cursor: default;
+}
+.papers tbody tr:hover {
+  background: var(--bg);
+}
+.papers tr[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+.papers tr:focus-visible {
+  outline-offset: -2px;
+}
+.col-title {
+  min-width: 280px;
+  max-width: 520px;
+}
+.paper-title {
+  display: block;
+  font-weight: 500;
+}
+.paper-by {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.col-year {
+  width: 56px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.papers-none {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Editable cells look like plain text until you point at them. */
+.cell-input {
+  appearance: none;
+  font: inherit;
+  width: 100%;
+  min-width: 110px;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+}
+.cell-input:hover {
+  appearance: auto;
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+.cell-multi {
+  position: relative;
+  min-width: 110px;
+}
+.cell-multi summary {
+  cursor: pointer;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border-radius: var(--radius);
+  list-style: none;
+}
+.cell-multi summary::-webkit-details-marker {
+  display: none;
+}
+.cell-multi summary:hover {
+  background: var(--surface);
+  outline: 1px solid var(--border-strong);
+}
+.cell-empty {
+  color: var(--faint);
+}
+.cell-pop {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: -6px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.cell-pop label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,6 +1,5 @@
 import type { NodeKind, VaultManifest } from '@strata/core'
-import { useStore } from '../../../lib/store'
-import { controller, showAllLinks } from '../state'
+import { controller } from '../state'
 import { AI, CONCEPT, CONCEPT_BORDER, MUTED } from '../model/palette'
 import type { LensSpec } from '../model/lens'
 import { CLAIM } from '../model/visual'
@@ -49,8 +48,8 @@ export function Legend({
     }
   }
   return (
-    <details className="gc-legend" open>
-      <summary>Legend</summary>
+    <details className="gc-legend">
+      <summary>Key</summary>
       {colours.size > 0 && lens !== 'dimension' && (
         <>
           <div className="gc-legend-title">{title}</div>
@@ -115,19 +114,10 @@ export function Legend({
   )
 }
 
-/** Bottom-right zoom and fit buttons, plus the "Show all links" switch. */
+/** Bottom-right zoom and fit buttons. */
 export function ZoomControls() {
-  const all = useStore(showAllLinks)
   return (
     <div className="gc-zoom" role="group" aria-label="View controls">
-      <button
-        aria-pressed={all}
-        title={all ? 'Showing all links (Ctrl+L)' : 'Links show on hover (Ctrl+L)'}
-        onClick={() => showAllLinks.set(!all)}
-        className="gc-links"
-      >
-        {all ? 'All links' : 'Links on hover'}
-      </button>
       <button aria-label="Zoom in" title="Zoom in (+)" onClick={() => controller()?.zoomIn()}>
         +
       </button>

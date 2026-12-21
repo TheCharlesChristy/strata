@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Button } from '@strata/ui'
+import { Button, Icon } from '@strata/ui'
 import { CITATION_STYLES, type CitationStyle, type Settings } from '@shared/api/settings'
 import { useCommands } from '../../commands/registry'
 import { setVault, useVault } from '../../lib/vault'
+import { goBack } from '../../shell/router'
 import { useManifest } from '../../stores/manifest'
 import { toast } from '../../toasts/toasts'
 import { AiSettings } from './AiSettings'
@@ -73,7 +74,7 @@ export function SettingsView() {
   }
 
   useCommands([
-    { id: 'vault.backup', title: 'Back up vault (zip)…', run: () => void backup() },
+    { id: 'vault.backup', title: 'Back up library (zip)…', run: () => void backup() },
     {
       id: 'vault.repair',
       title: 'Rebuild index and check for conflicts',
@@ -82,89 +83,104 @@ export function SettingsView() {
   ])
 
   return (
-    <section className="route settings">
-      <h1>Settings</h1>
+    <section className="route">
+      <div className="page settings">
+        <header className="page-head">
+          <Button variant="quiet" className="page-back" onClick={() => goBack('papers')}>
+            <Icon name="back" size={14} /> Back
+          </Button>
+          <h1>Settings</h1>
+        </header>
 
-      <div className="settings-section">
-        <h2>Vault</h2>
-        <p className="settings-value" title={vault?.path}>
-          {vault ? `${vault.name} — ${vault.path}` : 'No vault open'}
-        </p>
-        <small>Your library is a plain folder you own. Switching closes this one.</small>
-        <Button onClick={() => void changeVault()}>Open another vault…</Button>
-      </div>
+        <section className="block" aria-labelledby="s-library">
+          <h2 id="s-library">Library</h2>
+          <p className="settings-value" title={vault?.path}>
+            <strong>{vault?.name ?? 'No library open'}</strong>
+            {vault && <span className="hint"> {vault.path}</span>}
+          </p>
+          <p className="hint">
+            Your library is a plain folder you own, with one file per paper. Back it up by copying
+            the folder, or make a zip here.
+          </p>
+          <div className="row">
+            <Button onClick={() => void backup()}>Back up…</Button>
+            <Button onClick={() => void changeVault()}>Open another library…</Button>
+          </div>
+        </section>
 
-      <div className="settings-section">
-        <h2>Data</h2>
-        <small>
-          Backup zips every file in the vault. Repair rebuilds the search index from the files and
-          lists copies your sync tool set aside after an edit clash, so you can keep the right one.
-        </small>
-        <div className="settings-row">
-          <Button onClick={() => void backup()}>Back up vault…</Button>
-          <Button onClick={() => void repair()}>Rebuild index and check</Button>
-        </div>
-        {projects.length > 0 && (
-          <div className="settings-row">
+        <section className="block" aria-labelledby="s-cite">
+          <h2 id="s-cite">Citations</h2>
+          <div className="row">
             <select
-              aria-label="Project to export"
-              value={exportId}
-              onChange={(e) => setProjectId(e.target.value)}
+              aria-label="Citation style"
+              value={settings?.citationStyle ?? 'apa'}
+              onChange={(e) => void save({ citationStyle: e.target.value as CitationStyle })}
             >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
+              {CITATION_STYLES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
                 </option>
               ))}
             </select>
-            <Button onClick={() => void exportProject('json')}>JSON</Button>
-            <Button onClick={() => void exportProject('csv')}>CSV</Button>
           </div>
+          <p className="hint">Used when you copy a reference to the clipboard.</p>
+        </section>
+
+        {projects.length > 0 && (
+          <section className="block" aria-labelledby="s-export">
+            <h2 id="s-export">Export a project</h2>
+            <div className="row">
+              <select
+                aria-label="Project to export"
+                value={exportId}
+                onChange={(e) => setProjectId(e.target.value)}
+              >
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+              <Button onClick={() => void exportProject('json')}>JSON</Button>
+              <Button onClick={() => void exportProject('csv')}>CSV</Button>
+            </div>
+          </section>
         )}
-      </div>
 
-      <div className="settings-section">
-        <h2>Contact email</h2>
-        <input
-          type="email"
-          aria-label="Contact email"
-          value={email}
-          placeholder="you@example.org"
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={saveEmail}
-          onKeyDown={(e) => e.key === 'Enter' && saveEmail()}
-        />
-        <small>
-          OpenAlex and Unpaywall ask polite clients to identify themselves so they can reach you
-          instead of blocking you if a request misbehaves. It is sent only to them, never stored in
-          your vault, and lookups work without it but may be slower.
-        </small>
+        <details className="advanced">
+          <summary>Advanced</summary>
+          <div className="advanced-body">
+            <section className="block" aria-labelledby="s-email">
+              <h2 id="s-email">Contact email</h2>
+              <input
+                type="email"
+                aria-label="Contact email"
+                value={email}
+                placeholder="you@example.org"
+                onChange={(e) => setEmail(e.target.value)}
+                onBlur={saveEmail}
+                onKeyDown={(e) => e.key === 'Enter' && saveEmail()}
+              />
+              <p className="hint">
+                OpenAlex and Unpaywall ask polite clients to identify themselves. It is sent only to
+                them and never stored in your library. Lookups work without it but may be slower.
+              </p>
+            </section>
+            <section className="block" aria-labelledby="s-repair">
+              <h2 id="s-repair">Repair</h2>
+              <p className="hint">
+                Rebuilds the search index from your files and lists copies your sync tool set aside
+                after an edit clash, so you can keep the right one.
+              </p>
+              <div className="row">
+                <Button onClick={() => void repair()}>Rebuild index and check</Button>
+              </div>
+            </section>
+            <AiSettings />
+            <ConnectorSettings />
+          </div>
+        </details>
       </div>
-
-      <div className="settings-section">
-        <h2>Citation style</h2>
-        <select
-          aria-label="Citation style"
-          value={settings?.citationStyle ?? 'apa'}
-          onChange={(e) => void save({ citationStyle: e.target.value as CitationStyle })}
-        >
-          {CITATION_STYLES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <small>Used when you copy a reference to the clipboard.</small>
-      </div>
-
-      <div className="settings-section">
-        <h2>Appearance</h2>
-        <p className="settings-value">Light</p>
-        <small>A dark theme may come later.</small>
-      </div>
-
-      <ConnectorSettings />
-      <AiSettings />
     </section>
   )
 }

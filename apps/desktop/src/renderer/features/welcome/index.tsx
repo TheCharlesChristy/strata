@@ -7,7 +7,7 @@ import { toast } from '../../toasts/toasts'
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
-/** Shown until a vault is open: create, open, or pick a recent one. */
+/** Shown until a library is open: name a new one, or open one you already have. */
 export function Welcome() {
   const [name, setName] = useState('')
   const [recent, setRecent] = useState<VaultInfo[]>([])
@@ -33,48 +33,61 @@ export function Welcome() {
     })
 
   useCommands([
-    { id: 'vault.open', title: 'Open vault…', shortcut: 'Mod+O', run: () => void open() },
+    { id: 'vault.open', title: 'Open library…', shortcut: 'Mod+O', run: () => void open() },
   ])
 
   return (
     <div className="welcome">
-      <h1>Strata</h1>
-      <p>A local-first map of your literature. Your vault is a plain folder you own.</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          void create()
-        }}
-      >
-        <input
-          autoFocus
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Name your first vault"
-          aria-label="Vault name"
-        />
-        <Button variant="primary" type="submit" disabled={!name.trim()}>
-          Create vault
-        </Button>
-        <Button type="button" onClick={() => void open()}>
-          Open vault
-        </Button>
-      </form>
-      {recent.length > 0 && (
-        <section aria-label="Recent vaults">
-          <h2>Recent</h2>
-          <ul>
-            {recent.map((v) => (
-              <li key={v.path}>
-                <button onClick={() => void open(v.path)}>
-                  <strong>{v.name}</strong>
-                  <span>{v.path}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="welcome-card">
+        <div>
+          <h1>Strata</h1>
+          <p>
+            Keep track of the papers you read and how they answer your questions. Everything is
+            saved in a plain folder on your computer.
+          </p>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (name.trim()) void create()
+          }}
+        >
+          <label>
+            Name your library
+            <input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. My research"
+              aria-label="Library name"
+            />
+          </label>
+          <Button variant="primary" type="submit" disabled={!name.trim()}>
+            Choose a folder and start
+          </Button>
+        </form>
+        {recent.length > 0 && (
+          <section aria-label="Recent libraries">
+            <h2>Recent</h2>
+            <ul>
+              {recent.map((v) => (
+                <li key={v.path}>
+                  <button onClick={() => void open(v.path)}>
+                    <strong>{v.name}</strong>
+                    <span>{v.path}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p>
+          Already have one?{' '}
+          <button className="link-btn" onClick={() => void open()}>
+            Open an existing library
+          </button>
+        </p>
+      </div>
     </div>
   )
 }

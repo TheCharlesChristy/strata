@@ -22,6 +22,15 @@ export const addGhosts = (layer: { nodes: GraphData['nodes']; edges: Edge[] }): 
   }))
 export const clearGhosts = (): void => ghosts.set({ nodes: [], edges: [] })
 
+/** Papers waiting in the inbox of the current project. */
+export function useInboxCount(): number {
+  const { nodes } = useGraph()
+  return useMemo(
+    () => nodes.filter((n) => n.kind === 'paper' && n.inbox && !n.ghost).length,
+    [nodes],
+  )
+}
+
 /** Whether the graph for the current project has loaded; `ready` also covers "no project". */
 export const useGraphStatus = (): 'loading' | 'ready' | 'error' => useStore(status)
 /** Tries the failed load again. */

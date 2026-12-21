@@ -8,8 +8,9 @@ registerSlot('graph.bottom', 'inbox-pill', InboxPill)
 
 export const route: RouteDef = {
   id: 'triage',
-  label: 'Inbox',
+  label: 'Review',
   icon: 'inbox',
   component: TriageScreen,
-  order: 30,
+  order: 35,
+  parent: 'papers',
 }
