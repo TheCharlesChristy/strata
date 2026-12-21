@@ -8,4 +8,5 @@ export const route: RouteDef = {
   icon: 'settings',
   component: SettingsView,
   order: 50,
+  parent: 'settings',
 }

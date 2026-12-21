@@ -57,7 +57,7 @@ export function CodingPalette() {
       query={query}
       onQuery={setQuery}
       items={items}
-      empty="Nothing to code with yet. Add dimensions and questions in Setup."
+      empty="Nothing to code with yet. Add categories and questions in Project."
       hint="Enter apply · Shift+Enter marks a claim as opposed · Esc close"
     />
   )

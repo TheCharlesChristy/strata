@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ExportFormat } from '@strata/core'
+import { Menu } from './Menu'
 import { toast } from '../toasts/toasts'
 
 const FORMATS: { id: ExportFormat; label: string; ext: string; mime: string }[] = [
@@ -17,48 +18,58 @@ export function download(name: string, text: string, mime: string) {
 }
 
 interface Props {
-  /** What is exported, e.g. "3 selected"; shown in the label. */
+  /** What is exported, e.g. "12 papers"; shown in the panel. */
   scope: string
   /** File name without extension. */
   file: string
   output(format: ExportFormat): string
 }
 
-/** Format picker with Copy and Save, shared by the lenses (W-2). */
+/** An Export menu: pick a format, then copy to the clipboard or save a file. Shared by the table and matrix. */
 export function ExportControls({ scope, file, output }: Props) {
   const [format, setFormat] = useState<ExportFormat>('markdown')
   const fmt = FORMATS.find((f) => f.id === format)!
   return (
-    <>
-      <label>
-        Export {scope}
-        <select value={format} onChange={(e) => setFormat(e.target.value as ExportFormat)}>
-          {FORMATS.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        className="btn"
-        onClick={() =>
-          void navigator.clipboard
-            .writeText(output(format))
-            .then(() => toast('Copied to clipboard'))
-        }
-      >
-        Copy
-      </button>
-      <button
-        className="btn"
-        onClick={() => {
-          download(`${file}.${fmt.ext}`, output(format), fmt.mime)
-          toast(`Exported ${scope} as ${fmt.label}`)
-        }}
-      >
-        Save
-      </button>
-    </>
+    <Menu label="Export" align="end" className="export-menu">
+      {(close) => (
+        <div className="menu-group">
+          <span>Export {scope}</span>
+          <select
+            aria-label="Export format"
+            value={format}
+            onChange={(e) => setFormat(e.target.value as ExportFormat)}
+          >
+            {FORMATS.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+          <div className="row">
+            <button
+              className="btn"
+              onClick={() => {
+                void navigator.clipboard
+                  .writeText(output(format))
+                  .then(() => toast('Copied to clipboard'))
+                close()
+              }}
+            >
+              Copy
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                download(`${file}.${fmt.ext}`, output(format), fmt.mime)
+                toast(`Exported ${scope} as ${fmt.label}`)
+                close()
+              }}
+            >
+              Save file
+            </button>
+          </div>
+        </div>
+      )}
+    </Menu>
   )
 }

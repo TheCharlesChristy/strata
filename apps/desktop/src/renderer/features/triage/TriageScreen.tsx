@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Button, EmptyState } from '@strata/ui'
+import { Button, EmptyState, Icon } from '@strata/ui'
 import { runCommand } from '../../commands/registry'
 import { EXCLUDE_REASONS } from '../../lib/ExcludeReason'
 import { undo } from '../../lib/history'
 import { toast } from '../../toasts/toasts'
-import { navigate } from '../../shell/router'
+import { goBack, navigate } from '../../shell/router'
+import { FirstRun } from '../setup/FirstRun'
 import { useSelection } from '../../stores/selection'
 import { useManifest } from '../../stores/manifest'
 import { decide, toggleLink } from './decide'
@@ -74,16 +75,7 @@ export function TriageScreen() {
   if (!projectId)
     return (
       <section className="route">
-        <EmptyState
-          title="No project yet"
-          action={
-            <Button variant="primary" onClick={() => navigate('setup')}>
-              Open Setup
-            </Button>
-          }
-        >
-          Create a project and its research questions, then papers you add can be triaged here.
-        </EmptyState>
+        <FirstRun />
       </section>
     )
 
@@ -91,20 +83,24 @@ export function TriageScreen() {
     return (
       <section className="route">
         <EmptyState
-          title={total ? 'All caught up' : 'Inbox is clear'}
+          title={total ? 'All caught up' : 'Nothing to review'}
           action={
             <div className="triage-actions">
-              {total > 0 && <Button onClick={() => void undo()}>Undo last (Z)</Button>}
-              <Button variant="primary" onClick={() => runCommand('add-paper')}>
-                Add papers
+              {total > 0 && (
+                <Button variant="quiet" onClick={() => void undo()}>
+                  Undo last
+                </Button>
+              )}
+              <Button onClick={() => runCommand('add-paper')}>Add papers</Button>
+              <Button variant="primary" onClick={() => navigate('papers')}>
+                See all papers
               </Button>
-              <Button onClick={() => navigate('graph')}>Back to graph</Button>
             </div>
           }
         >
           {total
-            ? `You triaged ${total} paper${total === 1 ? '' : 's'}. Included papers are ready to read.`
-            : 'Papers you add land here first, so you can include, exclude or park them in seconds.'}
+            ? `You reviewed ${total} paper${total === 1 ? '' : 's'}. Included papers are ready to read.`
+            : 'New papers wait here so you can include, exclude or park them in seconds.'}
         </EmptyState>
       </section>
     )
@@ -112,12 +108,16 @@ export function TriageScreen() {
   return (
     <section className="triage">
       <header className="triage-top">
-        <span>
-          {done} of {total} triaged
+        <Button variant="quiet" onClick={() => goBack('papers')}>
+          <Icon name="back" size={14} /> Papers
+        </Button>
+        <span className="grow" />
+        <span className="triage-count">
+          {done} of {total} reviewed
         </span>
-        <progress value={done} max={total} aria-label="Triage progress" />
+        <progress value={done} max={total} aria-label="Review progress" />
         <button
-          className="triage-link"
+          className="link-btn"
           aria-expanded={criteria}
           onClick={() => setCriteria(!criteria)}
         >
@@ -126,35 +126,38 @@ export function TriageScreen() {
       </header>
       {criteria && (
         <pre className="triage-criteria">
-          {project?.criteriaMd ?? 'No criteria yet. Add them under Setup, in your project.'}
+          {project?.criteriaMd ?? 'No criteria yet. Add them in Project settings.'}
         </pre>
       )}
       <PaperCard card={current} rqs={rqs} onToggle={(rq) => toggle(rqs.indexOf(rq))} />
       {excluding ? (
         <div className="triage-actions" role="group" aria-label="Reason for excluding">
+          <span className="triage-ask">Why exclude it?</span>
           {EXCLUDE_REASONS.map((r, i) => (
             <Button key={r} onClick={() => choose('exclude', r)}>
               <kbd>{i + 1}</kbd> {r}
             </Button>
           ))}
-          <Button onClick={() => setExcluding(false)}>Cancel (Esc)</Button>
+          <Button variant="quiet" onClick={() => setExcluding(false)}>
+            Cancel
+          </Button>
         </div>
       ) : (
         <div className="triage-actions">
           <Button variant="primary" onClick={() => choose('include')}>
-            <kbd>I</kbd> Include
+            Include <kbd>I</kbd>
           </Button>
           <Button onClick={() => choose('maybe')}>
-            <kbd>M</kbd> Maybe
+            Maybe <kbd>M</kbd>
           </Button>
           <Button onClick={() => setExcluding(true)}>
-            <kbd>X</kbd> Exclude
+            Exclude <kbd>X</kbd>
           </Button>
-          <Button onClick={defer}>
-            <kbd>→</kbd> Next
+          <Button variant="quiet" onClick={defer}>
+            Skip <kbd>→</kbd>
           </Button>
-          <Button onClick={() => void undo()}>
-            <kbd>Z</kbd> Undo
+          <Button variant="quiet" onClick={() => void undo()}>
+            Undo <kbd>Z</kbd>
           </Button>
         </div>
       )}

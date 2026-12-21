@@ -1,19 +1,27 @@
+/*
+ * Strata design tokens.
+ * Quiet by default: white surfaces, hairline borders, one accent colour used only for the
+ * thing you can act on. Status and category colours stay muted so content leads.
+ */
 :root {
-  --bg: #f6f6f3;
+  --bg: #fafaf9;
   --surface: #ffffff;
-  --border: #e4e4df;
-  --text: #1a1c1f;
-  --muted: #5c6066;
+  --surface-sunken: #f4f4f2;
+  --border: #e8e8e4;
+  --border-strong: #d6d6d0;
+  --text: #1c1c1e;
+  --muted: #6b6b70;
+  --faint: #9a9aa0;
   --accent: #3451c6;
-  --accent-hover: #22389a;
-  --accent-soft: #e8ecfb;
+  --accent-hover: #2a42a3;
+  --accent-soft: #eef1fc;
 
-  --read-bg: #ddf1e3;
-  --read-fg: #1b6333;
-  --reading-bg: #e3e9fc;
-  --reading-fg: #2840a8;
-  --toread-bg: #ecece7;
-  --toread-fg: #45494f;
+  --read-bg: #e6f3ea;
+  --read-fg: #1f6b3a;
+  --reading-bg: #e9eefb;
+  --reading-fg: #2b46a8;
+  --toread-bg: #f0f0ed;
+  --toread-fg: #55555a;
 
   --cat-1: #3451c6;
   --cat-2: #d9480f;
@@ -21,17 +29,23 @@
   --cat-4: #b7791f;
   --cat-5: #7048b6;
 
-  --concept-bg: #fff4c2;
-  --concept-border: #d9b63c;
+  --concept-bg: #fff6cf;
+  --concept-border: #dcc05a;
   --ai-fg: #7048b6;
-  --ai-bg: #f6f2fc;
-  --warn-fg: #d9480f;
-  --warn-bg: #fdf1e7;
+  --ai-bg: #f7f4fc;
+  --warn-fg: #b8420d;
+  --warn-bg: #fdf3ea;
+  --danger: #b42318;
 
-  --radius: 8px;
-  --shadow: 0 4px 16px rgb(26 28 31 / 12%);
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgb(20 20 24 / 6%);
+  --shadow: 0 8px 28px rgb(20 20 24 / 12%);
+  --bar-h: 52px;
+
+  /* One typeface. Hierarchy comes from size and weight, not from a second font. */
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-body);
 }
 
 :focus-visible {

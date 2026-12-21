@@ -28,7 +28,7 @@ for (const [direction, title, id] of [
 register({ id: 'expand.clear', title: 'Clear ghosts (suggested papers)', run: clearSuggestions })
 register({
   id: 'expand.add-to-inbox',
-  title: 'Add selected suggestion to inbox',
+  title: 'Add suggested paper to this project',
   run: () => {
     const item = suggestions.get().find((s) => `ghost:${s.ghost.id}` === selectedId())
     if (item) void addToInbox(item.ghost.id)

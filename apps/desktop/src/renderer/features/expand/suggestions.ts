@@ -78,7 +78,7 @@ export async function addToInbox(ghostId: string) {
     suggestions.set((list) => list.filter((s) => s.ghost.id !== ghostId))
     draw()
     selectNodes([])
-    toast('Added to your inbox')
+    toast('Added to your papers, ready to review')
   } catch (err) {
     toast(`Could not add the paper: ${message(err)}`)
   }

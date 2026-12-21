@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, EmptyState } from '@strata/ui'
+import { Button, EmptyState, Icon } from '@strata/ui'
 import { nid } from '@strata/core'
 import { useCommands } from '../../commands/registry'
 import { Slot } from '../../registries/slots'
-import { navigate } from '../../shell/router'
+import { goBack, navigate } from '../../shell/router'
 import type { RouteDef } from '../../shell/routes'
 import { SidePanel } from '../../shell/SidePanel'
 import { useGraph } from '../../stores/graph'
@@ -87,7 +87,7 @@ function ReaderRoute() {
   useCommands([
     {
       id: 'reader.show-in-graph',
-      title: 'Reader: Show paper in graph',
+      title: 'Reader: Show paper on the map',
       shortcut: 'Mod+Shift+G',
       run: () => latest.current.showInGraph(),
     },
@@ -111,7 +111,7 @@ function ReaderRoute() {
     },
   ])
 
-  // Esc first clears a text selection, then returns to the graph. Fields and dialogs keep their own Esc.
+  // Esc first clears a text selection, then goes back to where you came from. Fields and dialogs keep their own Esc.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
@@ -120,7 +120,7 @@ function ReaderRoute() {
         return
       const sel = window.getSelection()
       if (sel && !sel.isCollapsed) sel.removeAllRanges()
-      else navigate('graph')
+      else goBack('papers')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -131,9 +131,10 @@ function ReaderRoute() {
       <section className="route">
         <EmptyState
           title="No paper open"
-          action={<Button onClick={() => navigate('graph')}>Back to the graph</Button>}
+          action={<Button onClick={() => navigate('papers')}>Go to papers</Button>}
         >
-          Open a paper from the graph to read its PDF and highlight evidence for your claims.
+          Open a paper from the papers list or the map to read it and highlight evidence for your
+          claims.
         </EmptyState>
       </section>
     )
@@ -141,6 +142,14 @@ function ReaderRoute() {
   return (
     <section className="reader">
       <div className="reader-tabs" role="tablist" aria-label="Open papers">
+        <Button
+          variant="quiet"
+          className="reader-back"
+          onClick={() => goBack('papers')}
+          title="Esc"
+        >
+          <Icon name="back" size={14} /> Back
+        </Button>
         {tabs.map((id) => (
           <div key={id} className="reader-tab" aria-selected={id === paperId} role="tab">
             <button className="reader-tab-title" onClick={() => openPaper(id)} title={title(id)}>
@@ -156,11 +165,8 @@ function ReaderRoute() {
           </div>
         ))}
         <span className="spacer" />
-        <Button onClick={showInGraph} title="Ctrl+Shift+G">
-          Show in graph
-        </Button>
-        <Button onClick={() => navigate('graph')} title="Esc">
-          Back to graph
+        <Button variant="quiet" onClick={showInGraph} title="Ctrl+Shift+G">
+          Show on map
         </Button>
       </div>
       <div className="reader-body">
@@ -178,5 +184,6 @@ export const route: RouteDef = {
   label: 'Reader',
   icon: 'reader',
   component: ReaderRoute,
-  order: 20,
+  order: 40,
+  parent: 'papers',
 }

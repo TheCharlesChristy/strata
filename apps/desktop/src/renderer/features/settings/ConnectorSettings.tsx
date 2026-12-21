@@ -32,14 +32,14 @@ export function ConnectorSettings() {
     : ''
 
   return (
-    <div className="settings-section settings-ai">
+    <div className="block settings-ai">
       <h2>Use Strata from Claude Desktop or Claude Code</h2>
-      <small>
-        The Strata connector lets Claude, signed in with your own Claude plan, read this vault and
+      <p className="hint">
+        The Strata connector lets Claude, signed in with your own Claude plan, read this library and
         write summaries and suggested values back. Suggestions wait for you in the paper panel, and
         nothing touches your notes. It runs on this computer only while Claude uses it.
-      </small>
-      {!info.vault && <p className="settings-value">Open a vault first.</p>}
+      </p>
+      {!info.vault && <p className="settings-value">Open a library first.</p>}
       {!info.script && (
         <p className="settings-value">
           Build the connector once: <code>pnpm --filter @strata/mcp build</code>, then reopen
@@ -61,15 +61,15 @@ export function ConnectorSettings() {
             <span className="settings-row">
               <Button onClick={() => copy(desktop, 'Configuration')}>Copy configuration</Button>
             </span>
-            <small>
+            <p className="hint">
               In Claude Desktop: Settings → Developer → Edit Config. If the file already has an
               "mcpServers" section, add the "strata" entry inside it.
-            </small>
+            </p>
           </label>
-          <small>
-            Then ask Claude things like “Summarise the papers I haven’t read in my Strata vault” or
-            “Suggest Methodology values for uncoded papers”. Node.js must be installed.
-          </small>
+          <p className="hint">
+            Then ask Claude things like “Summarise the papers I haven’t read in my Strata library”
+            or “Suggest Methodology values for uncoded papers”. Node.js must be installed.
+          </p>
         </>
       )}
     </div>

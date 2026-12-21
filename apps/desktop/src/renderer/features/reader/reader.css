@@ -9,16 +9,22 @@
 }
 .reader-tabs {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 4px;
-  padding: 8px 12px 0;
+  padding: 6px 12px 0;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 .reader-tabs .btn {
-  margin-bottom: 8px;
-  padding: 4px 12px;
-  font-size: 13px;
+  margin-bottom: 6px;
+  align-self: center;
+}
+.reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  margin-left: -4px;
 }
 .reader-tab {
   display: flex;
@@ -33,7 +39,7 @@
   background: var(--bg);
   border-color: var(--border);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: -1px;
 }
 .reader-tab button,

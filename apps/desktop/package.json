@@ -19,7 +19,6 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@fontsource/inter": "^5.1.0",
-    "@fontsource/space-grotesk": "^5.1.0",
     "@strata/core": "workspace:*",
     "@strata/node": "workspace:*",
     "@strata/ui": "workspace:*",

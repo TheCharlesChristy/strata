@@ -1,24 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { ImportProposal } from '@strata/core'
-import { EmptyState } from '@strata/ui'
+import { Button, EmptyState } from '@strata/ui'
+import { navigate } from '../../shell/router'
 import { useStore } from '../../lib/store'
 import { useSelection } from '../../stores/selection'
 import { toast } from '../../toasts/toasts'
 import { Review } from './Review'
 import { ACCEPTED, closeAddPaper, dialog, openAddPaper, readFiles, type Tab } from './state'
-import { DoiTab, FileTab, ManualTab, type TabProps } from './tabs'
-
-const TABS: [Tab, string][] = [
-  ['doi', 'DOI or link'],
-  ['file', 'Import file'],
-  ['manual', 'Manual'],
-]
+import { ManualTab, QuickAdd, type TabProps } from './tabs'
 
 type Work = Parameters<TabProps['submit']>[0]
 type Proposal = ImportProposal & { errors?: string[] }
 
 function Flow({ tab, dropped, projectId }: { tab: Tab; dropped: File[]; projectId: string }) {
-  const [current, setCurrent] = useState(tab)
+  const [manual, setManual] = useState(tab === 'manual')
   const [proposal, setProposal] = useState<Proposal | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -45,36 +40,17 @@ function Flow({ tab, dropped, projectId }: { tab: Tab; dropped: File[]; projectI
   }, [])
 
   if (proposal) return <Review proposal={proposal} projectId={projectId} onClose={closeAddPaper} />
-  const Tabs = { doi: DoiTab, file: FileTab, manual: ManualTab }[current]
   return (
     <div className="addp-body">
-      <div
-        role="tablist"
-        className="addp-tabs"
-        onKeyDown={(e) => {
-          const i = TABS.findIndex(([id]) => id === current)
-          const next = { ArrowRight: i + 1, ArrowLeft: i - 1 }[e.key]
-          if (next !== undefined) setCurrent(TABS[(next + TABS.length) % TABS.length]![0])
-        }}
-      >
-        {TABS.map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={id === current}
-            tabIndex={id === current ? 0 : -1}
-            onClick={() => setCurrent(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <h3>{manual ? 'Enter paper details' : 'Add papers'}</h3>
       {busy ? (
         <p className="addp-hint" role="status">
           Reading…
         </p>
+      ) : manual ? (
+        <ManualTab submit={(w) => void submit(w)} onManual={setManual} />
       ) : (
-        <Tabs submit={(w) => void submit(w)} />
+        <QuickAdd submit={(w) => void submit(w)} onManual={setManual} />
       )}
       {error && (
         <p className="addp-warn" role="alert">
@@ -129,8 +105,15 @@ export function AddPaperDialog() {
             projectId={projectId}
           />
         ) : (
-          <EmptyState title="Choose a project first">
-            Papers are added to a project&apos;s inbox. Pick or create a project, then add papers.
+          <EmptyState
+            title="Start a project first"
+            action={
+              <Button variant="primary" onClick={() => (closeAddPaper(), navigate('papers'))}>
+                Start a project
+              </Button>
+            }
+          >
+            Papers are added to a project. Name one to get going.
           </EmptyState>
         )}
       </div>

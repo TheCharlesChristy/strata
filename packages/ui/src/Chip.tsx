@@ -18,10 +18,11 @@ export function Chip({ status }: { status: PaperStatus }) {
       data-status={status}
       style={{
         ...style(status),
-        padding: '2px 10px',
+        padding: '1px 8px',
         borderRadius: 999,
         fontSize: 12,
-        fontWeight: 600,
+        fontWeight: 500,
+        whiteSpace: 'nowrap',
       }}
     >
       {LABELS[status]}

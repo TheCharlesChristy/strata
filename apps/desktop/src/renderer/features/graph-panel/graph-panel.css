@@ -1,21 +1,45 @@
 .gp-header {
-  padding: 20px 20px 12px;
+  position: relative;
+  padding: 20px 20px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   border-bottom: 1px solid var(--border);
 }
 .gp-header small {
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--faint);
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 .gp-header h2 {
   margin: 0;
+  padding-right: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.gp-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
   font-size: 18px;
-  line-height: 1.3;
+  line-height: 1;
+  cursor: pointer;
+}
+.gp-close:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+.gp-header .btn-primary {
+  align-self: flex-start;
 }
 .gp-meta {
   margin: 0;
@@ -28,8 +52,11 @@
 }
 .gp-section h3 {
   margin: 0 0 8px;
-  font-family: var(--font-heading);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 .gp-empty {
   margin: 0;
@@ -69,7 +96,7 @@
   cursor: pointer;
 }
 .gp-item:hover {
-  background: var(--accent-soft);
+  background: var(--surface-sunken);
 }
 .gp-item-label {
   flex: 1;
@@ -120,29 +147,30 @@
 }
 .gp-segmented {
   display: flex;
-  border: 1px solid var(--border);
+  padding: 2px;
+  gap: 2px;
+  background: var(--surface-sunken);
   border-radius: var(--radius);
-  overflow: hidden;
 }
 .gp-segmented button {
   flex: 1;
-  padding: 6px 0;
+  padding: 4px 0;
   border: 0;
-  background: var(--surface);
+  border-radius: 4px;
+  background: none;
   color: var(--muted);
   font: inherit;
+  font-size: 13px;
   cursor: pointer;
 }
-.gp-segmented button + button {
-  border-left: 1px solid var(--border);
-}
 .gp-segmented button:hover {
-  background: var(--accent-soft);
+  color: var(--text);
 }
 .gp-segmented button[aria-pressed='true'] {
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
 }
 .gp-bar {
   display: flex;
@@ -179,7 +207,7 @@
 }
 .gp-warn {
   background: var(--warn-bg);
-  color: #a83a0a;
+  color: var(--warn-fg);
 }
 .gp-ai {
   background: var(--ai-bg);
@@ -197,5 +225,5 @@
 .gp-badge[data-status='contested'],
 .gp-badge[data-status='thin'] {
   background: var(--warn-bg);
-  color: #a83a0a;
+  color: var(--warn-fg);
 }

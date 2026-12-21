@@ -1,17 +1,16 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { PaperStatus } from '@strata/core'
-import { Button } from '@strata/ui'
-import { runCommand } from '../../../commands/registry'
+import { Menu } from '../../../lib/Menu'
 import { setActiveLens, useActiveLens, useLenses } from '../../../registries/lenses'
 import { useStore } from '../../../lib/store'
 import { setColourBy, useColourBy, useGraph } from '../../../stores/graph'
 import { useManifest } from '../../../stores/manifest'
-import { selectNodes, setProject, useSelection } from '../../../stores/selection'
-import { controller, groupBy, statusFilter } from '../state'
+import { selectNodes, useSelection } from '../../../stores/selection'
+import { controller, groupBy, showAllLinks, statusFilter } from '../state'
 import { groupingDimension } from '../model/lens'
 
 const STATUSES: { value: PaperStatus | null; label: string }[] = [
-  { value: null, label: 'All' },
+  { value: null, label: 'All papers' },
   { value: 'read', label: 'Read' },
   { value: 'reading', label: 'Reading' },
   { value: 'to-read', label: 'To read' },
@@ -40,8 +39,8 @@ function JumpSearch() {
         role="combobox"
         aria-expanded={matches.length > 0}
         aria-controls={list}
-        aria-label="Jump to node"
-        placeholder="Jump to node…  Ctrl+J"
+        aria-label="Find on the map"
+        placeholder="Find on the map"
         value={q}
         onChange={(e) => (setQ(e.target.value), setI(0))}
         onKeyDown={(e) => {
@@ -68,7 +67,7 @@ function JumpSearch() {
   )
 }
 
-/** Floating bar over the graph: project, jump search, lens tabs, status filter, colour-by, + Add. */
+/** One quiet row above the map: which view, find a node, and the rest tucked under Options. */
 export function TopBar() {
   const manifest = useManifest()
   const { projectId } = useSelection()
@@ -76,28 +75,14 @@ export function TopBar() {
   const active = useActiveLens()
   const colourBy = useColourBy()
   const status = useStore(statusFilter)
+  const allLinks = useStore(showAllLinks)
   const dimensions = manifest?.dimensions.filter((d) => d.projectId === projectId) ?? []
   const choices = dimensions.filter((d) => d.type === 'single' || d.type === 'multi')
   const grouping = useStore(groupBy) ?? undefined
-  const bar = useBarHeight()
 
   return (
-    <header className="gc-bar" ref={bar}>
-      <select
-        aria-label="Project"
-        value={projectId ?? ''}
-        onChange={(e) => setProject(e.target.value)}
-        disabled={!manifest?.projects.length}
-      >
-        {!manifest?.projects.length && <option value="">No project</option>}
-        {manifest?.projects.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.title}
-          </option>
-        ))}
-      </select>
-      <JumpSearch />
-      <div role="tablist" aria-label="Lens" className="gc-seg">
+    <header className="gc-bar">
+      <div role="tablist" aria-label="View" className="seg">
         {lenses.map((l) => (
           <button
             key={l.id}
@@ -109,65 +94,70 @@ export function TopBar() {
           </button>
         ))}
       </div>
-      <div role="group" aria-label="Status filter" className="gc-seg">
-        {STATUSES.map((s) => (
-          <button
-            key={s.label}
-            aria-pressed={s.value === status}
-            onClick={() => statusFilter.set(s.value)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-      {active === 'graph-dimension' && (
-        <label className="gc-colour">
-          Group by
-          <select
-            value={groupingDimension(dimensions, grouping ?? colourBy) ?? ''}
-            onChange={(e) => groupBy.set(e.target.value || null)}
-            disabled={!choices.length}
-          >
-            {!choices.length && <option value="">No choice dimensions yet</option>}
-            {choices.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <label className="gc-colour">
-        Colour by
-        <select value={colourBy ?? ''} onChange={(e) => setColourBy(e.target.value || undefined)}>
-          <option value="">Default</option>
-          <option value="rq">Research question</option>
-          {choices.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Button variant="primary" onClick={() => runCommand('add-paper')} title="Add paper">
-        + Add
-      </Button>
+      <JumpSearch />
+      <span className="grow" />
+      <Menu label="Options" align="end" className="gc-options">
+        {() => (
+          <>
+            <div className="menu-group">
+              <span>Show papers</span>
+              <select
+                aria-label="Show papers"
+                value={status ?? ''}
+                onChange={(e) => statusFilter.set((e.target.value || null) as PaperStatus | null)}
+              >
+                {STATUSES.map((s) => (
+                  <option key={s.label} value={s.value ?? ''}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="menu-group">
+              <span>Colour papers by</span>
+              <select
+                aria-label="Colour papers by"
+                value={colourBy ?? ''}
+                onChange={(e) => setColourBy(e.target.value || undefined)}
+              >
+                <option value="">Default</option>
+                <option value="rq">Research question</option>
+                {choices.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {active === 'graph-dimension' && (
+              <div className="menu-group">
+                <span>Group by</span>
+                <select
+                  aria-label="Group by"
+                  value={groupingDimension(dimensions, grouping ?? colourBy) ?? ''}
+                  onChange={(e) => groupBy.set(e.target.value || null)}
+                  disabled={!choices.length}
+                >
+                  {!choices.length && <option value="">No categories yet</option>}
+                  {choices.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <label className="menu-check">
+              <input
+                type="checkbox"
+                checked={allLinks}
+                onChange={(e) => showAllLinks.set(e.target.checked)}
+              />
+              Always show links
+            </label>
+          </>
+        )}
+      </Menu>
     </header>
   )
-}
-
-/** Publishes the bar's height as --gc-bar-h on the route, so lenses can start below it when it wraps. */
-function useBarHeight() {
-  const ref = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    const host = el?.parentElement
-    if (!el || !host) return
-    const ro = new ResizeObserver(() =>
-      host.style.setProperty('--gc-bar-h', `${el.offsetHeight}px`),
-    )
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  return ref
 }

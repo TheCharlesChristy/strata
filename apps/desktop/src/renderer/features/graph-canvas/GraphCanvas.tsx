@@ -454,7 +454,7 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
       ref={wrap}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      aria-label="Graph canvas. Arrow keys move between nodes, Enter opens a paper, Escape clears the selection."
+      aria-label="Map. Arrow keys move between nodes, Enter opens a paper, Escape clears the selection."
     >
       <div className="gc-stage" ref={host} />
       <canvas className="gc-overlay" ref={overlay} aria-hidden="true" />
@@ -469,42 +469,35 @@ export function GraphCanvas({ kind }: { kind: LensSpec['kind'] }) {
       {loadStatus === 'error' && (
         <div className="gc-empty">
           <EmptyState
-            title="Could not load the graph"
+            title="Could not load the map"
             action={
               <button className="btn btn-primary" onClick={retryGraph}>
                 Retry
               </button>
             }
           >
-            Something went wrong reading the vault. Try again.
+            Something went wrong reading your library. Try again.
           </EmptyState>
         </div>
       )}
       {noPapers && (
         <div className="gc-empty">
           <EmptyState
-            title={projectId ? 'Your graph is empty' : 'Start with a project'}
+            title="Nothing to map yet"
             action={
-              projectId ? (
-                <button className="btn btn-primary" onClick={() => runCommand('add-paper')}>
-                  Add your first paper
-                </button>
-              ) : (
-                <button className="btn btn-primary" onClick={() => navigate('setup')}>
-                  Open Setup
-                </button>
-              )
+              <button className="btn btn-primary" onClick={() => runCommand('add-paper')}>
+                Add papers
+              </button>
             }
           >
-            {projectId
-              ? 'Add a paper by DOI, title or PDF. Papers appear here as circles, linked to your research questions, claims and concepts. Drag a paper onto a question to link it.'
-              : 'Create a project and its research questions in Setup, then come back to add papers.'}
+            Papers appear here as circles, grouped around your research questions. Drag a paper onto
+            a question to link them.
           </EmptyState>
         </div>
       )}
       {lens.kind === 'dimension' && !lens.dimensionId && derived.paperCount > 0 && (
         <div className="gc-note-banner">
-          Add a single- or multi-choice dimension in Setup to group papers by it.
+          Add a category with choices in Project to group papers by it.
         </div>
       )}
       <Legend

@@ -20,13 +20,13 @@ pnpm build       # production build into apps/desktop/out
 pnpm e2e         # build, then a Playwright (Electron) smoke test
 ```
 
-`pnpm e2e` drives the built app through: create a vault in a temp folder, create a project with two research questions and a Methodology dimension, import a fictional BibTeX file, find a paper on the graph, link it to a question and undo, include a paper in triage, and open the table lens. It uses a temp user-data directory and needs no network. On a machine without a display run `xvfb-run -a pnpm e2e`.
+`pnpm e2e` drives the built app through: create a library in a temp folder, start a project with a first question, add a second question and a Methodology category, import a fictional BibTeX file, find a paper on the map, link it to a question and undo, include a paper in review, and open the papers list. It uses a temp user-data directory and needs no network. On a machine without a display run `xvfb-run -a pnpm e2e`.
 
 Two environment hooks exist for the test only: `STRATA_E2E_PICK=<dir>` replaces the native folder picker, and also makes enrichment requests fail offline. Neither is set in normal use. On this project's Linux CI-like box Electron's sandbox launched fine, so the sandbox stays on. If your kernel restricts unprivileged user namespaces and Electron aborts with a "sandbox" error, set `STRATA_E2E_NO_SANDBOX=1` to pass `--no-sandbox` to the test launch only (or fix the system, for example `sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0`). Production code never disables the sandbox.
 
-**Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open vault".
+**Sample vault:** `pnpm --filter @strata/desktop sample-vault ../../test-vaults/code-review-sample` builds a realistic vault to explore: 26 real papers on LLM-assisted code review (metadata and abstracts fetched from OpenAlex, open-access PDFs from arXiv), with example research questions, dimensions, coding, notes, claims and concepts. The coding is an illustrative worked example, not a published dataset. Add `--no-pdfs` to skip the downloads. Open the folder with "Open an existing library".
 
-**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example:
+**Use Strata from Claude Desktop or Claude Code (your Claude plan):** `pnpm build` also builds the Strata connector (`apps/mcp`, an MCP server). Settings → Advanced → _Use Strata from Claude Desktop or Claude Code_ shows the exact command and config for the open vault, for example:
 
 ```sh
 claude mcp add strata -- node /path/to/strata/apps/mcp/dist/strata-mcp.mjs --vault /path/to/vault
@@ -51,13 +51,14 @@ The installed app keeps its settings in `~/.config/Strata`, apart from `pnpm dev
 
 ## What works
 
-- Vaults as plain folders (Markdown/JSON, rebuildable index), recent vaults, backup, export and repair
-- Projects with research questions and dimensions (setup screen, undoable)
+- A simple three-place layout: **Papers** (the home list), **Map** and **Project**, with Review, the reader and Settings reached from them. See [the UI redesign note](docs/design/ui-redesign.md)
+- Libraries (the vault) as plain folders (Markdown/JSON, rebuildable index), recent libraries, backup, export and repair
+- Projects with research questions and categories (the Project screen, undoable)
 - Import from DOI, BibTeX/RIS/CSL files and PDFs, with dedupe, OpenAlex enrichment and expand (references and cited-by)
-- Graph canvas with RQ and dimension lenses, side panel per node type, claims, keyboard coding palette, undo
-- Inbox and triage mode with suggestions that show their reason
+- Map with question, claim, category and citation views plus a matrix, side panel per node type, claims, keyboard coding palette, undo
+- Review mode for new papers, with suggestions that show their reason
 - Reader with PDF.js and a sandboxed web pane, highlights, selection actions to claims
-- Table and matrix lenses, citation output, settings
+- Papers list (editable in place), matrix, citation output, settings
 - Strata connector for Claude Desktop and Claude Code (MCP), so Claude works on your vault under your own Claude plan
 - Optional Claude integration (off by default, your own Anthropic API key stored encrypted): paper summaries kept apart from your notes, and suggested dimension values with a supporting quote that you accept one by one
 

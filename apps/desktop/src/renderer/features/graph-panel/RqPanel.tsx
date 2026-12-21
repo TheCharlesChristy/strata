@@ -53,7 +53,7 @@ export function RqPanel({ node }: NodePanelProps) {
       <Section title="Papers">
         <PaperList
           papers={papers}
-          empty="No papers answer this question yet. Triage inbox papers onto it."
+          empty="No papers answer this question yet. Review new papers to link them here."
         />
       </Section>
       <Section title="Claims">

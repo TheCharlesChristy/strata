@@ -35,7 +35,7 @@ export function DimensionPanel({ node }: NodePanelProps) {
   const values = links(graph, node.id, ['option'])
   return (
     <>
-      <Header eyebrow="Dimension" title={node.label}>
+      <Header eyebrow="Category" title={node.label}>
         {dimension?.description && <p className="gp-meta">{dimension.description}</p>}
       </Header>
       <Section title="Values">

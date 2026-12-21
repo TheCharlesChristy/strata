@@ -18,3 +18,6 @@ export const setProject = (projectId: string | null): void =>
 export const selectNodes = (nodeIds: readonly string[]): void =>
   selection.set((s) => ({ ...s, nodeIds }))
 export const openPaper = (paperId: string | null): void => selection.set((s) => ({ ...s, paperId }))
+
+/** Set to ask the Project screen to open its "new project" form; the screen clears it once shown. */
+export const newProjectRequest = createStore(false)

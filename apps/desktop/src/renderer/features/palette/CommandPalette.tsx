@@ -24,8 +24,10 @@ export function CommandPalette() {
     open.set(false)
     setQuery('')
   }
+  // With nothing typed, show only the everyday commands (the ones with a shortcut); typing searches them all.
+  const listed = query.trim() ? commands : commands.filter((c) => c.shortcut)
   const items: PickItem[] = fuzzyFilter(
-    [...commands].sort((a, b) => a.title.localeCompare(b.title)),
+    [...listed].sort((a, b) => a.title.localeCompare(b.title)),
     query,
     (c) => c.title,
   ).map((c) => ({
@@ -47,7 +49,7 @@ export function CommandPalette() {
           id: `node-${n.id}`,
           label: n.label,
           detail: n.kind,
-          group: 'Jump to node',
+          group: 'Papers and notes',
           run: () => {
             selectNodes([n.id])
             navigate('graph')
@@ -60,11 +62,11 @@ export function CommandPalette() {
       open={isOpen}
       onClose={close}
       label="Command palette"
-      placeholder="Type a command or the name of a node…"
+      placeholder="Search papers, questions and commands…"
       query={query}
       onQuery={setQuery}
       items={items}
-      empty="No matching command or node"
+      empty="Nothing matches"
       hint="Enter run · Esc close"
     />
   )
