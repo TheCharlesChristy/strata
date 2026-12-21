@@ -122,6 +122,13 @@ export function GetPdfsScreen() {
                   · {left} left{current.why ? ` · ${current.why}` : ''}
                 </span>
               </span>
+              <Button
+                variant="quiet"
+                title="If a site will not work in Strata: open it in your browser, save the PDF, and Strata picks it up from Downloads"
+                onClick={() => void open(current)}
+              >
+                Open in my browser
+              </Button>
               <Button variant="quiet" onClick={() => skip(current.id)}>
                 Skip
               </Button>
@@ -136,6 +143,9 @@ export function GetPdfsScreen() {
           Sign in once with your university login; Strata remembers it. Then click <b>Get PDF</b>{' '}
           (or the page's own PDF button). Strata saves it to this paper and opens the next one.
         </p>
+        {unmatched.map((u) => (
+          <Unmatched key={u.token} item={u} papers={todo} onAssign={assign} />
+        ))}
         {current?.page && (
           <div className="get-pdfs-browse-pane">
             <Slot

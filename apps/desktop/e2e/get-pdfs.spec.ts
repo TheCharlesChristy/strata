@@ -63,15 +63,19 @@ test('get missing PDFs: watch Downloads, match, attach, ask', async () => {
 test("get missing PDFs in Strata's browser: Get PDF saves and opens the next paper", async () => {
   const dir = mkdtempSync(join(tmpdir(), 'strata-e2e-browse-'))
   // A fake publisher: each paper page carries the citation_pdf_url tag publishers add.
+  // Paper "one" works like IEEE Xplore: its PDF link is a viewer page showing the PDF in a frame.
   const server = createServer((req, res) => {
-    const m = /^\/(paper|pdf)\/(\w+)/.exec(req.url ?? '')
+    const m = /^\/(paper|pdf|stamp)\/(\w+)/.exec(req.url ?? '')
     if (m?.[1] === 'pdf') {
       res.writeHead(200, { 'content-type': 'application/pdf' })
       return res.end(pdf(`Paper ${m[2]}`))
     }
     res.writeHead(m ? 200 : 404, { 'content-type': 'text/html' })
+    if (m?.[1] === 'stamp')
+      return res.end(`<html><body><iframe src="/pdf/${m[2]}"></iframe></body></html>`)
+    const link = m?.[2] === 'one' ? `/stamp/${m[2]}` : `/pdf/${m?.[2]}`
     res.end(
-      `<html><head><title>${m?.[2]}</title><meta name="citation_pdf_url" content="/pdf/${m?.[2]}"></head><body>Paper ${m?.[2]}</body></html>`,
+      `<html><head><title>${m?.[2]}</title><meta name="citation_pdf_url" content="${link}"></head><body>Paper ${m?.[2]}</body></html>`,
     )
   })
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
@@ -119,6 +123,10 @@ test("get missing PDFs in Strata's browser: Get PDF saves and opens the next pap
   await expect(page.getByText('Fictional web paper one')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText('1 left')).toBeVisible()
   expect(attachments()).toHaveLength(2)
+  // A PDF inside the viewer page's frame is saved too.
+  await page.getByRole('button', { name: 'Get PDF' }).click()
+  await expect(page.getByText('Every paper has a PDF.')).toBeVisible({ timeout: 15_000 })
+  expect(attachments()).toHaveLength(3)
 
   if (process.env['STRATA_E2E_SHOT_BROWSE'])
     await page.screenshot({ path: process.env['STRATA_E2E_SHOT_BROWSE'] })

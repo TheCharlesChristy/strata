@@ -14,6 +14,10 @@ without a PDF, most important first, and fills them in two steps:
    pages with `citation_pdf_url`; the pane reads it (isolated world) and shows **Get PDF**. One click loads it
    as the user's own navigation; the pane's `autoSave` stores the PDF on that paper and the next paper opens.
    A PDF is also recognised by its `content-type`, since publisher PDF URLs rarely end in `.pdf`.
+   **IEEE Xplore** has no usable tag (its page is built by scripts), so `knownPdfLink` maps `/document/N` to
+   its viewer `stamp.jsp?arnumber=N`; that viewer shows the PDF in a frame, so a PDF in a sub-frame of
+   the page also counts and is saved with the page's own sign-in. If a site will not work in the pane,
+   **Open in my browser** on the browse bar opens it externally and starts the Downloads watcher.
 3. **The rest, in the user's own browser.** The user starts watching a folder (system Downloads by default, changeable), then
    opens each paper's page (DOI link, else its URL, arXiv or OpenAlex) **in their own browser**, signs in
    with their university login and saves the PDF. Strata matches each new PDF to a paper, attaches it as
