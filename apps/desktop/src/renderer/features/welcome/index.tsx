@@ -66,6 +66,20 @@ export function Welcome() {
             Create project
           </Button>
         </form>
+        <ol className="welcome-steps" aria-label="How it works">
+          <li>
+            <strong>Add papers</strong> by DOI, link, PDF or BibTeX.
+          </li>
+          <li>
+            <strong>Review</strong> each new paper: include or exclude it.
+          </li>
+          <li>
+            <strong>Read</strong> and tag it with your questions and categories.
+          </li>
+          <li>
+            <strong>See the map</strong> of what you have and where the gaps are.
+          </li>
+        </ol>
         {recent.length > 0 && (
           <section aria-label="Recent projects">
             <h2>Recent</h2>

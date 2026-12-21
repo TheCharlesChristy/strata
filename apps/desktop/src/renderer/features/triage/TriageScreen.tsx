@@ -91,7 +91,7 @@ export function TriageScreen() {
     <section className="triage">
       <header className="triage-top">
         <Button variant="quiet" onClick={() => goBack('papers')}>
-          <Icon name="back" size={14} /> Papers
+          <Icon name="back" size={14} /> Back to papers
         </Button>
         <span className="grow" />
         <span className="triage-count">
@@ -99,8 +99,12 @@ export function TriageScreen() {
         </span>
         <progress value={done} max={total} aria-label="Review progress" />
       </header>
+      <p className="triage-how">
+        Read the summary. Tick the questions it helps answer. Then <strong>Include</strong> it to
+        read later, or <strong>Exclude</strong> it.
+      </p>
       <PaperCard card={current} rqs={rqs} onToggle={(rq) => toggle(rqs.indexOf(rq))} />
-      <div className="triage-actions">
+      <div className="triage-actions triage-bar" role="group" aria-label="Decision">
         <Button variant="primary" onClick={() => choose('include')}>
           Include <kbd>I</kbd>
         </Button>

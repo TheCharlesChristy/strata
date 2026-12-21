@@ -8,6 +8,8 @@ export interface RouteDef {
   component: ComponentType
   /** Position in the top bar, lower first (papers 10, map 20, project 30). */
   order: number
+  /** One plain sentence on what the tab is for, shown when you point at it. */
+  hint?: string
   /** Shown as a tab in the top bar. Other routes are reached from the screen that needs them. */
   nav?: boolean
   /** The tab that stays highlighted while this route is open (reader, review and settings). */

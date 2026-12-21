@@ -103,6 +103,7 @@ export function Shell() {
               <button
                 key={r.id}
                 className="tab"
+                title={r.hint}
                 aria-current={r.id === tab ? 'page' : undefined}
                 onClick={() => navigate(r.id)}
               >

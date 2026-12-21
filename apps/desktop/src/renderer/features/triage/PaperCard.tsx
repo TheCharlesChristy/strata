@@ -23,7 +23,7 @@ export function PaperCard({ card, rqs, onToggle }: Props) {
         {card.abstract ??
           'No abstract was imported for this paper. Open it to read it before you decide.'}
       </p>
-      <h2 className="triage-sub">Research questions</h2>
+      <h2 className="triage-sub">Which questions does it help answer?</h2>
       {rqs.length === 0 && (
         <p className="triage-meta">Add research questions in Project to link papers here.</p>
       )}

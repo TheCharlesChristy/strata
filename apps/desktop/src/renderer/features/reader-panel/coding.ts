@@ -48,6 +48,20 @@ export function codingFor(
   }
 }
 
+/**
+ * Everything a paper can be tagged with in a project, in the order a reader thinks about it:
+ * the research questions first, then every pick-one and pick-many category.
+ */
+export function allCodings(manifest: VaultManifest, projectId: string): Coding[] {
+  const rq = codingFor(manifest, projectId, 'rq')
+  const dims = manifest.dimensions
+    .filter((d) => d.projectId === projectId && (d.type === 'single' || d.type === 'multi'))
+    .sort((a, b) => a.order - b.order)
+    .map((d) => codingFor(manifest, projectId, d.id))
+    .filter((c): c is Coding => !!c && c.choices.length > 0)
+  return rq && rq.choices.length ? [rq, ...dims] : dims
+}
+
 /** Keys of the choices the paper is currently connected to. */
 export function selectedKeys(paper: Paper, projectId: string, coding: Coding): Set<string> {
   const data = paper.projects[projectId]
