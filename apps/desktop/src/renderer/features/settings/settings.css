@@ -70,3 +70,10 @@
   word-break: break-all;
   user-select: all;
 }
+.settings .update-status {
+  margin: 0 0 8px;
+}
+.settings .row a {
+  font-size: 13px;
+  color: var(--accent);
+}

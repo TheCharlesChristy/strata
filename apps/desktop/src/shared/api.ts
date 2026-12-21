@@ -21,6 +21,7 @@ import { searchMethods, type SearchApi } from './api/search'
 import { settingsMethods, type SettingsApi } from './api/settings'
 import { triageMethods, type TriageApi } from './api/triage'
 import type { Methods } from './api/util'
+import { updateMethods, type UpdateApi } from './api/update'
 import { vaultMethods, type VaultApi } from './api/vault'
 import { viewsMethods, type ViewsApi } from './api/views'
 import type { VaultChange } from '@strata/core'
@@ -40,6 +41,7 @@ export * from './api/claims'
 export * from './api/concepts'
 export * from './api/settings'
 export * from './api/vault'
+export * from './api/update'
 
 export interface StrataApi {
   vault: VaultApi
@@ -60,6 +62,7 @@ export interface StrataApi {
   triage: TriageApi
   views: ViewsApi
   ai: AiApi
+  update: UpdateApi
 }
 
 /** Push notifications from main (not request/response), exposed next to the API on window.strata. */
@@ -90,6 +93,7 @@ export const API_METHODS: { [N in Namespace]: Methods<StrataApi[N]> } = {
   triage: triageMethods,
   views: viewsMethods,
   ai: aiMethods,
+  update: updateMethods,
 }
 
 export const channel = (ns: string, method: string) => `${ns}:${method}`

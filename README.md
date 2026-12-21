@@ -43,6 +43,16 @@ sudo apt install ./Strata-0.2.0-amd64.deb   # install
 sudo apt remove strata                       # uninstall
 ```
 
+**Updating:** Strata checks for a new release when it starts and says so. Settings → _Updates_ installs it with one click (a system dialog asks for your password, because apt installs it), then _Restart Strata_. From a terminal:
+
+```sh
+strata update           # download and install the newest release (sudo asks for your password)
+strata update --check   # only say whether there is a newer one
+strata version          # print the installed version
+```
+
+The repository is private, so the updater needs a GitHub sign-in that can read it: it uses `GH_TOKEN` or `GITHUB_TOKEN` if set, otherwise the GitHub CLI's (`gh auth login` once). An AppImage updates itself in place; a source checkout is updated with `git pull && pnpm install`.
+
 The `.AppImage` runs without installing (`chmod +x Strata-*.AppImage`, then run it). On Ubuntu 22.04 and later it needs `libfuse2` (`libfuse2t64` on 24.04). On 24.04 it may also stop with a sandbox error, because AppArmor limits unprivileged user namespaces; use the `.deb` there.
 
 The installed app keeps its settings in `~/.config/Strata`, apart from `pnpm dev` (`~/.config/@strata/desktop`).

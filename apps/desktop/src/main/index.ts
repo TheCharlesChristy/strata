@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, Menu, shell } from 'electron'
 import { registerFeatures } from './features'
+import { cliCommand, runCli } from './features/update/cli'
 import { isSmoke, runSmokeTest } from './smoke'
 
 function createWindow(): BrowserWindow {
@@ -34,12 +35,19 @@ function createWindow(): BrowserWindow {
   return win
 }
 
-app.whenReady().then(() => {
-  // Keep the macOS menu (copy/paste); elsewhere it would swallow Ctrl+Z before the app sees it.
-  if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
-  registerFeatures()
-  createWindow()
-  app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
-})
+// `strata update` and friends run in the terminal and quit; they never open a window.
+const cli = cliCommand()
+
+if (cli) {
+  app.disableHardwareAcceleration()
+  void runCli(cli).then((code) => app.exit(code))
+} else
+  app.whenReady().then(() => {
+    // Keep the macOS menu (copy/paste); elsewhere it would swallow Ctrl+Z before the app sees it.
+    if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
+    registerFeatures()
+    createWindow()
+    app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
+  })
 
 app.on('window-all-closed', () => app.quit())

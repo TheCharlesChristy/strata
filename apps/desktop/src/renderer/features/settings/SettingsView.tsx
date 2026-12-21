@@ -5,6 +5,7 @@ import { goBack } from '../../shell/router'
 import { toast } from '../../toasts/toasts'
 import { AiSettings } from './AiSettings'
 import { ConnectorSettings } from './ConnectorSettings'
+import { UpdateSettings } from '../update/UpdateSettings'
 
 const looksLikeEmail = (s: string) => s === '' || /^\S+@\S+\.\S+$/.test(s)
 
@@ -58,6 +59,8 @@ export function SettingsView() {
           </div>
           <p className="hint">Used when you copy a reference to the clipboard.</p>
         </section>
+
+        <UpdateSettings />
 
         <details className="advanced">
           <summary>Advanced</summary>
