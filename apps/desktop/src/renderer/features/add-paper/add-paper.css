@@ -94,11 +94,6 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.addp-foot {
-  margin: 0;
-  font-size: 13px;
-  text-align: center;
-}
 .addp-warn {
   margin: 0;
   padding: 8px 12px;
@@ -106,50 +101,6 @@
   background: var(--warn-bg);
   color: var(--warn-fg);
   font-size: 13px;
-}
-.addp-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  overflow: auto;
-  max-height: 44vh;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-.addp-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-}
-.addp-list li > input[type='checkbox'] {
-  flex: none;
-}
-.addp-list li > .addp-title,
-.addp-list li > span:first-child {
-  flex: 1;
-}
-.addp-list li:last-child {
-  border-bottom: 0;
-}
-.addp-list li[data-skipped='true'] {
-  opacity: 0.5;
-}
-.addp-title,
-.addp-suggest span {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.addp-list small {
-  color: var(--muted);
-}
-.addp-suggest small {
-  color: var(--ai-fg);
-}
-.addp-list .addp-dup {
-  color: var(--warn-fg);
 }
 .addp-actions {
   display: flex;

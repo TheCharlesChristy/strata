@@ -1,13 +1,5 @@
 import { useState } from 'react'
-import type {
-  Dimension,
-  DimensionOption,
-  DimensionType,
-  PaperProjectData,
-  VaultManifest,
-} from '@strata/core'
-import { Icon } from '@strata/ui'
-import { Menu } from '../../lib/Menu'
+import type { Dimension, DimensionType, PaperProjectData, VaultManifest } from '@strata/core'
 import { apply, confirmClear } from './apply'
 import { Field } from './Field'
 import {
@@ -16,8 +8,6 @@ import {
   CHOICE_TYPES,
   deleteDimension,
   dimensionsOf,
-  moveDimension,
-  moveOption,
   removeOption,
   setColourBy,
   TYPE_LABELS,
@@ -27,111 +17,40 @@ import {
 
 type Props = { manifest: VaultManifest }
 
-function OptionRow({ manifest, dim, option }: Props & { dim: Dimension; option: DimensionOption }) {
-  const edit = (patch: Partial<DimensionOption>) =>
-    void apply(updateOption(manifest, dim.id, option.id, patch))
-  const others = dim.options.filter((o) => o.id !== option.id)
+/** The three kinds worth offering. Older projects may hold others; they keep working and show as they are. */
+const KINDS: Partial<Record<DimensionType, string>> = {
+  single: 'Pick one',
+  multi: 'Pick several',
+  text: 'Free text',
+}
+
+function KindSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: DimensionType
+  onChange(type: DimensionType): void
+}) {
+  const kinds = value in KINDS ? KINDS : { ...KINDS, [value]: TYPE_LABELS[value] }
   return (
-    <li className="option">
-      <div className="row">
-        <input
-          type="color"
-          className="swatch"
-          aria-label={`Colour of ${option.label}`}
-          value={option.colour ?? '#3451c6'}
-          onChange={(e) => edit({ colour: e.target.value })}
-        />
-        <Field
-          className="grow"
-          label={`Name of option ${option.label}`}
-          value={option.label}
-          onCommit={(label) => edit({ label })}
-          onKeyDown={(e) => {
-            if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-              e.preventDefault()
-              void apply(moveOption(manifest, dim.id, option.id, e.key === 'ArrowUp' ? -1 : 1))
-            }
-          }}
-        />
-        <Menu
-          label={<Icon name="more" />}
-          chevron={false}
-          title={`More for ${option.label}`}
-          align="end"
-        >
-          {(close) => (
-            <>
-              {others.length > 0 && (
-                <div className="menu-group">
-                  <span>Merge into</span>
-                  <select
-                    aria-label={`Merge ${option.label} into`}
-                    value=""
-                    onChange={(e) => {
-                      const into = others.find((o) => o.id === e.target.value)!
-                      close()
-                      void apply(
-                        removeOption(manifest, dim.id, option.id, into.id),
-                        `Merged ${option.label} into ${into.label}`,
-                      )
-                    }}
-                  >
-                    <option value="">Choose…</option>
-                    {others.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <button
-                className="menu-item danger"
-                onClick={() => {
-                  close()
-                  void apply(
-                    removeOption(manifest, dim.id, option.id),
-                    `Removed ${option.label}; its values were cleared`,
-                  )
-                }}
-              >
-                Remove
-              </button>
-            </>
-          )}
-        </Menu>
-      </div>
-      <details className="codebook">
-        <summary>Definition</summary>
-        <Field
-          multiline
-          optional
-          label={`Definition of ${option.label}`}
-          placeholder="What this value means"
-          value={option.definition ?? ''}
-          onCommit={(definition) => edit({ definition: definition || undefined })}
-        />
-        <Field
-          multiline
-          optional
-          label={`Include rule of ${option.label}`}
-          placeholder="Include when… (keeps coding consistent)"
-          value={option.includeRule ?? ''}
-          onCommit={(includeRule) => edit({ includeRule: includeRule || undefined })}
-        />
-      </details>
-    </li>
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value as DimensionType)}
+    >
+      {Object.entries(kinds).map(([t, l]) => (
+        <option key={t} value={t}>
+          {l}
+        </option>
+      ))}
+    </select>
   )
 }
 
-function DimensionCard({
-  manifest,
-  dim,
-  index,
-  count,
-}: Props & { dim: Dimension; index: number; count: number }) {
+function CategoryCard({ manifest, dim }: Props & { dim: Dimension }) {
   const [draft, setDraft] = useState('')
-  const edit = (patch: Partial<Dimension>) => void apply(updateDimension(manifest, dim.id, patch))
   const used = (data: PaperProjectData) => (data.values[dim.id]?.length ?? 0) > 0
   const retype = async (type: DimensionType) => {
     const change = updateDimension(manifest, dim.id, { type })
@@ -149,69 +68,42 @@ function DimensionCard({
           className="grow dim-name"
           label={`Name of dimension ${dim.name}`}
           value={dim.name}
-          onCommit={(name) => edit({ name })}
+          onCommit={(name) => void apply(updateDimension(manifest, dim.id, { name }))}
         />
-        <TypeSelect
+        <KindSelect
           label={`Type of ${dim.name}`}
           value={dim.type}
           onChange={(t) => void retype(t)}
         />
-        <Menu
-          label={<Icon name="more" />}
-          chevron={false}
-          title={`More for ${dim.name}`}
-          align="end"
-        >
-          {(close) => (
-            <>
-              {CHOICE_TYPES.includes(dim.type) && (
-                <label className="menu-check">
-                  <input
-                    type="checkbox"
-                    checked={!!dim.colourByDefault}
-                    onChange={(e) =>
-                      void apply(
-                        setColourBy(manifest, dim.projectId, e.target.checked ? dim.id : null),
-                      )
-                    }
-                  />
-                  Colour papers by this
-                </label>
-              )}
-              <button
-                className="menu-item"
-                disabled={index === 0}
-                onClick={() => (void apply(moveDimension(manifest, dim.id, -1)), close())}
-              >
-                Move up
-              </button>
-              <button
-                className="menu-item"
-                disabled={index === count - 1}
-                onClick={() => (void apply(moveDimension(manifest, dim.id, 1)), close())}
-              >
-                Move down
-              </button>
-              <hr />
-              <button
-                className="menu-item danger"
-                onClick={() => {
-                  close()
-                  void remove()
-                }}
-              >
-                Delete
-              </button>
-            </>
-          )}
-        </Menu>
+        <button className="x-btn" aria-label={`Delete ${dim.name}`} title="Delete" onClick={remove}>
+          ×
+        </button>
       </div>
-      <p className="hint">{TYPE_HINTS[dim.type]}</p>
       {CHOICE_TYPES.includes(dim.type) && (
         <>
           <ul className="rows">
             {dim.options.map((o) => (
-              <OptionRow key={o.id} manifest={manifest} dim={dim} option={o} />
+              <li key={o.id} className="rq-row">
+                <Field
+                  className="grow"
+                  label={`Name of option ${o.label}`}
+                  value={o.label}
+                  onCommit={(label) => void apply(updateOption(manifest, dim.id, o.id, { label }))}
+                />
+                <button
+                  className="x-btn"
+                  aria-label={`Remove ${o.label}`}
+                  title="Remove"
+                  onClick={() =>
+                    void apply(
+                      removeOption(manifest, dim.id, o.id),
+                      `Removed ${o.label}; its values were cleared`,
+                    )
+                  }
+                >
+                  ×
+                </button>
+              </li>
             ))}
           </ul>
           <form
@@ -240,65 +132,40 @@ function DimensionCard({
   )
 }
 
-/** What each value type means, shown under the card title. */
-const TYPE_HINTS: Record<DimensionType, string> = {
-  single: 'Each paper gets one option. Options become diamonds on the map.',
-  multi: 'A paper can have several options, e.g. evaluation metrics.',
-  text: 'A short free-text value, e.g. the dataset name.',
-  longtext: 'Longer notes, shown in the side panel and the papers list.',
-  number: 'A number, e.g. sample size.',
-  yesno: 'Yes or no, e.g. “Open-source artefact?”.',
-  quality: 'A quality or confidence rating for the paper.',
-}
-
-function TypeSelect({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: DimensionType
-  onChange(type: DimensionType): void
-}) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value as DimensionType)}
-    >
-      {Object.entries(TYPE_LABELS).map(([t, l]) => (
-        <option key={t} value={t}>
-          {l}
-        </option>
-      ))}
-    </select>
-  )
-}
-
-/** Categories of a project: the things you compare papers on, each with its options. */
+/** Categories: ways to sort papers, such as method or dataset. Each becomes a column and a map view. */
 export function DimensionEditor({ manifest, projectId }: Props & { projectId: string }) {
   const dims = dimensionsOf(manifest, projectId)
   const [name, setName] = useState('')
   const [type, setType] = useState<DimensionType>('single')
+  const add = () => {
+    const added = addDimension(manifest, projectId, name.trim(), type)
+    // The first category with choices also colours the papers, so the map shows it straight away.
+    const colours = CHOICE_TYPES.includes(type) && !dims.some((d) => d.colourByDefault)
+    void apply(
+      colours ? { ...setColourBy(added.manifest, projectId, added.id!), id: added.id } : added,
+    )
+  }
   return (
     <section aria-labelledby="dim-h" className="block">
       <h2 id="dim-h">Categories</h2>
       <p className="block-hint">
-        Something you compare papers on, like method or dataset. Each one becomes a column in the
-        papers list and, for choices, groups on the map. Optional.
+        Ways to sort papers, like method or dataset. Optional. Each one becomes a column in Papers
+        and a way to group the map.
       </p>
-      <ul className="rows">
-        {dims.map((d, i) => (
-          <DimensionCard key={d.id} manifest={manifest} dim={d} index={i} count={dims.length} />
-        ))}
-      </ul>
+      {dims.length > 0 && (
+        <ul className="rows">
+          {dims.map((d) => (
+            <CategoryCard key={d.id} manifest={manifest} dim={d} />
+          ))}
+        </ul>
+      )}
       <form
         className="add-row"
         onSubmit={(e) => {
           e.preventDefault()
           if (!name.trim()) return
           setName('')
-          void apply(addDimension(manifest, projectId, name.trim(), type))
+          add()
         }}
       >
         <input
@@ -307,7 +174,7 @@ export function DimensionEditor({ manifest, projectId }: Props & { projectId: st
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <TypeSelect label="New dimension type" value={type} onChange={setType} />
+        <KindSelect label="New dimension type" value={type} onChange={setType} />
         <button className="btn" type="submit" disabled={!name.trim()}>
           Add
         </button>

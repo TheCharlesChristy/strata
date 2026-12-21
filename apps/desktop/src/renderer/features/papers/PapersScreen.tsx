@@ -15,7 +15,6 @@ import { NodePanelHost } from '../../registries/nodePanels'
 import { navigate } from '../../shell/router'
 import { useInboxCount } from '../../stores/graph'
 import { openPaper, selectNodes, useSelection } from '../../stores/selection'
-import { FirstRun } from '../setup/FirstRun'
 import { Cell } from './Cell'
 import { useTableData } from './useTableData'
 import './papers.css'
@@ -50,12 +49,7 @@ export function PapersScreen() {
     [table, text, status, sort],
   )
 
-  if (!projectId)
-    return (
-      <section className="route">
-        <FirstRun />
-      </section>
-    )
+  if (!projectId) return null
 
   if (!data || !table || !table.rows.length)
     return (
@@ -133,7 +127,6 @@ export function PapersScreen() {
             <thead>
               <tr>
                 {header('title', 'Paper')}
-                {header('year', 'Year')}
                 {table.axes.map((a) => header(a.id, a.label))}
               </tr>
             </thead>
@@ -149,9 +142,12 @@ export function PapersScreen() {
                 >
                   <td className="col-title">
                     <span className="paper-title">{r.title}</span>
-                    {r.authors && <span className="paper-by">{r.authors}</span>}
+                    {(r.authors || r.year) && (
+                      <span className="paper-by">
+                        {[r.authors, r.year].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
                   </td>
-                  <td className="col-year">{r.year}</td>
                   {table.axes.map((a) => (
                     <td key={a.id}>
                       <Cell

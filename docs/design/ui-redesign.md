@@ -28,8 +28,7 @@ Everything else is reached from where you need it, not from a permanent menu:
 
 ## First run
 
-Welcome asks for one thing, a library name. The first project screen asks for a project name and, optionally, the
-first question, and then goes straight to Papers. A user can add papers within three steps of launching the app.
+(Superseded by round 2 below.) Welcome asks for one thing, a name, and goes straight to Papers. A user can add papers within three steps of launching the app.
 
 ## Vocabulary
 
@@ -56,3 +55,46 @@ Plain words in the interface; the data model keeps its names.
 
 The vault format, the data model, import, enrichment, the graph engine, undo, the reader, the AI integration and the
 Strata connector. This was a rework of navigation, copy and styling, so existing libraries open as before.
+
+---
+
+# Round 2: aggressive simplification
+
+Round 1 made the screens calmer; round 2 removes whatever is not on the core path (add papers, decide, read, link,
+see the map). If a feature is not needed in the first hour of a literature review, it is gone from the interface.
+Its data stays in the files, so nothing in an existing folder is lost.
+
+## A project is a folder
+
+The "library" (vault) layer is gone. You create a project by naming it and choosing where it lives; opening a
+folder opens that project. The project is created for you, so there is no first-run form. The project menu next to
+the logo has two entries, Switch project… and Settings. Older folders that hold several projects still open, and the
+menu then lists them.
+
+## What was cut
+
+| Area       | Cut                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Map        | Matrix view, Citations view, find box, Options menu and the first-run card. Only Questions, Claims and Categories remain.        |
+| Project    | Archive, criteria, merge and move options, colour pickers, definitions. It is a name, questions and categories.                  |
+| Add papers | Manual entry and the confirmation list. Papers are added at once (duplicates merge), with an Undo toast.                         |
+| Review     | Maybe, the exclude-reason question and the Criteria toggle. It is Include, Exclude, Skip and Undo.                               |
+| Papers     | The Year column; the year moved under the title.                                                                                 |
+| Reader     | Tabs, "Show on map" and the connections mini-graph in the side panel.                                                           |
+| Settings   | Library, Export a project and Repair sections. What stays: citation style, and under Advanced contact email, Claude, connector.   |
+
+Backup and repair are still reachable from the command palette (Ctrl+K). Export is in Papers.
+
+## Vocabulary
+
+| Interface | Code / files           |
+| --------- | ---------------------- |
+| Project   | vault + project        |
+| Question  | research question (RQ) |
+| Category  | dimension              |
+| Review    | triage / inbox         |
+| Map       | graph                  |
+
+## What did not change
+
+The on-disk format, the data model, undo, the PDF reader, claims, the AI integration and the Strata connector.

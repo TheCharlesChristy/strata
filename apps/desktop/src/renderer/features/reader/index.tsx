@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, EmptyState, Icon } from '@strata/ui'
 import { nid } from '@strata/core'
-import { useCommands } from '../../commands/registry'
 import { Slot } from '../../registries/slots'
 import { goBack, navigate } from '../../shell/router'
 import type { RouteDef } from '../../shell/routes'
 import { SidePanel } from '../../shell/SidePanel'
 import { useGraph } from '../../stores/graph'
-import { openPaper, selectNodes, useSelection } from '../../stores/selection'
+import { useSelection } from '../../stores/selection'
 import { PdfViewer } from './pdf/PdfViewer'
-import { addTab, closeTab, neighbour, useTabs } from './tabs'
 import './reader.css'
 
 type Body = { pdf: Uint8Array } | { url: string } | 'none' | 'failed' | null
@@ -64,52 +62,8 @@ function PaperBody({ paperId }: { paperId: string }) {
 
 function ReaderRoute() {
   const { paperId } = useSelection()
-  const tabs = useTabs()
   const graph = useGraph()
-  const title = (id: string) => graph.nodes.find((n) => n.id === nid.paper(id))?.label ?? id
-
-  useEffect(() => void (paperId && addTab(paperId)), [paperId])
-
-  const close = (id: string) => {
-    const next = closeTab(id)
-    if (id === paperId) openPaper(next)
-  }
-  const showInGraph = () => {
-    if (!paperId) return
-    selectNodes([nid.paper(paperId)])
-    navigate('graph')
-  }
-  const cycle = (by: number) => paperId && openPaper(neighbour(paperId, by))
-
-  // Registered once; the ref keeps the commands pointing at the current paper.
-  const latest = useRef({ showInGraph, close, cycle, paperId })
-  latest.current = { showInGraph, close, cycle, paperId }
-  useCommands([
-    {
-      id: 'reader.show-in-graph',
-      title: 'Reader: Show paper on the map',
-      shortcut: 'Mod+Shift+G',
-      run: () => latest.current.showInGraph(),
-    },
-    {
-      id: 'reader.close-tab',
-      title: 'Reader: Close tab',
-      shortcut: 'Mod+W',
-      run: () => latest.current.paperId && latest.current.close(latest.current.paperId),
-    },
-    {
-      id: 'reader.next-tab',
-      title: 'Reader: Next tab',
-      shortcut: 'Mod+PageDown',
-      run: () => latest.current.cycle(1),
-    },
-    {
-      id: 'reader.prev-tab',
-      title: 'Reader: Previous tab',
-      shortcut: 'Mod+PageUp',
-      run: () => latest.current.cycle(-1),
-    },
-  ])
+  const title = paperId ? (graph.nodes.find((n) => n.id === nid.paper(paperId))?.label ?? '') : ''
 
   // Esc first clears a text selection, then goes back to where you came from. Fields and dialogs keep their own Esc.
   useEffect(() => {
@@ -141,7 +95,7 @@ function ReaderRoute() {
 
   return (
     <section className="reader">
-      <div className="reader-tabs" role="tablist" aria-label="Open papers">
+      <div className="reader-top">
         <Button
           variant="quiet"
           className="reader-back"
@@ -150,24 +104,9 @@ function ReaderRoute() {
         >
           <Icon name="back" size={14} /> Back
         </Button>
-        {tabs.map((id) => (
-          <div key={id} className="reader-tab" aria-selected={id === paperId} role="tab">
-            <button className="reader-tab-title" onClick={() => openPaper(id)} title={title(id)}>
-              {title(id)}
-            </button>
-            <button
-              className="reader-tab-close"
-              onClick={() => close(id)}
-              aria-label={`Close ${title(id)}`}
-            >
-              ×
-            </button>
-          </div>
-        ))}
-        <span className="spacer" />
-        <Button variant="quiet" onClick={showInGraph} title="Ctrl+Shift+G">
-          Show on map
-        </Button>
+        <span className="reader-name" title={title}>
+          {title}
+        </span>
       </div>
       <div className="reader-body">
         <PaperBody key={paperId} paperId={paperId} />

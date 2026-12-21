@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Icon } from '@strata/ui'
+import { setVault } from '../lib/vault'
 import { formatShortcut, useKeybindings } from '../commands/keybindings'
 import { runCommand, useCommands, type Command } from '../commands/registry'
 import { redo, undo } from '../lib/history'
@@ -7,7 +8,7 @@ import { Menu } from '../lib/Menu'
 import { Slot } from '../registries/slots'
 import { useGraphSync } from '../stores/graph'
 import { useManifest, useManifestSync } from '../stores/manifest'
-import { newProjectRequest, setProject, useSelection } from '../stores/selection'
+import { setProject, useSelection } from '../stores/selection'
 import { Toasts } from '../toasts/toasts'
 import { navigate, useRoute } from './router'
 import { navRoutes, routes } from './routes'
@@ -37,36 +38,40 @@ export function GlobalUi() {
   )
 }
 
-/** Which project you are in, with the way to switch or start another. */
+/**
+ * The project you are in. Its menu goes to the list of projects or to settings; it lists other
+ * projects only for a folder that still holds several from before.
+ */
 function ProjectMenu() {
   const manifest = useManifest()
   const { projectId } = useSelection()
-  const projects = manifest?.projects.filter((p) => !p.archived || p.id === projectId) ?? []
+  const projects = manifest?.projects ?? []
   const current = projects.find((p) => p.id === projectId)
   return (
-    <Menu label={current?.title ?? 'No project'} title="Switch project" className="project-menu">
+    <Menu
+      label={current?.title ?? 'Project'}
+      title="Projects and settings"
+      className="project-menu"
+    >
       {(close) => (
         <>
-          {projects.map((p) => (
-            <button
-              key={p.id}
-              className="menu-item"
-              aria-current={p.id === projectId ? 'true' : undefined}
-              onClick={() => (setProject(p.id), close())}
-            >
-              {p.title}
-            </button>
-          ))}
-          {projects.length > 0 && <hr />}
-          <button
-            className="menu-item"
-            onClick={() => {
-              newProjectRequest.set(true)
-              navigate('setup')
-              close()
-            }}
-          >
-            New project…
+          {projects.length > 1 &&
+            projects.map((p) => (
+              <button
+                key={p.id}
+                className="menu-item"
+                aria-current={p.id === projectId ? 'true' : undefined}
+                onClick={() => (setProject(p.id), close())}
+              >
+                {p.title}
+              </button>
+            ))}
+          {projects.length > 1 && <hr />}
+          <button className="menu-item" onClick={() => (setVault(null), close())}>
+            Switch project…
+          </button>
+          <button className="menu-item" onClick={() => (navigate('settings'), close())}>
+            Settings
           </button>
         </>
       )}
@@ -118,15 +123,6 @@ export function Shell() {
           <Button variant="primary" onClick={() => runCommand('add-paper')}>
             <Icon name="plus" size={14} /> Add papers
           </Button>
-          <button
-            className="icon-btn"
-            aria-label="Settings"
-            title="Settings (Ctrl+,)"
-            aria-current={active === 'settings' ? 'page' : undefined}
-            onClick={() => navigate('settings')}
-          >
-            <Icon name="settings" />
-          </button>
         </header>
         <div className="shell">
           <main className="main">

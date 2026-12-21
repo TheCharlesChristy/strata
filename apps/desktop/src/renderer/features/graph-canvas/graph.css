@@ -40,59 +40,6 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.gc-bar .menu-btn {
-  border: 1px solid var(--border-strong);
-  height: 30px;
-  font-weight: 400;
-  font-size: 13px;
-}
-.menu-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.gc-search {
-  position: relative;
-}
-.gc-search input {
-  width: 220px;
-}
-.gc-results {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 30;
-  width: 360px;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-.gc-results li {
-  padding: 6px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gc-results li[aria-selected='true'],
-.gc-results li:hover {
-  background: var(--surface-sunken);
-}
-.gc-kind {
-  display: inline-block;
-  min-width: 56px;
-  font-size: 11px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
 /* Bottom regions */
 .gc-bottom {

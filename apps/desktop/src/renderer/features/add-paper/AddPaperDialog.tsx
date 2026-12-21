@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
-import type { ImportProposal } from '@strata/core'
+import type { ImportResult } from '@strata/core'
 import { Button, EmptyState } from '@strata/ui'
 import { navigate } from '../../shell/router'
 import { useStore } from '../../lib/store'
 import { useSelection } from '../../stores/selection'
 import { toast } from '../../toasts/toasts'
-import { Review } from './Review'
-import { ACCEPTED, closeAddPaper, dialog, openAddPaper, readFiles, type Tab } from './state'
-import { ManualTab, QuickAdd, type TabProps } from './tabs'
+import { mutate } from '../../lib/mutate'
+import { undo } from '../../lib/history'
+import { enrichInBackground } from './followUp'
+import { ACCEPTED, closeAddPaper, dialog, openAddPaper, readFiles } from './state'
+import { QuickAdd, type TabProps } from './tabs'
 
 type Work = Parameters<TabProps['submit']>[0]
-type Proposal = ImportProposal & { errors?: string[] }
 
-function Flow({ tab, dropped, projectId }: { tab: Tab; dropped: File[]; projectId: string }) {
-  const [manual, setManual] = useState(tab === 'manual')
-  const [proposal, setProposal] = useState<Proposal | null>(null)
+/** Reads what was given, adds every paper (duplicates merge into the copy you have) and closes. */
+function Flow({ dropped, projectId }: { dropped: File[]; projectId: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -24,12 +24,28 @@ function Flow({ tab, dropped, projectId }: { tab: Tab; dropped: File[]; projectI
     try {
       const { refs, files } = await work()
       const api = window.strata.importFiles
-      setProposal(
-        files ? await api.propose(await readFiles(files)) : await api.proposeRefs(refs ?? []),
+      const proposal = files
+        ? await api.propose(await readFiles(files))
+        : await api.proposeRefs(refs ?? [])
+      const problems = (proposal as { errors?: string[] }).errors ?? []
+      if (!proposal.items.length) throw new Error(problems[0] ?? 'No papers found there.')
+      const decisions = proposal.items.map((item) => ({
+        ref: item.ref,
+        mergeInto: item.match?.paperId,
+      }))
+      let res: ImportResult | undefined
+      await mutate('Import papers', async () => {
+        res = await api.apply(projectId, decisions)
+      })
+      closeAddPaper()
+      void enrichInBackground(res!.ids)
+      const n = res!.added
+      toast(
+        `Added ${n} paper${n === 1 ? '' : 's'}${res!.merged ? `, ${res!.merged} already here` : ''}`,
+        { label: 'Undo', run: undo },
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
-    } finally {
       setBusy(false)
     }
   }
@@ -39,18 +55,15 @@ function Flow({ tab, dropped, projectId }: { tab: Tab; dropped: File[]; projectI
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening
   }, [])
 
-  if (proposal) return <Review proposal={proposal} projectId={projectId} onClose={closeAddPaper} />
   return (
     <div className="addp-body">
-      <h3>{manual ? 'Enter paper details' : 'Add papers'}</h3>
+      <h3>Add papers</h3>
       {busy ? (
         <p className="addp-hint" role="status">
-          Reading…
+          Adding…
         </p>
-      ) : manual ? (
-        <ManualTab submit={(w) => void submit(w)} onManual={setManual} />
       ) : (
-        <QuickAdd submit={(w) => void submit(w)} onManual={setManual} />
+        <QuickAdd submit={(w) => void submit(w)} />
       )}
       {error && (
         <p className="addp-warn" role="alert">
@@ -70,7 +83,7 @@ function useDropTarget() {
       if (!hasFiles(e)) return
       e.preventDefault()
       const files = [...(e.dataTransfer?.files ?? [])].filter((f) => ACCEPTED.test(f.name))
-      if (files.length) openAddPaper('file', files)
+      if (files.length) openAddPaper(files)
       else toast('Drop a PDF, BibTeX, RIS or CSL-JSON file')
     }
     window.addEventListener('dragover', over)
@@ -83,7 +96,7 @@ function useDropTarget() {
 }
 
 export function AddPaperDialog() {
-  const { open, tab, dropped } = useStore(dialog)
+  const { open, dropped } = useStore(dialog)
   const { projectId } = useSelection()
   useDropTarget()
   if (!open) return null
@@ -98,12 +111,7 @@ export function AddPaperDialog() {
         onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), closeAddPaper())}
       >
         {projectId ? (
-          <Flow
-            key={String(dropped.length) + tab}
-            tab={tab}
-            dropped={dropped}
-            projectId={projectId}
-          />
+          <Flow key={dropped.length} dropped={dropped} projectId={projectId} />
         ) : (
           <EmptyState
             title="Start a project first"

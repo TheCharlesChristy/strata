@@ -13,8 +13,11 @@
   gap: 8px;
 }
 .rq-code {
-  width: 64px;
+  width: 40px;
   flex: none;
+  color: var(--faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .setup-input {
   display: flex;
@@ -59,53 +62,35 @@
 .dim-name input {
   font-weight: 500;
 }
-.option {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  list-style: none;
-}
-.swatch {
+.x-btn {
+  flex: none;
   width: 28px;
   height: 28px;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  overflow: hidden;
-  flex: none;
-}
-.swatch::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.swatch::-webkit-color-swatch {
   border: 0;
-  border-radius: 50%;
-}
-.codebook {
-  margin-left: 36px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.codebook summary {
+  border-radius: var(--radius);
+  background: none;
+  color: var(--faint);
+  font-size: 18px;
+  line-height: 1;
   cursor: pointer;
-  width: max-content;
 }
-.codebook textarea {
-  width: 100%;
-  margin-top: 6px;
-}
-.menu-item.danger {
+.x-btn:hover {
+  background: var(--surface-sunken);
   color: var(--danger);
 }
-.menu-item:disabled {
-  opacity: 0.4;
-  cursor: default;
+.project-name input {
+  width: 100%;
+  border-color: transparent;
+  background: none;
+  padding: 2px 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
-.menu .menu-btn:has(> svg:only-child) {
-  padding: 0 6px;
-  color: var(--muted);
+.project-name input:hover,
+.project-name input:focus {
+  border-color: var(--border-strong);
+  padding: 2px 8px;
 }
 
 /* Labelled field (project name, criteria) */

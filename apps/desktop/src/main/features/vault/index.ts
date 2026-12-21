@@ -55,7 +55,7 @@ export const vault: StrataApi['vault'] = {
   async open(path) {
     await assertTrusted(path, true)
     const text = await readFile(join(path, VAULT_FILE), 'utf8').catch(() => {
-      throw new Error(`No ${VAULT_FILE} in ${basename(path)}; this is not a Strata vault`)
+      throw new Error(`No ${VAULT_FILE} in ${basename(path)}; this is not a Strata project folder`)
     })
     return activate(path, parseManifest(text).name)
   },
@@ -79,7 +79,7 @@ export const vault: StrataApi['vault'] = {
     const { vault } = session()
     // A window still showing another vault must never overwrite this one's strata.json.
     if (manifest.createdAt !== vault.manifest.createdAt || manifest.name !== vault.manifest.name)
-      throw new Error('This change was made for a different vault. Reload and try again.')
+      throw new Error('This change was made for a different project. Reload and try again.')
     return vault.writeManifest(manifest)
   },
   backup,

@@ -41,7 +41,7 @@ export function clearSuggestions(): void {
 export async function expandPaper(nodeId: string | undefined, direction: Direction) {
   const { projectId } = getSelection()
   if (!nodeId?.startsWith('paper:') || !projectId)
-    return toast('Select a paper in your library first')
+    return toast('Select a paper in your project first')
   busy.set(direction === 'references' ? 'Looking up references…' : 'Looking up citing papers…')
   try {
     const found = await window.strata.ghosts.expand(

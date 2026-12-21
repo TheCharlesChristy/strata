@@ -91,11 +91,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.col-year {
-  width: 56px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 .papers-none {
   padding: 40px;
   text-align: center;
