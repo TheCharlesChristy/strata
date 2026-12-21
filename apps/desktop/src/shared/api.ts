@@ -7,6 +7,7 @@
 import { aiMethods, type AiApi } from './api/ai'
 import { claimsMethods, type ClaimsApi } from './api/claims'
 import { conceptsMethods, type ConceptsApi } from './api/concepts'
+import { getPdfsMethods, type GetPdfsApi } from './api/getPdfs'
 import { ghostsMethods, type GhostsApi } from './api/ghosts'
 import { graphMethods, type GraphApi } from './api/graph'
 import { highlightsMethods, type HighlightsApi } from './api/highlights'
@@ -50,6 +51,7 @@ export interface StrataApi {
   graph: GraphApi
   search: SearchApi
   importNet: ImportNetApi
+  getPdfs: GetPdfsApi
   importFiles: ImportFilesApi
   reader: ReaderApi
   readerWeb: ReaderWebApi
@@ -79,6 +81,7 @@ export const API_METHODS: { [N in Namespace]: Methods<StrataApi[N]> } = {
   graph: graphMethods,
   search: searchMethods,
   importNet: importNetMethods,
+  getPdfs: getPdfsMethods,
   importFiles: importFilesMethods,
   reader: readerMethods,
   readerWeb: readerWebMethods,

@@ -120,6 +120,9 @@ export function PapersScreen() {
             ))}
           </div>
           <span className="grow" />
+          <Button variant="quiet" onClick={() => navigate('get-pdfs')}>
+            Get missing PDFs
+          </Button>
           <ExportControls scope={`${rows.length} papers`} file="papers" output={output} />
         </div>
         <div className="papers-scroll">
