@@ -1,0 +1,115 @@
+.get-pdfs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 32px 32px;
+  overflow: auto;
+  background: var(--bg);
+}
+.get-pdfs > * {
+  width: 100%;
+  max-width: 760px;
+}
+.get-pdfs h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+.get-pdfs-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.get-pdfs-top .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -10px;
+}
+.get-pdfs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+}
+.get-pdfs-card h2,
+.get-pdfs-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.get-pdfs-note,
+.get-pdfs-why {
+  color: var(--muted);
+}
+.get-pdfs-note {
+  margin: 0;
+}
+.get-pdfs-row,
+.get-pdfs-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.get-pdfs-progress progress {
+  width: 160px;
+  height: 4px;
+  accent-color: var(--accent);
+}
+.get-pdfs-live {
+  color: var(--read-fg);
+}
+.get-pdfs-problem {
+  margin: 0;
+  color: var(--danger);
+}
+.get-pdfs-current {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.get-pdfs-label {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.get-pdfs-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+}
+.get-pdfs-ask select {
+  flex: 1;
+  min-width: 200px;
+}
+.get-pdfs-done {
+  margin: 0;
+}
+.get-pdfs-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.get-pdfs-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}

@@ -55,6 +55,7 @@ The installed app keeps its settings in `~/.config/Strata`, apart from `pnpm dev
 - A project is one plain folder (Markdown/JSON, rebuildable index) with recent projects; backup and repair are in the command palette (Ctrl+K)
 - Projects with research questions and categories (the Project screen, undoable)
 - Import from DOI, BibTeX/RIS/CSL files and PDFs, with dedupe, OpenAlex enrichment and expand (references and cited-by)
+- **Get missing PDFs** (Papers → _Get missing PDFs_): fetches free legal copies (Unpaywall, OpenAlex, arXiv), then walks you through the rest one by one in your own browser with your university login, watching Downloads to match, rename and attach each PDF. Strata never signs in to or bulk-downloads from publishers
 - Map with question, claim and category views, side panel per node type, claims, keyboard coding palette, undo
 - Review mode for new papers, with suggestions that show their reason
 - Reader with PDF.js and a sandboxed web pane, highlights, selection actions to claims

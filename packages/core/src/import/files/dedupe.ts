@@ -26,7 +26,7 @@ export const isPreprint = (m: PaperMeta): boolean =>
   /^10\.(48550|1101)\//.test(m.doi ?? '') ||
   (!m.doi && !m.venue && !!arxivOf(m))
 
-const normTitle = (title: string) =>
+export const normTitle = (title: string) =>
   ascii(title)
     .replace(/[^a-z0-9 ]+/g, ' ')
     .replace(/\s+/g, ' ')
