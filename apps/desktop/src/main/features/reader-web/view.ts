@@ -100,7 +100,8 @@ function create(win: BrowserWindow): WebContentsView {
   const guard = (e: { preventDefault(): void }, url: string) => httpUrl(url) || e.preventDefault()
   wc.on('will-navigate', guard)
   wc.on('will-redirect', guard)
-  wc.on('will-frame-navigate', (e) => httpUrl(e.url) || e.preventDefault()) // iframes too
+  // iframes too; the built-in PDF viewer's own frames are the one exception, or PDFs show blank.
+  wc.on('will-frame-navigate', (e) => httpUrl(e.url) || isPdfViewer(e.url) || e.preventDefault())
   wc.setWindowOpenHandler(({ url }) => {
     popup = httpUrl(url)
     return { action: 'deny' }
@@ -140,6 +141,10 @@ async function readPdfLink(wc: Electron.WebContents): Promise<void> {
     pdfLink = wc.isDestroyed() ? null : knownPdfLink(wc.getURL()) // a tag that does not parse
   }
 }
+
+/** Chromium's built-in PDF viewer (a component extension with a fixed id) and its blob/data frames. */
+const PDF_VIEWER = 'chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/'
+const isPdfViewer = (url: string) => url.startsWith(PDF_VIEWER)
 
 const rect = (b: WebBounds): Electron.Rectangle => ({
   x: Math.round(b.x),
